@@ -25,7 +25,10 @@ Pour ouvrir une deuxième démonstration, configurer `BODYOS_DEMO_DB` avec un no
 - **Potager** pour cataloguer une variété, faire évoluer son prix à une date donnée et valoriser les récoltes enregistrées.
 - **Profil et anatomie** pour régler les objectifs de test, la densité d’affichage, le budget et explorer le modèle musculaire en WebGL.
 
-L’édition fournit une vue d’ensemble et des historiques tabulaires. La présentation React de la version hébergée, les tableaux analytiques avancés et les automatisations de messagerie sont spécifiques à la version d’origine.
+L’accueil inclut un graphique interactif sur 14 jours. L’espace **KPI santé**
+présente les tendances sur 7, 30 ou 90 jours. Le sommeil et les pas viennent
+du journal local. La distance et l’énergie viennent des activités consignées.
+La connexion Android à la montre est disponible dans la version hébergée. La présentation React de la version hébergée, les tableaux analytiques avancés et les automatisations de messagerie sont spécifiques à la version d’origine.
 
 ## Vérifications
 

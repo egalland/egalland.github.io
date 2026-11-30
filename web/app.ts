@@ -1,4 +1,6 @@
 import { EXERCISE_CATALOG } from '../app/exercise-catalog';
+import type { AppData } from '../app/bodyos-types';
+import { healthInsights } from './health-kpis';
 import { sections, type Field, type Form, type Listing } from './forms';
 
 type Row = Record<string,unknown>;
@@ -19,7 +21,7 @@ const today = () => {
 const rows = (key:string):Row[] => Array.isArray(data[key]) ? data[key] as Row[] : [];
 const one = (key:string):Row => !Array.isArray(data[key]) && data[key] ? data[key] as Row : {};
 const rowName = (row:Row) => String(row.title||row.name||row.sessionName||row.exerciseName||row.id) + (row.variety?' · '+row.variety:'');
-const tabs = ['Aperçu', ...sections.map(s=>s.name),'Anatomie'];
+const tabs = ['Aperçu', 'KPI santé', ...sections.map(s=>s.name),'Anatomie'];
 let selected = tabs.includes(decodeURIComponent(location.hash.slice(1))) ? decodeURIComponent(location.hash.slice(1)) : tabs[0];
 let timer:ReturnType<typeof setTimeout>;
 function notify(text:string){message.textContent=text;clearTimeout(timer);timer=setTimeout(()=>message.textContent='',6200);}
@@ -133,21 +135,32 @@ function listing(spec:Listing){
   }
   box.append(table);return box;
 }
+function openSection(name: string) {
+  selected = name;
+  history.replaceState(null, '', '#' + encodeURIComponent(name));
+  render();
+}
+function healthPanel(home: boolean) {
+  const logs = rows('logs') as AppData['logs'];
+  const activities = rows('activities') as AppData['activities'];
+  return healthInsights(logs, activities, today(), home ? () => openSection('KPI santé') : undefined);
+}
 function summary(){
   const tiles=node('div',undefined,'tiles'), harvestKg=rows('harvests').reduce((sum,r)=>sum+Number(r.weightKg||0),0);
   const latest=rows('logs')[0];
   for(const [title,n] of [['Jours renseignés',rows('logs').length],['Séances terminées',rows('strengthSessions').filter(r=>r.completedAt).length],['Habitudes',rows('tasks').length],['Récolte totale (kg)',harvestKg.toLocaleString('fr-FR')]]){
     const tile=node('div',undefined,'tile');tile.append(node('strong',String(n)),node('span',String(title)));tiles.append(tile);
   }
-  view.append(tiles,node('h2','Dernière journée'),latest?listing({key:'logs',label:'Journal',columns:[['logDate','Date'],['weightKg','Poids (kg)'],['sleepHours','Sommeil (h)'],['steps','Pas']]}):node('p','Votre première saisie apparaîtra ici.','small'));
+  view.append(tiles,healthPanel(true),node('h2','Dernière journée'),latest?listing({key:'logs',label:'Journal',columns:[['logDate','Date'],['weightKg','Poids (kg)'],['sleepHours','Sommeil (h)'],['steps','Pas']]}):node('p','Votre première saisie apparaîtra ici.','small'));
 }
 function render(){
   nav.replaceChildren();view.replaceChildren(node('h1',selected));
   for(const name of tabs){
     const item=node('button',name);item.type='button';item.setAttribute('aria-current',selected===name?'page':'false');
-    item.addEventListener('click',()=>{selected=name;history.replaceState(null,'','#'+encodeURIComponent(name));render();});nav.append(item);
+    item.addEventListener('click',()=>openSection(name));nav.append(item);
   }
   if(selected==='Aperçu')return summary();
+  if(selected==='KPI santé'){view.append(healthPanel(false));return;}
   if(selected==='Anatomie'){
     const frame=node('iframe');frame.src='/bodyos-anatomy/viewer.html';frame.title='Atlas musculaire 3D';view.append(frame);
     const label=node('p','Sélectionnez un muscle sur le modèle.','small');label.id='muscle';view.append(label);return;
