@@ -32,9 +32,9 @@ const indicator = document.querySelector('.lift-number');
 const direction = document.querySelector('.lift-direction');
 const label = document.querySelector('.floor-label');
 const announcement = document.querySelector('.lift-announcement');
-const travel = document.querySelector('.lift-travel');
-const down = travel.querySelector('[data-step="-1"]');
-const up = travel.querySelector('[data-step="1"]');
+const controls = document.querySelector('.lift-controls');
+const down = controls.querySelector('[data-step="-1"]');
+const up = controls.querySelector('[data-step="1"]');
 const print = document.querySelector('#print-cv');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const updateLinks = themeSwitch();
@@ -231,7 +231,7 @@ function setConsole(open) {
   (panel.querySelector('[aria-current]') || display).focus({preventScroll: true});
  } else {
   delete shell.dataset.console;
-  if (panel.contains(document.activeElement) || travel.contains(document.activeElement) ||
+  if (panel.contains(document.activeElement) ||
       consoleClose === document.activeElement || consoleBackdrop === document.activeElement) {
    display.focus({preventScroll: true});
   }
@@ -262,6 +262,9 @@ function showFloor({index, target}, {moveFocus, announce, reveal}) {
  delete cabin.dataset.shaft;
  shaftTrack.replaceChildren();
  indicator.textContent = floor.number;
+ const levelIndex = serviced.indexOf(floor.level);
+ down.setAttribute('aria-disabled', String(levelIndex === 0));
+ up.setAttribute('aria-disabled', String(levelIndex === serviced.length - 1));
  direction.textContent = 'Plan';
  label.textContent = (floor.level === 0 ? 'Rez-de-chaussée' : 'Étage ' + floor.number) + ' · ' + floor.roomName;
  if (newRoom) renderStops(floor, target);
@@ -313,9 +316,6 @@ async function go(hash, {animate = true, moveFocus = false, announce = true, rev
  const target = targetFor(hash);
  destination = target.index;
  const floor = floors[destination];
- const destinationLevel = serviced.indexOf(floor.level);
- down.setAttribute('aria-disabled', String(destinationLevel === 0));
- up.setAttribute('aria-disabled', String(destinationLevel === serviced.length - 1));
  const ticket = ++trip;
  const options = {moveFocus, announce, reveal};
  const from = passingLevel;
@@ -333,6 +333,8 @@ async function go(hash, {animate = true, moveFocus = false, announce = true, rev
  if (cabin.dataset.doors !== 'closed') closedAt = performance.now() + doorTime;
  cabin.dataset.doors = 'closed';
  cabin.dataset.travel = step > 0 ? 'up' : 'down';
+ down.setAttribute('aria-disabled', 'true');
+ up.setAttribute('aria-disabled', 'true');
  direction.textContent = step > 0 ? '↑' : '↓';
  const remaining = closedAt - performance.now();
  await Promise.all([viewsReady, remaining > 0 ? wait(remaining) : undefined]);
@@ -529,9 +531,9 @@ panel.addEventListener('keydown', event => {
  floors[Math.max(0, Math.min(next, floors.length - 1))].link.focus();
 });
 
-travel.addEventListener('click', event => {
+controls.addEventListener('click', event => {
  const button = event.target.closest('[data-step]');
- if (!button) return;
+ if (!button || button.getAttribute('aria-disabled') === 'true') return;
  stepFloor(Number(button.dataset.step));
 });
 
@@ -541,7 +543,7 @@ addEventListener('popstate', () => {
 print.addEventListener('click', () => window.print());
 for (const floor of floors) floor.link.title = floor.name;
 print.hidden = false;
-travel.hidden = false;
+controls.hidden = false;
 room.hidden = false;
 root.dataset.lift = 'ready';
 void go(location.hash, {animate: false, announce: false, reveal: history.state?.reveal});

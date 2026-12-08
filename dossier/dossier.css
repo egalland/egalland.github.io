@@ -91,16 +91,21 @@ html[data-lift="ready"] .lift-stage {
 }
 .console-heading {display: flex; justify-content: space-between; align-items: center; margin: 0 1px 6px; gap: 4px; color: #e2eadf; font: 650 9px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .06em}
 html[data-lift="ready"] .lift:not([data-console="expanded"]) .lift-console {display: none}
-html[data-lift="ready"] .lift-display {display: grid}
-.lift-display {
+.lift-controls {
  position: fixed;
  z-index: 7;
  top: 50%;
  right: var(--control-edge);
  width: var(--control-width);
- min-height: 48px;
  transform: translateY(-50%);
- display: none;
+ display: grid;
+ justify-items: center;
+ gap: 5px;
+}
+.lift-display {
+ display: grid;
+ width: 100%;
+ min-height: 48px;
  grid-template-areas: "number" "direction";
  justify-items: center;
  align-content: center;
@@ -115,10 +120,26 @@ html[data-lift="ready"] .lift-display {display: grid}
  cursor: pointer;
 }
 .lift-display:hover, .lift-display[aria-expanded="true"] {border-color: #c4f6ad; background: #182b21}
+.lift-step {
+ display: grid;
+ place-items: center;
+ width: 44px;
+ height: 44px;
+ padding: 0;
+ border: 1px solid #81978c;
+ border-radius: 9px;
+ background: #101b17ed;
+ color: #d6ffb9;
+ box-shadow: 0 3px 10px #08120e80;
+ font: 700 19px/1 var(--mono);
+ cursor: pointer;
+}
+.lift-step:not([aria-disabled="true"]):hover {border-color: #c4f6ad; background: #263d2e}
+.lift-step[aria-disabled="true"] {opacity: .55; cursor: default}
 .lift-number {grid-area: number; font-size: 30px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px #a0fa7880}
 .lift-direction {grid-area: direction; font-size: 9px; line-height: 1; text-transform: uppercase}
 .lift-buttons {display: grid; grid-template-columns: 1fr 1fr; gap: 5px}
-.lift-buttons a, .lift-travel button, .console-close {
+.lift-buttons a, .console-close {
  display: grid;
  place-items: center;
  min-width: 0;
@@ -156,9 +177,7 @@ html[data-lift="ready"] .lift-display {display: grid}
  color: #19271c;
  box-shadow: 0 0 12px #befaa366;
 }
-.lift-travel {display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 8px}
-.lift-travel button, .console-close {cursor: pointer; font-size: 16px}
-.lift-travel [aria-disabled="true"] {opacity: .55; cursor: default}
+.console-close {cursor: pointer; font-size: 16px}
 .console-backdrop {position: fixed; z-index: 6; inset: 0; border: 0; background: #080d0cbe; backdrop-filter: blur(8px); cursor: zoom-out}
 .lift[data-console="expanded"] .lift-console {
  position: fixed;
@@ -675,10 +694,10 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
   background: linear-gradient(#696c65, #b7b7ad 21%, #777b74 30%, #a6aaa1 44%, #5e645e 80%, #333a38);
   box-shadow: inset 0 1px 3px #3335;
  }
- .lift-display {color: var(--mobile-light)}
+ :is(.lift-display, .lift-step) {color: var(--mobile-light)}
  .lift-number {font-size: 23px; text-shadow: 0 0 10px #8be8e38a}
  .lift[data-console="expanded"] .lift-buttons {grid-template-columns: 1fr 1fr}
- .lift[data-console="expanded"] :is(.lift-buttons a, .lift-travel button, .console-close) {
+ .lift[data-console="expanded"] :is(.lift-buttons a, .console-close) {
   min-height: 44px;
   background: #323938;
   border-color: #797f78;
@@ -711,7 +730,7 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  :root {color-scheme: light; --paper: white; --ink: #171717; --muted: #343434; --rule: #bdbdbd; --acid: #26391a}
  body {font-size: 10.5pt}
  .dossier-layout {display: block; width: auto}
- header.dossier-bar, html[data-lift="ready"] .lift-display, .lift-console, .console-backdrop, .lift-header, .lift-threshold, .lift-room, .lift-details-bar, .lift-announcement, .skip, .cover-art, .cover-actions, .object-detail {display: none}
+ header.dossier-bar, .lift-controls, .lift-console, .console-backdrop, .lift-header, .lift-threshold, .lift-room, .lift-details-bar, .lift-announcement, .skip, .cover-art, .cover-actions, .object-detail {display: none}
  .lift, .lift-opening {display: block; background: none; border: 0; box-shadow: none; padding: 0; margin: 0; overflow: visible}
  html[data-lift="ready"] .lift-stage {height: auto; overflow: visible}
  html[data-lift="ready"] .lift-viewport,
