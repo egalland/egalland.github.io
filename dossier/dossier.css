@@ -251,7 +251,6 @@ html[data-lift="ready"] .lift-stage {
 }
 .room-navigation button:hover:not([aria-disabled="true"]) {background: #d8efc3; color: #18241b}
 .room-navigation [aria-disabled="true"] {opacity: .45; cursor: default}
-.room-navigation .dossier-menu-trigger {border-left: 1px solid #c4ddd24d}
 .room-position {min-width: 92px; padding-inline: 4px; text-align: center}
 .room-caption {
  position: absolute;
@@ -679,6 +678,13 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  overflow-wrap: anywhere;
  text-wrap: balance;
 }
+.project-notice {
+ margin: 10px 0 0;
+ padding-top: 8px;
+ border-top: 1px dashed #8e8266;
+ color: #e2d6c3;
+ font: 500 11px/1.35 var(--mono);
+}
 @container (max-width: 690px) {
  .reel-entry {grid-template-columns: minmax(0, 1fr); align-content: start}
  .project-screen {
@@ -707,7 +713,6 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
 .practices span {font-size: 14px; color: var(--muted)}
 .practices small {color: var(--acid); font: 12px/1.6 var(--mono)}
 .dossier-footer {display: none}
-.mobile-floor-nav {display: none}
 @media screen and (max-width: 650px) {
  .dossier-layout {width: calc(100% - 12px); margin: 7px auto}
  .lift {grid-template-columns: minmax(0, 1fr) 61px; gap: 8px; padding: 7px}
@@ -721,7 +726,7 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  .dossier-bar .bar-actions a {font-size: 11px}
 
  html[data-lift="ready"] {
-  --mobile-lintel: 76px;
+  --mobile-lintel: 56px;
   --mobile-sill: 23px;
   --mobile-bar: 56px;
   --mobile-jamb: clamp(19px, 7vw, 48px);
@@ -753,29 +758,6 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
    repeating-linear-gradient(90deg, #e4ded308 0 1px, transparent 1px 4px),
    linear-gradient(90deg, #4c4c46, #77766b 7%, #353632 15%, #393b37 82%, #78786e 94%, #464742);
  }
- html[data-lift="ready"] .mobile-floor-nav {
-  position: absolute;
-  z-index: 4;
-  top: 15px;
-  inset-inline: var(--mobile-jamb);
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 0 3px;
-  background: #181c1c;
-  box-shadow: 0 2px 6px #302e2860;
- }
- .mobile-floor-nav a {
-  display: grid;
-  min-height: 44px;
-  place-items: center;
-  box-shadow: inset 0 -2px transparent;
-  color: #e1ddd3;
-  text-decoration: none;
-  text-transform: uppercase;
-  white-space: nowrap;
-  font: 700 clamp(10px, 2.8vw, 14px)/1 var(--mono);
- }
- .mobile-floor-nav a[aria-current] {color: var(--mobile-light); box-shadow: inset 0 -2px var(--mobile-light)}
  html[data-lift="ready"] .lift-opening {border: 0; box-shadow: 0 0 0 2px #292b29, 0 0 0 4px #77756c90}
  html[data-lift="ready"] .lift-header {display: none}
  html[data-lift="ready"] .lift-stage {
@@ -789,9 +771,9 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  .lift:not([data-console="expanded"]) .lift-console {
   position: absolute;
   z-index: 5;
-  top: 48%;
-  right: 5px;
-  width: 48px;
+  top: 3px;
+  right: var(--mobile-jamb);
+  width: 83px;
   padding: 3px;
   border: 1px solid #8c8d80;
   border-radius: 2px;
@@ -800,11 +782,13 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  }
  .lift:not([data-console="expanded"]) .lift-console :is(.console-heading, .lift-buttons, .lift-travel, .lift-readout) {display: none}
  .lift:not([data-console="expanded"]) .lift-display {
-  grid-template: "number" 1fr "direction" auto / 1fr;
+  grid-template: "number direction" 1fr / 1fr auto;
+  align-items: center;
   justify-items: center;
   gap: 3px;
   margin: 0;
-  padding: 7px 1px 4px;
+  min-height: 44px;
+  padding: 5px 7px;
   border-color: #646b68;
   background: #141b1b;
   color: var(--mobile-light);
@@ -815,7 +799,7 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
   letter-spacing: -.04em;
   text-shadow: 0 0 12px #8be8e38a;
  }
- .lift:not([data-console="expanded"]) .lift-direction {line-height: 1}
+ .lift:not([data-console="expanded"]) .lift-direction {align-self: center; line-height: 1}
  .lift[data-console="expanded"] .lift-console {
   top: 50%;
   max-height: calc(100% - 28px);
@@ -868,7 +852,6 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  .room-navigation button {width: 44px; height: 44px}
  .room-position {min-width: 86px}
  .lift-opening[data-details] .lift-viewport {scrollbar-gutter: auto}
- .lift:has(.lift-opening[data-details]):not([data-console="expanded"]) .lift-console {top: calc(var(--mobile-lintel) + 4px)}
  .lift-doors i, .lift-doors i + i {
   border: 6px solid #4c504d;
   box-shadow: inset 0 0 0 1px #adada18c, inset 0 0 22px #12201e66;

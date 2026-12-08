@@ -79,7 +79,19 @@ const projectScenes = {
  redim: ['atelier', 56],
  atlas: ['atelier', 100]
 };
+const projectNotices = {
+ 'market-plus': 'Réunion en cours. Les chiffres aussi.',
+ kikalmo: 'Avis de recherche pour voyelles disparues.',
+ maison: 'Les murs peuvent bouger pendant la visite.',
+ bodyos: 'Les répétitions, elles, sont comptées.',
+ pills: 'Salle de projection. Les débats débordent.',
+ livre: 'On peut tourner les pages sans se mouiller le doigt.',
+ redim: 'Les images doivent rentrer dans le cadre.',
+ atlas: 'En cas d’égarement, suivre les liens bleus.',
+ inktober: 'Les ombres sortent tous les jours d’octobre.'
+};
 function reelEntry(project) {
+ const notice = projectNotices[project.id];
  const details = data.details[project.id === 'market-plus' ? 'market' : project.id];
  const features = details?.features.map(feature => `<li>${escape(feature)}</li>`).join('');
  const [scene, focus] = projectScenes[project.id] ?? [];
@@ -88,7 +100,8 @@ function reelEntry(project) {
   <header class="project-screen" style="--screen-image:url('${backdrop}');--screen-focus:${focus ?? 50}%">
    <div class="project-plaque">
     <p class="eyebrow">${escape(project.category)}${project.status ? ' · ' + escape(project.status.replace('● ', '')) : ''}</p>
-    <h3 id="${project.id}-title">${escape(project.title)}</h3>
+    <h3 id="${project.id}-title">${escape(project.title)}</h3>${notice ? `
+    <p class="project-notice">${escape(notice)}</p>` : ''}
    </div>
   </header>
   <div class="project-copy">

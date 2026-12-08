@@ -5,7 +5,6 @@ import {enableStripScroll} from '/chrome/strip-scroll.mjs';
 const root = document.documentElement;
 const cabin = document.querySelector('.lift-opening');
 const shell = document.querySelector('.lift');
-const shortcuts = shell.querySelector('.mobile-floor-nav');
 const room = document.querySelector('.lift-room');
 const shaftTrack = cabin.querySelector('.shaft-track');
 const scroller = room.querySelector('.room-scroller');
@@ -14,7 +13,6 @@ const stopTemplate = document.querySelector('#room-stop-template');
 const roomNav = room.querySelector('.room-navigation');
 const previousStop = roomNav.querySelector('[data-room-step="-1"]');
 const nextStop = roomNav.querySelector('[data-room-step="1"]');
-const contextTrigger = roomNav.querySelector('.dossier-menu-trigger');
 const contextMenu = document.querySelector('#dossier-context');
 const roomPassages = room.querySelector('.room-passages');
 const explore = room.querySelector('.room-explore');
@@ -210,7 +208,6 @@ function setConsole(open) {
  consoleClose.hidden = !open;
  consoleBackdrop.hidden = !open;
  cabin.inert = open;
- shortcuts.inert = open;
 }
 
 function showFloor({index, target}, {moveFocus, announce, reveal}) {
@@ -224,7 +221,7 @@ function showFloor({index, target}, {moveFocus, announce, reveal}) {
   if (active) item.link.setAttribute('aria-current', 'location');
   else item.link.removeAttribute('aria-current');
  }
- for (const link of [...shortcuts.querySelectorAll('a'), ...contextLinks]) {
+ for (const link of contextLinks) {
   if (link.hash === floor.link.hash) link.setAttribute('aria-current', 'location');
   else link.removeAttribute('aria-current');
  }
@@ -439,18 +436,6 @@ function openContext(x, y) {
  return true;
 }
 
-contextTrigger.addEventListener('click', event => {
- if (contextMenu.matches(':popover-open')) contextMenu.hidePopover();
- else {
-  const box = contextTrigger.getBoundingClientRect();
-  if (openContext(box.right, box.bottom + 4) && !event.detail) {
-   (contextMenu.querySelector('[aria-current]') || contextLinks[0]).focus();
-  }
- }
-});
-contextMenu.addEventListener('toggle', () => {
- contextTrigger.setAttribute('aria-expanded', String(contextMenu.matches(':popover-open')));
-});
 contextMenu.addEventListener('keydown', event => {
  const index = contextLinks.indexOf(document.activeElement);
  const next = ({ArrowUp: index - 3, ArrowDown: index + 3, ArrowLeft: index - 1,

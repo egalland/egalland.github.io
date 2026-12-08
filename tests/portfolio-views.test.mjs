@@ -123,8 +123,10 @@ test('les quatre en-têtes partagent le même sélecteur et gardent le projet da
  }
 });
 
-test('La Tour affiche les éléments du CV, les projets communs et des ancres uniques', () => {
+test('Tour affiche les éléments du CV, les projets communs et des ancres uniques', () => {
  const html = read('dossier/index.html');
+ assert.match(html, /<title>Tour — Emmanuel Galland<\/title>/);
+ assert.doesNotMatch(html, /mobile-floor-nav|dossier-menu-trigger|\/chrome\/lettering\//);
  const cv = JSON.parse(read('portfolio/cv.json'));
  const shown = text(html);
  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
@@ -132,6 +134,7 @@ test('La Tour affiche les éléments du CV, les projets communs et des ancres un
  for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id), id);
  for (const item of [...data.projects, ...data.atelier.projects, data.inktober]) {
   assert.ok(ids.includes(item.id), item.id);
+  assert.match(html, new RegExp('class="project-plaque"[\\s\\S]*?<h3 id="' + item.id + '-title"'));
   assert.ok(shown.includes(item.description), item.id);
   for (const href of item.links?.map(link => link.href) ?? [item.href]) assert.ok(html.includes('href="' + href + '"'), href);
  }
@@ -150,7 +153,7 @@ test('les ancres propres au CV pointent vers Pratiques dans les autres vues', as
  }
 });
 
-test('les commandes de cabine ouvrent chacune un étage de La Tour', () => {
+test('les commandes de cabine ouvrent chacune un étage de Tour', () => {
  const html = read('dossier/index.html');
  const nav = html.match(/<nav class="lift-buttons"[\s\S]*?<\/nav>/)[0];
  const buttons = [...nav.matchAll(/href="#([^"]+)" data-floor="([^"]+)"/g)].map(([, id, number]) => [id, number]);
