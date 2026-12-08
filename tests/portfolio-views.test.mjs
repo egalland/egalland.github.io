@@ -201,13 +201,20 @@ test('le panorama dispose de commandes et de points liés à du contenu réel', 
  assert.doesNotMatch(html, /room-scroller|room-navigation|data-room-step/);
  assert.match(css, /\.room-scenery \{[^}]*width: max\(100%, 300cqh\)[^}]*height: 100%/);
  assert.match(html, /class="room-pan-hint" aria-hidden="true"/);
- assert.match(source, /roomView.scrollLeft = linked .* : maxPan\(\) \/ 2/);
+ assert.match(source, /const anchor = linked \|\| featured/);
+ assert.match(source, /roomView.scrollLeft = anchor \? anchor.offsetLeft - roomView.clientWidth \/ 2/);
+ assert.match(html, /class="room-hotspot-action"[^>]*>Ouvrir la fiche/);
  assert.match(source, /stepFloor\(-Math.sign\(wheelGesture.distance\)\)/);
  assert.match(source, /stepFloor\(Math.sign\(dy\)\)/);
  assert.match(source, /duration: 900/);
  assert.match(source, /animation.finished[\s\S]*select\('#' \+ stop.dataset.target/);
  const targets = [...spots.matchAll(/\['([a-z\d-]+)', /g)].map(([, id]) => id);
  assert.equal(new Set(targets).size, targets.length);
+ const arrivals = source.match(/const arrivalObjects = \{([\s\S]*?)\n\};/)[1];
+ for (const [, floor, id] of arrivals.matchAll(/([a-z]+): '([a-z\d-]+)'/g)) {
+  const room = spots.split('\n').find(line => line.trimStart().startsWith(floor + ':'));
+  assert.ok(room?.includes("['" + id + "',"), floor + ' doit cadrer un objet de son étage');
+ }
  for (const id of targets) assert.ok(html.includes('id="' + id + '"'), id);
  for (const [, id] of html.matchAll(/class="reel-entry" id="([^"]+)"/g)) assert.ok(targets.includes(id), id);
 });

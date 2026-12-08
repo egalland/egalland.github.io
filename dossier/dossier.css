@@ -280,6 +280,44 @@ html[data-lift="ready"] .lift-display {display: grid}
  pointer-events: none;
 }
 .room-hotspot:is(:hover, :focus-visible, :active) .room-hotspot-label {opacity: 1}
+.room-hotspot-action {display: none}
+.room-hotspot[data-featured] {
+ z-index: 3;
+ border-color: #e0eeac;
+ background: #d7ecac12;
+ box-shadow: 0 0 0 1px #17261cbf, inset 0 0 22px #d7ecac26;
+}
+.room-hotspot[data-featured] .room-hotspot-marker {display: none}
+.room-hotspot[data-featured] .room-hotspot-label {
+ top: auto;
+ bottom: 8px;
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ align-items: center;
+ gap: 5px 10px;
+ min-height: 44px;
+ max-width: min(230px, calc(100vw - 32px));
+ padding: 6px 6px 6px 10px;
+ border: 1px solid #d5e5a7;
+ border-radius: 4px;
+ background: #17241c;
+ color: #f5f6e8;
+ box-shadow: 0 4px 14px #101a12ba;
+ font: 700 13px/1.2 var(--display);
+ opacity: 1;
+ pointer-events: auto;
+}
+.room-hotspot[data-featured] .room-hotspot-action {
+ display: block;
+ padding: 5px 7px;
+ border-radius: 2px;
+ background: #d4e8a4;
+ color: #1b291a;
+ font: 700 10px/1.2 var(--mono);
+}
+.room-hotspot[data-featured]:is(:hover, :focus-visible) .room-hotspot-action {background: #f0ffc7}
+
 
 .room-back {
  display: inline-flex;

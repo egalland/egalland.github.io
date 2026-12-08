@@ -80,13 +80,24 @@ const floorAt = level => floors.find(floor => floor.level === level);
 const displayLevel = level => floorAt(level)?.number ?? String(level);
 const roomBlocked = () => Boolean(cabin.dataset.travel || shell.dataset.console || objectZoom);
 
+const arrivalObjects = {
+ home: 'profile',
+ parcours: 'experience-1',
+ competences: 'skill-3',
+ work: 'market-plus',
+ atelier: 'livre',
+ about: 'practice-1',
+ contact: 'contact-intro'
+};
+
 function renderStops(floor, target) {
  detailTrigger = undefined;
  stops = roomStops[floor.id].map(([id, name, x, y, width, height]) => {
   const stop = stopTemplate.content.firstElementChild.cloneNode(true);
   stop.dataset.target = id;
+  stop.toggleAttribute('data-featured', id === arrivalObjects[floor.id]);
   stop.setAttribute('aria-label', name);
-  stop.querySelector('.room-hotspot-label').textContent = name.split(' · ')[1];
+  stop.querySelector('.room-hotspot-name').textContent = name.split(' · ')[1];
   stop.style.left = x + '%';
   stop.style.top = y + '%';
   stop.style.width = width + '%';
@@ -95,7 +106,9 @@ function renderStops(floor, target) {
  });
  scenery.replaceChildren(...stops);
  const linked = stops.find(stop => stop.dataset.target === target.id);
- roomView.scrollLeft = linked ? linked.offsetLeft - roomView.clientWidth / 2 : maxPan() / 2;
+ const featured = stops.find(stop => stop.hasAttribute('data-featured'));
+ const anchor = linked || featured;
+ roomView.scrollLeft = anchor ? anchor.offsetLeft - roomView.clientWidth / 2 : maxPan() / 2;
  updatePanHint();
 }
 
