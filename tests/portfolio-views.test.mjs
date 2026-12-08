@@ -199,10 +199,12 @@ test('le panorama dispose de commandes et de points liés à du contenu réel', 
  assert.match(source, /objectVisual\.replaceChildren\(photo\)/);
  assert.match(css, /\.room-view \{[^}]*inset: 0[^}]*overflow: auto hidden[^}]*scrollbar-width: none/);
  assert.doesNotMatch(html, /room-scroller|room-navigation|data-room-step/);
- assert.match(css, /\.room-scenery \{[^}]*width: max\(100%, 300cqh\)[^}]*height: 100%/);
+ assert.match(css, /--panorama-width: max\(100%, 300cqh\)/);
+ assert.match(css, /\.room-scenery \{[^}]*width: var\(--panorama-width\)[^}]*height: 100%/);
+ assert.match(css, /\.shaft-floor \{[^}]*background-position: var\(--pan-offset, 0px\) center[^}]*background-size: var\(--panorama-width\) 100%/);
  assert.match(html, /class="room-pan-hint" aria-hidden="true"/);
- assert.match(source, /const anchor = linked \|\| featured/);
- assert.match(source, /roomView.scrollLeft = anchor \? anchor.offsetLeft - roomView.clientWidth \/ 2/);
+ assert.match(source, /roomView.scrollLeft = floorPanOffset\(floor, target\)/);
+ assert.match(source, /floor === floors\[current\] \? roomView.scrollLeft\s*: floorPanOffset\(floor, floor === targetFloor \? target : null\)/);
  assert.match(html, /class="room-hotspot-marker" aria-hidden="true">\+<\/span>/);
  assert.doesNotMatch(html, /room-hotspot-action/);
  assert.match(source, /stepFloor\(-Math.sign\(wheelGesture.distance\)\)/);

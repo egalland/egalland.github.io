@@ -90,6 +90,14 @@ const arrivalObjects = {
  contact: 'contact-intro'
 };
 
+function floorPanOffset(floor, target) {
+ const objects = roomStops[floor.id];
+ const anchor = objects.find(([id]) => id === target?.id)
+  || objects.find(([id]) => id === arrivalObjects[floor.id]);
+ const x = anchor?.[2] ?? 50;
+ return Math.max(0, Math.min(maxPan(), Math.round(scenery.clientWidth * x / 100 - roomView.clientWidth / 2)));
+}
+
 function renderStops(floor, target) {
  detailTrigger = undefined;
  stops = roomStops[floor.id].map(([id, name, x, y, width, height]) => {
@@ -104,10 +112,7 @@ function renderStops(floor, target) {
   return stop;
  });
  scenery.replaceChildren(...stops);
- const linked = stops.find(stop => stop.dataset.target === target.id);
- const featured = stops.find(stop => stop.dataset.target === arrivalObjects[floor.id]);
- const anchor = linked || featured;
- roomView.scrollLeft = anchor ? anchor.offsetLeft - roomView.clientWidth / 2 : maxPan() / 2;
+ roomView.scrollLeft = floorPanOffset(floor, target);
  updatePanHint();
 }
 
@@ -276,19 +281,31 @@ function showFloor({index, target}, {moveFocus, announce, reveal}) {
  if (announce) announcement.textContent = floor.roomName + ' · ' + (floor.level === 0 ? 'Rez-de-chaussée' : 'Niveau ' + floor.number);
 }
 
-function prepareShaft(from, target, step) {
+function prepareShaft(from, targetFloor, target, step) {
  const route = [];
- for (let level = from; level !== target.level + step; level += step) {
+ const images = [];
+ // The section beyond the destination remains visible during the brief overshoot.
+ for (let level = from; level !== targetFloor.level + 2 * step; level += step) {
   const scene = document.createElement('div');
   scene.className = 'shaft-floor';
   scene.style.top = (from - level) * 100 + '%';
-  const floor = level === target.level ? target : level === floors[current].level ? floors[current] : floorAt(level);
+  const floor = floorAt(level);
+  if (floor) {
+   const offset = floor === floors[current] ? roomView.scrollLeft
+    : floorPanOffset(floor, floor === targetFloor ? target : null);
+   scene.style.setProperty('--pan-offset', -offset + 'px');
+  }
   scene.toggleAttribute('data-service', !floor);
+  scene.toggleAttribute('data-intermediate', level !== from && (targetFloor.level - level) * step > 0);
   const asset = new URL('scenes/' + (floor ? floor.id + '-panorama' : 'shaft') + '.webp', import.meta.url);
   scene.style.backgroundImage = 'url("' + asset.href + '")';
+  const image = new Image();
+  image.src = asset.href;
+  images.push(image.decode().catch(() => {}));
   route.push(scene);
  }
  shaftTrack.replaceChildren(...route);
+ return Promise.race([Promise.all(images), wait(650)]);
 }
 
 async function go(hash, {animate = true, moveFocus = false, announce = true, reveal = false} = {}) {
@@ -310,7 +327,7 @@ async function go(hash, {animate = true, moveFocus = false, announce = true, rev
   return;
  }
  const step = Math.sign(floor.level - from);
- prepareShaft(from, floor, step);
+ const viewsReady = prepareShaft(from, floor, target.target, step);
  setDetails(false);
  room.inert = true;
  if (cabin.dataset.doors !== 'closed') closedAt = performance.now() + doorTime;
@@ -318,11 +335,12 @@ async function go(hash, {animate = true, moveFocus = false, announce = true, rev
  cabin.dataset.travel = step > 0 ? 'up' : 'down';
  direction.textContent = step > 0 ? '↑' : '↓';
  const remaining = closedAt - performance.now();
- if (remaining > 0) await wait(remaining);
+ await Promise.all([viewsReady, remaining > 0 ? wait(remaining) : undefined]);
  if (ticket !== trip) return;
  cabin.dataset.shaft = '';
+ const arrivalOffset = step * distance * 100 + '%';
  const motion = shaftTrack.animate(
-  [{transform: 'translateY(0)'}, {transform: 'translateY(' + step * distance * 100 + '%)'}],
+  [{transform: 'translateY(0)'}, {transform: 'translateY(' + arrivalOffset + ')'}],
   {duration: 300 + 240 * distance, easing: 'cubic-bezier(.42,.05,.58,.95)', fill: 'forwards'}
  );
  shaftMotion = motion;
@@ -343,11 +361,22 @@ async function go(hash, {animate = true, moveFocus = false, announce = true, rev
  passingLevel = floor.level;
  indicator.textContent = floor.number;
  label.textContent = floor.level === 0 ? 'Rez-de-chaussée' : 'Étage ' + floor.number;
- await wait(130);
- if (ticket !== trip) return;
+ const descending = step < 0;
+ const overshoot = descending ? Math.min(22, 4 + 3 * distance) : Math.min(11, 2 + 1.4 * distance);
+ const resting = 'translateY(' + arrivalOffset + ')';
+ const settling = shaftTrack.animate([
+  {transform: resting, easing: 'cubic-bezier(.15,.55,.42,1)'},
+  {transform: resting + ' translateY(' + step * overshoot + 'px)', offset: .36, easing: 'ease-out'},
+  {transform: resting + ' translateY(' + (-step * overshoot * .22) + 'px)', offset: .74, easing: 'ease-out'},
+  {transform: resting}
+ ], {duration: Math.min(380, 210 + 25 * distance + (descending ? 35 : 0)), fill: 'both'});
+ shaftMotion = settling;
  motion.cancel();
- shaftMotion = undefined;
+ await settling.finished.catch(() => {});
+ if (ticket !== trip) return;
  showFloor(target, options);
+ settling.cancel();
+ shaftMotion = undefined;
 }
 
 function select(hash, options = {}) {
