@@ -193,7 +193,8 @@ test('le panorama dispose de commandes et de points liés à du contenu réel', 
  assert.equal([...html.matchAll(/class="room-scenery"/g)].length, 1);
  assert.doesNotMatch(html, /room-passages|room-explore|id="dossier-context"/);
  assert.match(html, /class="lift-header"[\s\S]*class="floor-label"/);
- assert.match(css, /\.lift-display \{[^}]*top: 50%/);
+ assert.match(css, /\.lift-display \{[^}]*position: fixed[^}]*top: 50%/);
+ assert.doesNotMatch(css, /grid-template-areas: "opening console"|--mobile-rail/);
  assert.match(source, /project-screen'\)\.prepend\(photo\)/);
  assert.match(source, /objectVisual\.replaceChildren\(photo\)/);
  assert.match(html, /class="room-track"/);

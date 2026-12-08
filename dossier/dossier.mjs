@@ -33,7 +33,6 @@ const consoleBackdrop = document.querySelector('.console-backdrop');
 const panel = document.querySelector('.lift-buttons');
 const indicator = document.querySelector('.lift-number');
 const direction = document.querySelector('.lift-direction');
-const readout = document.querySelector('.lift-readout');
 const label = document.querySelector('.floor-label');
 const announcement = document.querySelector('.lift-announcement');
 const travel = document.querySelector('.lift-travel');
@@ -236,7 +235,6 @@ function showFloor({index, target}, {moveFocus, announce, reveal}) {
  shaftTrack.replaceChildren();
  indicator.textContent = floor.number;
  direction.textContent = 'Plan';
- readout.textContent = floor.level === 0 ? 'Rez-de-chaussée' : floor.name;
  label.textContent = (floor.level === 0 ? 'Rez-de-chaussée' : 'Étage ' + floor.number) + ' · ' + floor.roomName;
  if (newRoom) {
   renderStops(floor);
@@ -300,7 +298,6 @@ async function go(hash, {animate = true, moveFocus = false, announce = true, rev
  cabin.dataset.doors = 'closed';
  cabin.dataset.travel = step > 0 ? 'up' : 'down';
  direction.textContent = step > 0 ? '↑' : '↓';
- readout.textContent = (step > 0 ? 'Montée' : 'Descente') + ' · ' + floor.number;
  const remaining = closedAt - performance.now();
  if (remaining > 0) await wait(remaining);
  if (ticket !== trip) return;
