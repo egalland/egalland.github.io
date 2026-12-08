@@ -480,7 +480,10 @@ function endDrag(event) {
 
 window.addEventListener('pointerup', endDrag);
 window.addEventListener('pointercancel', endDrag);
-roomView.addEventListener('lostpointercapture', endDrag);
+roomView.addEventListener('lostpointercapture', event => {
+ // Touch capture moves from the original hotspot or scenery to the viewport.
+ if (event.target === roomView) endDrag(event);
+});
 
 roomView.addEventListener('wheel', event => {
  if (event.ctrlKey || event.shiftKey) return;

@@ -209,6 +209,7 @@ test('le panorama dispose de commandes et de points liés à du contenu réel', 
  assert.doesNotMatch(html, /room-hotspot-action/);
  assert.match(source, /stepFloor\(-Math.sign\(wheelGesture.distance\)\)/);
  assert.match(source, /stepFloor\(Math.sign\(dy\)\)/);
+ assert.match(source, /roomView.addEventListener\('lostpointercapture', event => \{[^}]*if \(event.target === roomView\) endDrag\(event\)/);
  assert.match(source, /duration: 900/);
  assert.match(source, /animation.finished[\s\S]*select\('#' \+ stop.dataset.target/);
  const targets = [...spots.matchAll(/\['([a-z\d-]+)', /g)].map(([, id]) => id);
