@@ -8,18 +8,18 @@
  <meta name="description" content="Le CV interactif d’Emmanuel Galland, analyste Tarif & Référentiel et développeur web. Parcours, compétences et projets.">
  <link rel="canonical" href="https://egalland.github.io/?theme=dossier">
  <link rel="stylesheet" href="/portfolio-assets/theme-switch.css?v=dossier1">
- <link rel="stylesheet" href="/dossier/dossier.css?v=latour3">
+ <link rel="stylesheet" href="/dossier/dossier.css?v=tour1">
  <link rel="stylesheet" href="/dossier/cover.css">
  <link rel="stylesheet" href="/dossier/scenes.css?v=panorama2">
  <script type="module" src="/dossier/dossier.mjs?v=latour1"></script>
- <title>La Tour — Emmanuel Galland</title>
+ <title>Tour — Emmanuel Galland</title>
 </head>
 <body>
  <a class="skip" href="#home">Aller au contenu</a>
- <header class="portfolio-bar dossier-bar"><a class="bar-brand" href="#home" aria-label="Emmanuel Galland, accueil"><b aria-hidden="true">eg.</b><span>Emmanuel Galland</span></a><div class="theme-switch" role="navigation" aria-label="Thème visuel"><a data-theme-choice="curseurs" href="/?theme=curseurs">Curseur</a><a data-theme-choice="points" href="/?theme=points">Points</a><a data-theme-choice="chrome" href="/?theme=chrome">Chrome</a><span data-theme-choice="dossier" aria-current="page">La Tour</span></div><div class="bar-actions"><a href="https://github.com/egalland" aria-label="Profil GitHub d’Emmanuel Galland">GitHub ↗</a></div></header>
+ <header class="portfolio-bar dossier-bar"><a class="bar-brand" href="#home" aria-label="Emmanuel Galland, accueil"><b aria-hidden="true">eg.</b><span>Emmanuel Galland</span></a><div class="theme-switch" role="navigation" aria-label="Thème visuel"><a data-theme-choice="curseurs" href="/?theme=curseurs">Curseur</a><a data-theme-choice="points" href="/?theme=points">Points</a><a data-theme-choice="chrome" href="/?theme=chrome">Chrome</a><span data-theme-choice="dossier" aria-current="page">Tour</span></div><div class="bar-actions"><a href="https://github.com/egalland" aria-label="Profil GitHub d’Emmanuel Galland">GitHub ↗</a></div></header>
  <div class="dossier-layout">
   <div class="lift">
-   <nav class="mobile-floor-nav" aria-label="Accès directs de La Tour">
+   <nav class="mobile-floor-nav" aria-label="Accès directs aux étages">
     <a href="#home" aria-current="location">Profil</a>
     <a href="#parcours">Parcours</a>
     <a href="#work">Projets</a>
@@ -108,15 +108,16 @@
    </section>
 
    <section class="dossier-section screen-section" id="work" aria-labelledby="work-title">
-    <h2 id="work-title">Projets</h2>
+    <h2 id="work-title">Galerie des projets</h2>
     <ul class="project-index" hidden><li><a href="#market-plus"><strong>Market Plus</strong><span>OUTIL MÉTIER</span><b aria-hidden="true">↗</b></a></li><li><a href="#kikalmo"><strong>Kikalmo</strong><span>JEU WEB</span><b aria-hidden="true">↗</b></a></li><li><a href="#maison"><strong>Maison</strong><span>CONCEPTION 3D</span><b aria-hidden="true">↗</b></a></li><li><a href="#bodyos"><strong>BodyOS</strong><span>CARNET D’ENTRAÎNEMENT</span><b aria-hidden="true">↗</b></a></li><li><a href="#pills"><strong>Pills</strong><span>CRITIQUE CULTURELLE</span><b aria-hidden="true">↗</b></a></li></ul>
     <div class="reel"><article class="reel-entry" id="market-plus" aria-labelledby="market-plus-title">
-  <figure class="project-screen" aria-hidden="true" style="--screen-image:url('/dossier/scenes/work-panorama.webp');--screen-focus:23%">
-   <div class="project-lettering"><img src="/chrome/lettering/market-plus-0.webp" alt="" style="width:100%" loading="lazy" decoding="async"><img src="/chrome/lettering/market-plus-1.webp" alt="" style="width:75%" loading="lazy" decoding="async"></div>
-  </figure>
+  <header class="project-screen" style="--screen-image:url('/dossier/scenes/work-panorama.webp');--screen-focus:23%">
+   <div class="project-plaque">
+    <p class="eyebrow">OUTIL MÉTIER · INTERNE</p>
+    <h3 id="market-plus-title">Market Plus</h3>
+   </div>
+  </header>
   <div class="project-copy">
-   <p class="eyebrow">OUTIL MÉTIER · INTERNE</p>
-   <h3 id="market-plus-title">Market Plus</h3>
    <p class="project-summary">Assembler tickets Jira, simulations et variations de prix pour préparer le point marché.</p>
    <ul class="project-tags" aria-label="Thèmes du projet"><li>Automatisation</li><li>Imports de données</li><li>Tableaux de bord</li></ul>
    <div class="project-links"><a class="project-link" href="/map/">Carte des composants <span aria-hidden="true">↗</span></a></div>
@@ -124,48 +125,52 @@
   </div>
  </article>
 <article class="reel-entry" id="kikalmo" aria-labelledby="kikalmo-title">
-  <figure class="project-screen" aria-hidden="true" style="--screen-image:url('/dossier/scenes/work-panorama.webp');--screen-focus:59%">
-   <div class="project-lettering"><img src="/chrome/lettering/kikalmo-0.webp" alt="" style="width:100%" loading="lazy" decoding="async"></div>
-  </figure>
+  <header class="project-screen" style="--screen-image:url('/dossier/scenes/work-panorama.webp');--screen-focus:59%">
+   <div class="project-plaque">
+    <p class="eyebrow">JEU WEB · À JOUER</p>
+    <h3 id="kikalmo-title">Kikalmo</h3>
+   </div>
+  </header>
   <div class="project-copy">
-   <p class="eyebrow">JEU WEB · À JOUER</p>
-   <h3 id="kikalmo-title">Kikalmo</h3>
    <p class="project-summary">Retrouver les voyelles d’un mot avant les autres joueurs.</p>
    <ul class="project-tags" aria-label="Thèmes du projet"><li>Jeu de lettres</li><li>Multijoueur</li><li>Avatars</li></ul>
    <div class="project-links"><a class="project-link" href="https://kikalmo.emmanuel-galland117.chatgpt.site" target="_blank" rel="noopener noreferrer">Jouer à Kikalmo <span aria-hidden="true">↗</span></a></div>
   </div>
  </article>
 <article class="reel-entry" id="maison" aria-labelledby="maison-title">
-  <figure class="project-screen" aria-hidden="true" style="--screen-image:url('/dossier/scenes/competences-panorama.webp');--screen-focus:68%">
-   <div class="project-lettering"><img src="/chrome/lettering/maison-0.webp" alt="" style="width:100%" loading="lazy" decoding="async"></div>
-  </figure>
+  <header class="project-screen" style="--screen-image:url('/dossier/scenes/competences-panorama.webp');--screen-focus:68%">
+   <div class="project-plaque">
+    <p class="eyebrow">CONCEPTION 3D · INTERACTIF</p>
+    <h3 id="maison-title">Maison</h3>
+   </div>
+  </header>
   <div class="project-copy">
-   <p class="eyebrow">CONCEPTION 3D · INTERACTIF</p>
-   <h3 id="maison-title">Maison</h3>
    <p class="project-summary">Tracer les murs d’une cuisine, déplacer les meubles et composer un tableau électrique en 3D.</p>
    <ul class="project-tags" aria-label="Thèmes du projet"><li>Plans à l’échelle</li><li>Volumes</li><li>Three.js</li></ul>
    <div class="project-links"><a class="project-link" href="https://configurateur-cuisine-emmanuel.emmanuel-galland117.chatgpt.site" target="_blank" rel="noopener noreferrer">Plan cuisine <span aria-hidden="true">↗</span></a><a class="project-link" href="https://atelier-tableau-siemens-3d.emmanuel-galland117.chatgpt.site" target="_blank" rel="noopener noreferrer">Tableau 3D <span aria-hidden="true">↗</span></a></div>
   </div>
  </article>
 <article class="reel-entry" id="bodyos" aria-labelledby="bodyos-title">
-  <figure class="project-screen" aria-hidden="true" style="--screen-image:url('/dossier/scenes/work-panorama.webp');--screen-focus:44%">
-   <div class="project-lettering"><img src="/chrome/lettering/bodyos-0.webp" alt="" style="width:100%" loading="lazy" decoding="async"></div>
-  </figure>
+  <header class="project-screen" style="--screen-image:url('/dossier/scenes/work-panorama.webp');--screen-focus:44%">
+   <div class="project-plaque">
+    <p class="eyebrow">CARNET D’ENTRAÎNEMENT · PRIVÉ</p>
+    <h3 id="bodyos-title">BodyOS</h3>
+   </div>
+  </header>
   <div class="project-copy">
-   <p class="eyebrow">CARNET D’ENTRAÎNEMENT · PRIVÉ</p>
-   <h3 id="bodyos-title">BodyOS</h3>
    <p class="project-summary">Consigner ses séances et suivre sa progression d’un entraînement à l’autre.</p>
    <ul class="project-tags" aria-label="Thèmes du projet"><li>Historique</li><li>Objectifs</li><li>Visualisation</li></ul>
    <ul class="project-features"><li>Historique des entraînements.</li><li>Suivi des objectifs.</li><li>Courbes de progression.</li></ul>
   </div>
  </article>
 <article class="reel-entry" id="pills" aria-labelledby="pills-title">
-  <figure class="project-screen" aria-hidden="true" style="--screen-image:url('/dossier/scenes/work-panorama.webp');--screen-focus:83%">
-   <div class="project-lettering"><img src="/chrome/lettering/pills-0.webp" alt="" style="width:100%" loading="lazy" decoding="async"></div>
-  </figure>
+  <header class="project-screen" style="--screen-image:url('/dossier/scenes/work-panorama.webp');--screen-focus:83%">
+   <div class="project-plaque">
+    <p class="eyebrow">CRITIQUE CULTURELLE · CODE PUBLIC</p>
+    <h3 id="pills-title">Pills</h3>
+   </div>
+  </header>
   <div class="project-copy">
-   <p class="eyebrow">CRITIQUE CULTURELLE · CODE PUBLIC</p>
-   <h3 id="pills-title">Pills</h3>
    <p class="project-summary">Écrire sa critique d’un film, d’une série ou d’un livre, puis en discuter.</p>
    <ul class="project-tags" aria-label="Thèmes du projet"><li>Cinéma</li><li>Écriture critique</li><li>Catalogue d’œuvres</li></ul>
    <div class="project-links"><a class="project-link" href="https://github.com/egalland/Pills" target="_blank" rel="noopener noreferrer">Code source <span aria-hidden="true">↗</span></a></div>
@@ -173,51 +178,55 @@
  </article></div>
    </section>
    <section class="dossier-section screen-section" id="atelier" aria-labelledby="atelier-title">
-    <h2 id="atelier-title">L’atelier</h2>
+    <h2 id="atelier-title">Atelier des prototypes</h2>
     <ul class="project-index" hidden><li><a href="#livre"><strong>Atelier du livre</strong><span>DOCUMENTS</span><b aria-hidden="true">↗</b></a></li><li><a href="#redim"><strong>Redim</strong><span>IMAGES</span><b aria-hidden="true">↗</b></a></li><li><a href="#atlas"><strong>Atlas / WikiCartes</strong><span>CARTOGRAPHIE</span><b aria-hidden="true">↗</b></a></li><li><a href="#inktober"><strong>Inktober</strong><span>EXPÉRIMENTATIONS / OCTOBRE 2026</span><b aria-hidden="true">↗</b></a></li></ul>
     <div class="reel"><article class="reel-entry" id="livre" aria-labelledby="livre-title">
-  <figure class="project-screen" aria-hidden="true" style="--screen-image:url('/dossier/scenes/atelier-panorama.webp');--screen-focus:20%">
-   <div class="project-lettering"><img src="/chrome/lettering/livre-0.webp" alt="" style="width:100%" loading="lazy" decoding="async"><img src="/chrome/lettering/livre-1.webp" alt="" style="width:42%" loading="lazy" decoding="async"><img src="/chrome/lettering/livre-2.webp" alt="" style="width:76%" loading="lazy" decoding="async"></div>
-  </figure>
+  <header class="project-screen" style="--screen-image:url('/dossier/scenes/atelier-panorama.webp');--screen-focus:20%">
+   <div class="project-plaque">
+    <p class="eyebrow">DOCUMENTS</p>
+    <h3 id="livre-title">Atelier du livre</h3>
+   </div>
+  </header>
   <div class="project-copy">
-   <p class="eyebrow">DOCUMENTS</p>
-   <h3 id="livre-title">Atelier du livre</h3>
    <p class="project-summary">Feuilleter un PDF comme un livre et l’exporter en HTML.</p>
    <ul class="project-tags" aria-label="Thèmes du projet"><li>PDF → HTML</li></ul>
    <div class="project-links"><a class="project-link" href="/livre/">Ouvrir Atelier du livre <span aria-hidden="true">↗</span></a></div>
   </div>
  </article>
 <article class="reel-entry" id="redim" aria-labelledby="redim-title">
-  <figure class="project-screen" aria-hidden="true" style="--screen-image:url('/dossier/scenes/atelier-panorama.webp');--screen-focus:56%">
-   <div class="project-lettering"><img src="/chrome/lettering/redim-0.webp" alt="" style="width:100%" loading="lazy" decoding="async"></div>
-  </figure>
+  <header class="project-screen" style="--screen-image:url('/dossier/scenes/atelier-panorama.webp');--screen-focus:56%">
+   <div class="project-plaque">
+    <p class="eyebrow">IMAGES</p>
+    <h3 id="redim-title">Redim</h3>
+   </div>
+  </header>
   <div class="project-copy">
-   <p class="eyebrow">IMAGES</p>
-   <h3 id="redim-title">Redim</h3>
    <p class="project-summary">Recadrer, redimensionner et compresser une image dans le navigateur.</p>
    <ul class="project-tags" aria-label="Thèmes du projet"><li>TRAITEMENT D’IMAGE</li></ul>
    <div class="project-links"><a class="project-link" href="/redim/">Ouvrir Redim <span aria-hidden="true">↗</span></a></div>
   </div>
  </article>
 <article class="reel-entry" id="atlas" aria-labelledby="atlas-title">
-  <figure class="project-screen" aria-hidden="true" style="--screen-image:url('/dossier/scenes/atelier-panorama.webp');--screen-focus:100%">
-   <div class="project-lettering"><img src="/chrome/lettering/atlas-0.webp" alt="" style="width:45%" loading="lazy" decoding="async"><img src="/chrome/lettering/atlas-1.webp" alt="" style="width:7%" loading="lazy" decoding="async"><img src="/chrome/lettering/atlas-2.webp" alt="" style="width:100%" loading="lazy" decoding="async"></div>
-  </figure>
+  <header class="project-screen" style="--screen-image:url('/dossier/scenes/atelier-panorama.webp');--screen-focus:100%">
+   <div class="project-plaque">
+    <p class="eyebrow">CARTOGRAPHIE</p>
+    <h3 id="atlas-title">Atlas / WikiCartes</h3>
+   </div>
+  </header>
   <div class="project-copy">
-   <p class="eyebrow">CARTOGRAPHIE</p>
-   <h3 id="atlas-title">Atlas / WikiCartes</h3>
    <p class="project-summary">Parcourir Wikipédia sur une carte, d’un article au suivant.</p>
    <ul class="project-tags" aria-label="Thèmes du projet"><li>WIKIPÉDIA</li></ul>
    <div class="project-links"><a class="project-link" href="https://wikicartes.emmanuel-galland117.chatgpt.site" target="_blank" rel="noopener noreferrer">Ouvrir Atlas / WikiCartes <span aria-hidden="true">↗</span></a></div>
   </div>
  </article>
 <article class="reel-entry" id="inktober" aria-labelledby="inktober-title">
-  <figure class="project-screen" aria-hidden="true" style="--screen-image:url('/inktober-2026/woodland.webp');--screen-focus:50%">
-   <div class="project-lettering"><img src="/chrome/lettering/inktober-0.webp" alt="" style="width:100%" loading="lazy" decoding="async"></div>
-  </figure>
+  <header class="project-screen" style="--screen-image:url('/inktober-2026/woodland.webp');--screen-focus:50%">
+   <div class="project-plaque">
+    <p class="eyebrow">EXPÉRIMENTATIONS / OCTOBRE 2026</p>
+    <h3 id="inktober-title">Inktober</h3>
+   </div>
+  </header>
   <div class="project-copy">
-   <p class="eyebrow">EXPÉRIMENTATIONS / OCTOBRE 2026</p>
-   <h3 id="inktober-title">Inktober</h3>
    <p class="project-summary">Un mot d’octobre devient un jeu, un outil ou une expérience à manipuler.</p>
    <ul class="project-tags" aria-label="Thèmes du projet"><li>LE CALENDRIER DES OMBRES</li></ul>
    <div class="project-links"><a class="project-link" href="/inktober-2026/">Explorer le calendrier <span aria-hidden="true">↗</span></a></div>

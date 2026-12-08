@@ -601,15 +601,6 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  border-top: 1px solid var(--rule);
  background: #121b18;
 }
-.reel-entry .eyebrow {margin-bottom: 12px; color: #b4dccd}
-.reel-entry h3 {
- margin-bottom: 14px;
- color: #f2eee2;
- font-size: clamp(33px, 6.1cqw, 82px);
- line-height: .94;
- letter-spacing: -.055em;
- text-wrap: balance;
-}
 .reel-entry .project-copy {align-self: center; padding: clamp(20px, 4.2cqw, 62px); min-width: 0}
 .project-summary {margin-bottom: 16px; max-width: 53ch; color: var(--muted)}
 .project-tags {
@@ -649,9 +640,10 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
 .project-screen {
  position: relative;
  display: grid;
- align-items: center;
- justify-items: center;
+ align-items: end;
+ justify-items: start;
  min-height: 400px;
+ padding: clamp(14px, 3cqw, 36px);
  margin: 0;
  overflow: hidden;
  isolation: isolate;
@@ -663,22 +655,29 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  z-index: -1;
  inset: 0;
  content: "";
- background:
-  repeating-linear-gradient(0deg, transparent 0 3px, #06181024 3px 4px),
-  radial-gradient(ellipse, #0b17115e, #101c16d6);
- box-shadow: inset 0 0 72px #0f1a15b3;
+ background: linear-gradient(0deg, #0b1612b3, transparent 72%);
 }
-.project-lettering {
- display: grid;
- justify-items: center;
- gap: 3px;
- width: min(72%, 400px);
+.project-plaque {
+ max-width: 100%;
+ padding: clamp(12px, 2cqw, 24px) clamp(14px, 2.5cqw, 30px);
+ border: 1px solid #8e8266;
+ border-left: 3px solid #d5bd85;
+ background: #19231f;
+ box-shadow: 0 6px 22px #080f0b8c, inset 0 0 0 3px #ffffff08;
+ color: #f2eee2;
 }
-.project-lettering img {
- display: block;
- max-height: 112px;
- object-fit: contain;
- filter: drop-shadow(0 8px 14px #06110be6);
+.project-plaque .eyebrow {
+ margin-bottom: 6px;
+ color: #e0cb9c;
+ letter-spacing: .1em;
+}
+.project-plaque h3 {
+ margin: 0;
+ font-size: clamp(27px, 5.3cqw, 60px);
+ line-height: .98;
+ letter-spacing: -.045em;
+ overflow-wrap: anywhere;
+ text-wrap: balance;
 }
 @container (max-width: 690px) {
  .reel-entry {grid-template-columns: minmax(0, 1fr); align-content: start}
@@ -688,23 +687,9 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
   border-right: 0;
   border-bottom: 1px solid #56695f;
  }
- .project-lettering img {max-height: 8cqw}
 }
 @container (max-width: 480px) {
  .project-screen {aspect-ratio: 4 / 3}
- .project-screen::after {
-  background: radial-gradient(ellipse, #0b171128, #101c1699);
-  box-shadow: inset 0 0 36px #0f1a1566;
- }
- .project-lettering {width: 80%; gap: 4px}
- .project-lettering img {height: auto; max-height: none}
- #atlas .project-lettering {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  column-gap: 5px;
- }
 }
 @container (max-width: 400px) {
  .project-index a {grid-template-columns: 1fr 26px}

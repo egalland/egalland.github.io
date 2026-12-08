@@ -48,7 +48,7 @@ const dockHtml=`<nav class="project-dock" aria-label="Accès direct aux projets"
 const positions=[[18,18],[50,8],[82,18],[86,50],[82,82],[50,92],[18,82],[14,50]];
 const nodes=PROJECT_GROUPS.map(({id},i)=>`<a class="particle-destination" href="#${id}" style="--nx:${positions[i][0]}%;--ny:${positions[i][1]}%;--order:${i}"><span class="particle-cluster" aria-hidden="true">${Array.from({length:9},(_,n)=>`<i style="--dot:${n}"></i>`).join('')}</span><span>${escape(groupLabels.get(id))}</span></a>`).join('');
 const menuHtml=`<div id="projectMenu" popover="auto" aria-label="Constellation des projets"><div class="constellation-heading mono"><span>CHOISIR UNE ORBITE</span><button class="close-menu" aria-label="Fermer la navigation">×</button></div><nav class="constellation" aria-label="Projets et pratiques"><div class="constellation-orbit" aria-hidden="true"></div><div class="constellation-dust" aria-hidden="true">${Array.from({length:25},(_,i)=>`<i style="--x:${(i*37+13)%100}%;--y:${(i*53+7)%100}%;--delay:${-i*.37}s"></i>`).join('')}</div>${nodes}<a class="constellation-home" href="#home" aria-label="Retour à l’accueil"><span>eg.</span><small>ACCUEIL</small></a></nav><div class="constellation-tools"><button id="restartButton">↺ Recommencer</button><button id="motionButton" aria-pressed="false">Ⅱ Pause</button></div></div>`;
-const themes = {curseurs:'Curseur', points:'Points', chrome:'Chrome', dossier:'La Tour'};
+const themes = {curseurs:'Curseur', points:'Points', chrome:'Chrome', dossier:'Tour'};
 function themeSwitchHtml(current) {
  const items = Object.entries(themes).map(([id, label]) => id === current
   ? `<span data-theme-choice="${id}" aria-current="page">${label}</span>`
@@ -79,22 +79,19 @@ const projectScenes = {
  redim: ['atelier', 56],
  atlas: ['atelier', 100]
 };
-const projectLettering = {'market-plus': [100, 75], livre: [100, 42, 76], atlas: [45, 7, 100]};
 function reelEntry(project) {
  const details = data.details[project.id === 'market-plus' ? 'market' : project.id];
  const features = details?.features.map(feature => `<li>${escape(feature)}</li>`).join('');
  const [scene, focus] = projectScenes[project.id] ?? [];
  const backdrop = scene ? '/dossier/scenes/' + scene + '-panorama.webp' : '/inktober-2026/woodland.webp';
- const lettering = (projectLettering[project.id] ?? [100]).map((width, index) =>
-  `<img src="/chrome/lettering/${project.id}-${index}.webp" alt="" style="width:${width}%" loading="lazy" decoding="async">`
- ).join('');
  return `<article class="reel-entry" id="${project.id}" aria-labelledby="${project.id}-title">
-  <figure class="project-screen" aria-hidden="true" style="--screen-image:url('${backdrop}');--screen-focus:${focus ?? 50}%">
-   <div class="project-lettering">${lettering}</div>
-  </figure>
+  <header class="project-screen" style="--screen-image:url('${backdrop}');--screen-focus:${focus ?? 50}%">
+   <div class="project-plaque">
+    <p class="eyebrow">${escape(project.category)}${project.status ? ' · ' + escape(project.status.replace('● ', '')) : ''}</p>
+    <h3 id="${project.id}-title">${escape(project.title)}</h3>
+   </div>
+  </header>
   <div class="project-copy">
-   <p class="eyebrow">${escape(project.category)}${project.status ? ' · ' + escape(project.status.replace('● ', '')) : ''}</p>
-   <h3 id="${project.id}-title">${escape(project.title)}</h3>
    <p class="project-summary">${escape(project.description)}</p>
    <ul class="project-tags" aria-label="Thèmes du projet">${project.tags.map(tag => `<li>${escape(tag)}</li>`).join('')}</ul>${project.links.length ? `
    <div class="project-links">${project.links.map(item => link(item)).join('')}</div>` : ''}${features ? `
