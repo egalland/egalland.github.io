@@ -95,9 +95,8 @@ function renderStops(floor, target) {
  stops = roomStops[floor.id].map(([id, name, x, y, width, height]) => {
   const stop = stopTemplate.content.firstElementChild.cloneNode(true);
   stop.dataset.target = id;
-  stop.toggleAttribute('data-featured', id === arrivalObjects[floor.id]);
   stop.setAttribute('aria-label', name);
-  stop.querySelector('.room-hotspot-name').textContent = name.split(' · ')[1];
+  stop.querySelector('.room-hotspot-label').textContent = name.split(' · ')[1];
   stop.style.left = x + '%';
   stop.style.top = y + '%';
   stop.style.width = width + '%';
@@ -106,7 +105,7 @@ function renderStops(floor, target) {
  });
  scenery.replaceChildren(...stops);
  const linked = stops.find(stop => stop.dataset.target === target.id);
- const featured = stops.find(stop => stop.hasAttribute('data-featured'));
+ const featured = stops.find(stop => stop.dataset.target === arrivalObjects[floor.id]);
  const anchor = linked || featured;
  roomView.scrollLeft = anchor ? anchor.offsetLeft - roomView.clientWidth / 2 : maxPan() / 2;
  updatePanHint();

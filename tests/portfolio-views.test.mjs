@@ -203,7 +203,8 @@ test('le panorama dispose de commandes et de points liés à du contenu réel', 
  assert.match(html, /class="room-pan-hint" aria-hidden="true"/);
  assert.match(source, /const anchor = linked \|\| featured/);
  assert.match(source, /roomView.scrollLeft = anchor \? anchor.offsetLeft - roomView.clientWidth \/ 2/);
- assert.match(html, /class="room-hotspot-action"[^>]*>Ouvrir la fiche/);
+ assert.match(html, /class="room-hotspot-marker" aria-hidden="true">\+<\/span>/);
+ assert.doesNotMatch(html, /room-hotspot-action/);
  assert.match(source, /stepFloor\(-Math.sign\(wheelGesture.distance\)\)/);
  assert.match(source, /stepFloor\(Math.sign\(dy\)\)/);
  assert.match(source, /duration: 900/);
