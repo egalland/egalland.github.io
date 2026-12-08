@@ -182,19 +182,22 @@ html[data-lift="ready"] .lift-display {display: grid}
 .room-view {
  position: absolute;
  inset: 0;
- display: grid;
- grid-auto-rows: minmax(0, 1fr);
- overflow: clip;
+ container-type: size;
+ overflow: auto hidden;
+ overscroll-behavior-x: contain;
+ scrollbar-width: none;
+ cursor: grab;
 }
+.room-view::-webkit-scrollbar {display: none}
 .room-view:focus-visible {outline-offset: -4px}
+.room-view[data-dragging], .room-view[data-dragging] .room-hotspot {cursor: grabbing; user-select: none}
 .room-scenery {
  position: relative;
+ width: max(100%, 300cqh);
+ height: 100%;
+ background-position: center;
  background-repeat: no-repeat;
-}
-.room-scenery + .room-scenery {box-shadow: inset 0 2px #121817}
-.room-scenery[data-zoom] {
- z-index: 4;
- pointer-events: none;
+ background-size: 100% 100%;
 }
 .room-view[data-zoom] .room-hotspot {visibility: hidden}
 .room-hotspot {

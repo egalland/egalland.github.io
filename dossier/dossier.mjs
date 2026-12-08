@@ -6,6 +6,7 @@ const shell = document.querySelector('.lift');
 const room = document.querySelector('.lift-room');
 const shaftTrack = cabin.querySelector('.shaft-track');
 const roomView = room.querySelector('.room-view');
+const scenery = roomView.querySelector('.room-scenery');
 const stopTemplate = document.querySelector('#room-stop-template');
 const detailBar = document.querySelector('.lift-details-bar');
 const roomBack = detailBar.querySelector('.room-back');
@@ -70,71 +71,48 @@ let shaftMotion;
 let stops = [];
 let detailTrigger;
 let objectZoom;
-let splitScene;
-const sceneCuts = {home: 48, parcours: 43, competences: 43, work: 50, atelier: 39, about: 42, contact: 50};
+let drag;
+let suppressClick = false;
 const floorAt = level => floors.find(floor => floor.level === level);
 const displayLevel = level => floorAt(level)?.number ?? String(level);
-const needsSplit = () => roomView.clientWidth < roomView.clientHeight * 1.15;
+const roomBlocked = () => Boolean(cabin.dataset.travel || shell.dataset.console || objectZoom);
 
-function layoutScene(floor) {
- const active = document.activeElement;
- splitScene = needsSplit();
- const cut = splitScene ? sceneCuts[floor.id] : 100;
- const ranges = splitScene ? [[0, cut], [cut, 100]] : [[0, 100]];
- const frames = ranges.map(([left, right]) => {
-  const frame = document.createElement('div');
-  frame.className = 'room-scenery';
-  frame.style.backgroundSize = (10000 / (right - left)) + '% 100%';
-  frame.style.backgroundPosition = (left ? 'right' : 'left') + ' center';
-  return frame;
- });
- roomStops[floor.id].forEach(([, , x, y, width, height], index) => {
-  const part = x < cut ? 0 : 1;
-  const [left, right] = ranges[part];
-  const stop = stops[index];
-  stop.style.left = (100 * (x - left) / (right - left)) + '%';
-  stop.style.top = y + '%';
-  stop.style.width = (100 * width / (right - left)) + '%';
-  stop.style.height = height + '%';
-  frames[part].append(stop);
- });
- roomView.replaceChildren(...frames);
- if (stops.includes(active)) active.focus({preventScroll: true});
-}
-
-function renderStops(floor) {
+function renderStops(floor, target) {
  detailTrigger = undefined;
- stops = roomStops[floor.id].map(([id, name]) => {
+ stops = roomStops[floor.id].map(([id, name, x, y, width, height]) => {
   const stop = stopTemplate.content.firstElementChild.cloneNode(true);
   stop.dataset.target = id;
   stop.setAttribute('aria-label', name);
   stop.querySelector('.room-hotspot-label').textContent = name.split(' · ')[1];
+  stop.style.left = x + '%';
+  stop.style.top = y + '%';
+  stop.style.width = width + '%';
+  stop.style.height = height + '%';
   return stop;
  });
- layoutScene(floor);
+ scenery.replaceChildren(...stops);
+ const linked = stops.find(stop => stop.dataset.target === target.id);
+ roomView.scrollLeft = linked ? linked.offsetLeft - roomView.clientWidth / 2 : 0;
 }
 
 function stopZoom() {
  if (!objectZoom) return;
  objectZoom.animation.cancel();
- delete objectZoom.frame.dataset.zoom;
  delete roomView.dataset.zoom;
  objectZoom = undefined;
 }
 
 async function openStop(stop) {
- if (cabin.dataset.travel || shell.dataset.console || objectZoom) return;
+ if (roomBlocked()) return;
  if (!reducedMotion.matches) {
-  const frame = stop.parentElement;
-  const transformOrigin = stop.style.left + ' ' + stop.style.top;
-  frame.dataset.zoom = '';
+  const backgroundPosition = stop.style.left + ' ' + stop.style.top;
   roomView.dataset.zoom = '';
-  const animation = frame.animate([
-   {transform: 'scale(1)', transformOrigin, filter: 'none'},
-   {transform: 'scale(1.42)', transformOrigin, filter: 'contrast(1.18) saturate(.72)', offset: .62},
-   {transform: 'scale(1.62)', transformOrigin, filter: 'contrast(1.28) saturate(.6)'}
-  ], {duration: 300, easing: 'steps(5, end)', fill: 'forwards'});
-  objectZoom = {frame, animation, stop};
+  const animation = scenery.animate([
+   {backgroundSize: '100% 100%', backgroundPosition, filter: 'none'},
+   {backgroundSize: '140% 140%', backgroundPosition, filter: 'contrast(1.18) saturate(.72)', offset: .62},
+   {backgroundSize: '162% 162%', backgroundPosition, filter: 'contrast(1.28) saturate(.6)'}
+  ], {duration: 900, easing: 'steps(8, end)', fill: 'forwards'});
+  objectZoom = {animation, stop};
   await animation.finished.catch(() => {});
   if (objectZoom?.animation !== animation) return;
   stopZoom();
@@ -258,7 +236,7 @@ function showFloor({index, target}, {moveFocus, announce, reveal}) {
  indicator.textContent = floor.number;
  direction.textContent = 'Plan';
  label.textContent = (floor.level === 0 ? 'Rez-de-chaussée' : 'Étage ' + floor.number) + ' · ' + floor.roomName;
- if (newRoom) renderStops(floor);
+ if (newRoom) renderStops(floor, target);
  const details = reveal || target !== floor.section;
  if (details) detailTrigger = stops.find(stop => stop.dataset.target === target.id);
  const separate = details && showObject(floor, target);
@@ -373,7 +351,7 @@ document.addEventListener('click', event => {
 
 roomView.addEventListener('click', event => {
  const stop = event.target.closest('.room-hotspot');
- if (stop) void openStop(stop);
+ if (stop && (!suppressClick || !event.detail)) void openStop(stop);
 });
 
 roomBack.addEventListener('click', () => {
@@ -402,13 +380,52 @@ document.addEventListener('keydown', event => {
  }
 });
 
-new ResizeObserver(() => {
- if (!stops.length || needsSplit() === splitScene) return;
- const zooming = objectZoom?.stop;
- stopZoom();
- layoutScene(floors[current]);
- if (zooming) void openStop(zooming);
-}).observe(roomView);
+roomView.addEventListener('pointerdown', event => {
+ suppressClick = false;
+ if (event.pointerType !== 'mouse' || event.button !== 0 || roomBlocked()) return;
+ drag = {id: event.pointerId, x: event.clientX, start: roomView.scrollLeft};
+});
+
+roomView.addEventListener('pointermove', event => {
+ if (drag?.id !== event.pointerId || roomBlocked()) return;
+ const distance = drag.x - event.clientX;
+ if (!suppressClick) {
+  if (Math.abs(distance) < 5) return;
+  suppressClick = true;
+  roomView.dataset.dragging = '';
+  roomView.setPointerCapture(event.pointerId);
+ }
+ roomView.scrollLeft = drag.start + distance;
+});
+
+function endDrag(event) {
+ if (drag?.id !== event.pointerId) return;
+ drag = undefined;
+ delete roomView.dataset.dragging;
+}
+
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+roomView.addEventListener('lostpointercapture', endDrag);
+
+roomView.addEventListener('wheel', event => {
+ if (roomBlocked() || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+ const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? roomView.clientWidth : 1;
+ const next = Math.max(0, Math.min(roomView.scrollWidth - roomView.clientWidth, roomView.scrollLeft + event.deltaY * unit));
+ if (next === roomView.scrollLeft) return;
+ event.preventDefault();
+ roomView.scrollLeft = next;
+}, {passive: false});
+
+roomView.addEventListener('keydown', event => {
+ if (event.target !== roomView || roomBlocked()) return;
+ const step = roomView.clientWidth * .6;
+ const left = {ArrowLeft: roomView.scrollLeft - step, ArrowRight: roomView.scrollLeft + step,
+  Home: 0, End: roomView.scrollWidth}[event.key];
+ if (left === undefined) return;
+ event.preventDefault();
+ roomView.scrollTo({left, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
+});
 
 panel.addEventListener('keydown', event => {
  const index = floors.findIndex(floor => floor.link === event.target);
