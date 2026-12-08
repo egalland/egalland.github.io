@@ -321,6 +321,7 @@ html[data-lift="ready"] .lift-display {display: grid}
  font: 650 11px/1.35 var(--mono);
 }
 .room-back:hover {background: #d8efc3; color: #18241b}
+.lift-opening[data-details] .lift-room {visibility: hidden}
 .lift-details-bar {
  position: absolute;
  top: 0;

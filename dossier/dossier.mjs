@@ -163,7 +163,8 @@ function showObject(floor, target) {
  const copy = target.cloneNode(true);
  copy.removeAttribute('id');
  for (const item of copy.querySelectorAll('[id]')) item.removeAttribute('id');
- copy.querySelectorAll('h1, h3, .cover-actions').forEach(item => item.remove());
+ copy.querySelectorAll('h1, .cover-actions').forEach(item => item.remove());
+ if (target.id === 'formation') copy.querySelector('h3')?.remove();
  if (target.id.startsWith('practice-')) {
   copy.querySelector('strong')?.remove();
   copy.querySelector('small')?.remove();
@@ -174,10 +175,11 @@ function showObject(floor, target) {
   copy.addEventListener('click', () => window.print());
  }
  objectTitle.textContent = caption.split(' · ')[1];
- if (copy.matches('li') || target.id.startsWith('skill-')) {
-  const wrapper = document.createElement(copy.matches('li') ? 'ol' : 'dl');
-  wrapper.append(copy);
-  objectContent.replaceChildren(wrapper);
+ if (copy.matches('li')) objectContent.replaceChildren(...copy.childNodes);
+ else if (target.id.startsWith('skill-')) {
+  const skills = document.createElement('dl');
+  skills.append(copy);
+  objectContent.replaceChildren(skills);
  } else objectContent.replaceChildren(copy);
  objectVisual.replaceChildren(photo);
  return separate;
