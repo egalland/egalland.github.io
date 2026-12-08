@@ -185,10 +185,38 @@ html[data-lift="ready"] .lift-display {display: grid}
  container-type: size;
  overflow: auto hidden;
  overscroll-behavior-x: contain;
+ touch-action: pan-x pinch-zoom;
  scrollbar-width: none;
  cursor: grab;
 }
 .room-view::-webkit-scrollbar {display: none}
+.room-pan-hint {
+ position: absolute;
+ z-index: 3;
+ bottom: 12px;
+ left: 50%;
+ transform: translateX(-50%);
+ display: flex;
+ align-items: center;
+ gap: 7px;
+ padding: 2px 8px 3px;
+ border: 1px solid #cce5cf80;
+ border-radius: 12px;
+ background: #101b17d9;
+ color: #e2f6d1;
+ font: 600 16px/1 var(--mono);
+ pointer-events: none;
+}
+.room-pan-track {
+ width: 18px;
+ height: 2px;
+ border-radius: 2px;
+ background: currentColor;
+ opacity: .5;
+}
+.room-pan-hint:not([data-left]) .room-pan-left,
+.room-pan-hint:not([data-right]) .room-pan-right {opacity: .3}
+.lift-opening[data-travel] .room-pan-hint {visibility: hidden}
 .room-view:focus-visible {outline-offset: -4px}
 .room-view[data-dragging], .room-view[data-dragging] .room-hotspot {cursor: grabbing; user-select: none}
 .room-scenery {

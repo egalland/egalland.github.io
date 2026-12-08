@@ -7,6 +7,7 @@ const room = document.querySelector('.lift-room');
 const shaftTrack = cabin.querySelector('.shaft-track');
 const roomView = room.querySelector('.room-view');
 const scenery = roomView.querySelector('.room-scenery');
+const panHint = room.querySelector('.room-pan-hint');
 const stopTemplate = document.querySelector('#room-stop-template');
 const detailBar = document.querySelector('.lift-details-bar');
 const roomBack = detailBar.querySelector('.room-back');
@@ -73,6 +74,8 @@ let detailTrigger;
 let objectZoom;
 let drag;
 let suppressClick = false;
+let wheelGesture;
+const maxPan = () => Math.max(0, roomView.scrollWidth - roomView.clientWidth);
 const floorAt = level => floors.find(floor => floor.level === level);
 const displayLevel = level => floorAt(level)?.number ?? String(level);
 const roomBlocked = () => Boolean(cabin.dataset.travel || shell.dataset.console || objectZoom);
@@ -92,7 +95,15 @@ function renderStops(floor, target) {
  });
  scenery.replaceChildren(...stops);
  const linked = stops.find(stop => stop.dataset.target === target.id);
- roomView.scrollLeft = linked ? linked.offsetLeft - roomView.clientWidth / 2 : 0;
+ roomView.scrollLeft = linked ? linked.offsetLeft - roomView.clientWidth / 2 : maxPan() / 2;
+ updatePanHint();
+}
+
+function updatePanHint() {
+ const range = maxPan();
+ panHint.hidden = range <= 1;
+ panHint.toggleAttribute('data-left', roomView.scrollLeft > 1);
+ panHint.toggleAttribute('data-right', roomView.scrollLeft < range - 1);
 }
 
 function stopZoom() {
@@ -335,6 +346,14 @@ function select(hash, options = {}) {
  void go(hash, options);
 }
 
+function stepFloor(step, moveFocus = false) {
+ const index = serviced.indexOf(floors[destination].level);
+ const next = floorAt(serviced[index + step]);
+ if (!next) return;
+ if (shell.dataset.console) setConsole(false);
+ select(next.link.hash, {moveFocus});
+}
+
 document.addEventListener('click', event => {
  const link = event.target.closest('a[href^="#"]');
  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -380,28 +399,42 @@ document.addEventListener('keydown', event => {
  }
 });
 
+roomView.addEventListener('scroll', updatePanHint, {passive: true});
+new ResizeObserver(updatePanHint).observe(roomView);
+
 roomView.addEventListener('pointerdown', event => {
+ if (!event.isPrimary || event.button !== 0 || roomBlocked()) return;
  suppressClick = false;
- if (event.pointerType !== 'mouse' || event.button !== 0 || roomBlocked()) return;
- drag = {id: event.pointerId, x: event.clientX, start: roomView.scrollLeft};
+ drag = {id: event.pointerId, x: event.clientX, y: event.clientY, start: roomView.scrollLeft};
 });
 
 roomView.addEventListener('pointermove', event => {
  if (drag?.id !== event.pointerId || roomBlocked()) return;
- const distance = drag.x - event.clientX;
- if (!suppressClick) {
-  if (Math.abs(distance) < 5) return;
+ const dx = drag.x - event.clientX;
+ const dy = drag.y - event.clientY;
+ if (!drag.axis) {
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+  drag.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+  if (event.pointerType !== 'mouse' && drag.axis === 'x') {
+   drag = undefined;
+   return; // Horizontal touch scrolling stays native.
+  }
   suppressClick = true;
   roomView.dataset.dragging = '';
   roomView.setPointerCapture(event.pointerId);
  }
- roomView.scrollLeft = drag.start + distance;
+ if (drag.axis === 'x') roomView.scrollLeft = drag.start + dx;
 });
 
 function endDrag(event) {
  if (drag?.id !== event.pointerId) return;
+ const vertical = drag.axis === 'y' && event.pointerType !== 'mouse';
+ const dy = drag.y - event.clientY;
  drag = undefined;
  delete roomView.dataset.dragging;
+ if (event.type === 'pointerup' && vertical && Math.abs(dy) >= 55 && !roomBlocked()) {
+  stepFloor(Math.sign(dy));
+ }
 }
 
 window.addEventListener('pointerup', endDrag);
@@ -409,16 +442,32 @@ window.addEventListener('pointercancel', endDrag);
 roomView.addEventListener('lostpointercapture', endDrag);
 
 roomView.addEventListener('wheel', event => {
- if (roomBlocked() || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
- const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? roomView.clientWidth : 1;
- const next = Math.max(0, Math.min(roomView.scrollWidth - roomView.clientWidth, roomView.scrollLeft + event.deltaY * unit));
- if (next === roomView.scrollLeft) return;
+ if (event.ctrlKey || event.shiftKey) return;
+ const now = event.timeStamp;
+ if (!wheelGesture || now - wheelGesture.time > 200) {
+  const horizontal = Math.abs(event.deltaX) >= Math.abs(event.deltaY);
+  wheelGesture = {horizontal, time: now, distance: 0, triggered: false};
+ }
+ wheelGesture.time = now;
+ if (wheelGesture.horizontal) return;
  event.preventDefault();
- roomView.scrollLeft = next;
+ if (roomBlocked() || wheelGesture.triggered) return;
+ const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? roomView.clientHeight : 1;
+ wheelGesture.distance += event.deltaY * unit;
+ if (Math.abs(wheelGesture.distance) >= 46) {
+  wheelGesture.triggered = true;
+  stepFloor(-Math.sign(wheelGesture.distance));
+ }
 }, {passive: false});
 
 roomView.addEventListener('keydown', event => {
  if (event.target !== roomView || roomBlocked()) return;
+ const floorStep = {ArrowUp: 1, ArrowDown: -1}[event.key];
+ if (floorStep) {
+  event.preventDefault();
+  if (!event.repeat) stepFloor(floorStep, true);
+  return;
+ }
  const step = roomView.clientWidth * .6;
  const left = {ArrowLeft: roomView.scrollLeft - step, ArrowRight: roomView.scrollLeft + step,
   Home: 0, End: roomView.scrollWidth}[event.key];
@@ -439,11 +488,7 @@ panel.addEventListener('keydown', event => {
 travel.addEventListener('click', event => {
  const button = event.target.closest('[data-step]');
  if (!button) return;
- const next = floorAt(serviced[serviced.indexOf(floors[destination].level) + Number(button.dataset.step)]);
- if (next) {
-  setConsole(false);
-  select(next.link.hash);
- }
+ stepFloor(Number(button.dataset.step));
 });
 
 addEventListener('popstate', () => {

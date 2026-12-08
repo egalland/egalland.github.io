@@ -200,6 +200,10 @@ test('le panorama dispose de commandes et de points liés à du contenu réel', 
  assert.match(css, /\.room-view \{[^}]*inset: 0[^}]*overflow: auto hidden[^}]*scrollbar-width: none/);
  assert.doesNotMatch(html, /room-scroller|room-navigation|data-room-step/);
  assert.match(css, /\.room-scenery \{[^}]*width: max\(100%, 300cqh\)[^}]*height: 100%/);
+ assert.match(html, /class="room-pan-hint" aria-hidden="true"/);
+ assert.match(source, /roomView.scrollLeft = linked .* : maxPan\(\) \/ 2/);
+ assert.match(source, /stepFloor\(-Math.sign\(wheelGesture.distance\)\)/);
+ assert.match(source, /stepFloor\(Math.sign\(dy\)\)/);
  assert.match(source, /duration: 900/);
  assert.match(source, /animation.finished[\s\S]*select\('#' \+ stop.dataset.target/);
  const targets = [...spots.matchAll(/\['([a-z\d-]+)', /g)].map(([, id]) => id);
