@@ -1,17 +1,12 @@
 import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=dossier2';
-import {enableStripScroll} from '/chrome/strip-scroll.mjs';
 
 const root = document.documentElement;
 const cabin = document.querySelector('.lift-opening');
 const shell = document.querySelector('.lift');
 const room = document.querySelector('.lift-room');
 const shaftTrack = cabin.querySelector('.shaft-track');
-const scroller = room.querySelector('.room-scroller');
-const stopsLayer = room.querySelector('.room-stops');
+const roomView = room.querySelector('.room-view');
 const stopTemplate = document.querySelector('#room-stop-template');
-const roomNav = room.querySelector('.room-navigation');
-const previousStop = roomNav.querySelector('[data-room-step="-1"]');
-const nextStop = roomNav.querySelector('[data-room-step="1"]');
 const detailBar = document.querySelector('.lift-details-bar');
 const roomBack = detailBar.querySelector('.room-back');
 const viewport = document.querySelector('.lift-viewport');
@@ -73,52 +68,78 @@ let trip = 0;
 let closedAt = 0;
 let shaftMotion;
 let stops = [];
-let stopIndex = 0;
-let panProgress = 0;
-let panWidth = 0;
-let panRange = 0;
 let detailTrigger;
-let suppressHotspotClick = false;
-
-const maxPan = () => Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-const panBlocked = () => Boolean(cabin.dataset.travel || cabin.hasAttribute('data-details') || shell.dataset.console);
+let objectZoom;
+let splitScene;
+const sceneCuts = {home: 48, parcours: 43, competences: 43, work: 50, atelier: 39, about: 42, contact: 50};
 const floorAt = level => floors.find(floor => floor.level === level);
 const displayLevel = level => floorAt(level)?.number ?? String(level);
+const needsSplit = () => roomView.clientWidth < roomView.clientHeight * 1.15;
 
-function syncPanorama() {
- const distance = maxPan();
- panProgress = distance ? Math.max(0, Math.min(1, scroller.scrollLeft / distance)) : 0;
- stopIndex = Math.round(panProgress * 2);
- roomNav.style.setProperty('--pan-progress', (panProgress * 100) + '%');
- previousStop.setAttribute('aria-disabled', String(panProgress <= .005));
- nextStop.setAttribute('aria-disabled', String(panProgress >= .995));
-}
-
-function moveToStop(index, smooth = false) {
- const position = Math.max(0, Math.min(index, 2)) / 2;
- if (Math.abs(position - panProgress) <= .005 && smooth) return;
- scroller.scrollTo({
-  left: maxPan() * position,
-  behavior: smooth && !reducedMotion.matches ? 'smooth' : 'instant'
+function layoutScene(floor) {
+ const active = document.activeElement;
+ splitScene = needsSplit();
+ const cut = splitScene ? sceneCuts[floor.id] : 100;
+ const ranges = splitScene ? [[0, cut], [cut, 100]] : [[0, 100]];
+ const frames = ranges.map(([left, right]) => {
+  const frame = document.createElement('div');
+  frame.className = 'room-scenery';
+  frame.style.backgroundSize = (10000 / (right - left)) + '% 100%';
+  frame.style.backgroundPosition = (left ? 'right' : 'left') + ' center';
+  return frame;
  });
- syncPanorama();
+ roomStops[floor.id].forEach(([, , x, y, width, height], index) => {
+  const part = x < cut ? 0 : 1;
+  const [left, right] = ranges[part];
+  const stop = stops[index];
+  stop.style.left = (100 * (x - left) / (right - left)) + '%';
+  stop.style.top = y + '%';
+  stop.style.width = (100 * width / (right - left)) + '%';
+  stop.style.height = height + '%';
+  frames[part].append(stop);
+ });
+ roomView.replaceChildren(...frames);
+ if (stops.includes(active)) active.focus({preventScroll: true});
 }
 
 function renderStops(floor) {
  detailTrigger = undefined;
- stops = roomStops[floor.id].map(([id, name, x, y, width, height]) => {
+ stops = roomStops[floor.id].map(([id, name]) => {
   const stop = stopTemplate.content.firstElementChild.cloneNode(true);
   stop.dataset.target = id;
   stop.setAttribute('aria-label', name);
   stop.querySelector('.room-hotspot-label').textContent = name.split(' · ')[1];
-  stop.style.left = x + '%';
-  stop.style.top = y + '%';
-  stop.style.width = width + '%';
-  stop.style.height = height + '%';
   return stop;
  });
- stopsLayer.replaceChildren(...stops);
+ layoutScene(floor);
+}
 
+function stopZoom() {
+ if (!objectZoom) return;
+ objectZoom.animation.cancel();
+ delete objectZoom.frame.dataset.zoom;
+ delete roomView.dataset.zoom;
+ objectZoom = undefined;
+}
+
+async function openStop(stop) {
+ if (cabin.dataset.travel || shell.dataset.console || objectZoom) return;
+ if (!reducedMotion.matches) {
+  const frame = stop.parentElement;
+  const transformOrigin = stop.style.left + ' ' + stop.style.top;
+  frame.dataset.zoom = '';
+  roomView.dataset.zoom = '';
+  const animation = frame.animate([
+   {transform: 'scale(1)', transformOrigin, filter: 'none'},
+   {transform: 'scale(1.42)', transformOrigin, filter: 'contrast(1.18) saturate(.72)', offset: .62},
+   {transform: 'scale(1.62)', transformOrigin, filter: 'contrast(1.28) saturate(.6)'}
+  ], {duration: 300, easing: 'steps(5, end)', fill: 'forwards'});
+  objectZoom = {frame, animation, stop};
+  await animation.finished.catch(() => {});
+  if (objectZoom?.animation !== animation) return;
+  stopZoom();
+ }
+ select('#' + stop.dataset.target, {moveFocus: true, reveal: true});
 }
 
 function targetFor(hash) {
@@ -199,6 +220,7 @@ function focusContent(target) {
 
 function setConsole(open) {
  if (open) {
+  stopZoom();
   shell.dataset.console = 'expanded';
   (panel.querySelector('[aria-current]') || display).focus({preventScroll: true});
  } else {
@@ -236,12 +258,7 @@ function showFloor({index, target}, {moveFocus, announce, reveal}) {
  indicator.textContent = floor.number;
  direction.textContent = 'Plan';
  label.textContent = (floor.level === 0 ? 'Rez-de-chaussée' : 'Étage ' + floor.number) + ' · ' + floor.roomName;
- if (newRoom) {
-  renderStops(floor);
-  const linkedStop = stops.find(stop => stop.dataset.target === target.id && target !== floor.section);
-  scroller.scrollLeft = linkedStop ? linkedStop.offsetLeft - scroller.clientWidth / 2 : 0;
-  syncPanorama();
- }
+ if (newRoom) renderStops(floor);
  const details = reveal || target !== floor.section;
  if (details) detailTrigger = stops.find(stop => stop.dataset.target === target.id);
  const separate = details && showObject(floor, target);
@@ -253,7 +270,7 @@ function showFloor({index, target}, {moveFocus, announce, reveal}) {
  updateLinks(details && target.matches('.reel-entry') ? target.id : floor.id);
  if (moveFocus) {
   if (details) focusContent(separate ? objectDetail : target);
-  else scroller.focus({preventScroll: true});
+  else roomView.focus({preventScroll: true});
  }
  if (announce) announcement.textContent = floor.roomName + ' · ' + (floor.level === 0 ? 'Rez-de-chaussée' : 'Niveau ' + floor.number);
 }
@@ -274,6 +291,7 @@ function prepareShaft(from, target, step) {
 }
 
 async function go(hash, {animate = true, moveFocus = false, announce = true, reveal = false} = {}) {
+ stopZoom();
  const target = targetFor(hash);
  destination = target.index;
  const floor = floors[destination];
@@ -347,16 +365,15 @@ document.addEventListener('click', event => {
   setConsole(false);
   select(link.hash);
  } else if (link.classList.contains('skip')) {
-  (cabin.hasAttribute('data-details') ? roomBack : scroller).focus();
+  (cabin.hasAttribute('data-details') ? roomBack : roomView).focus();
  } else if (targetFor(link.hash).index === current) {
   select(link.hash, {moveFocus: true});
  }
 });
 
-stopsLayer.addEventListener('click', event => {
- const stop = event.target.closest('[data-target]');
- if (!stop || cabin.dataset.travel || (suppressHotspotClick && event.detail)) return;
- select('#' + stop.dataset.target, {moveFocus: true, reveal: true});
+roomView.addEventListener('click', event => {
+ const stop = event.target.closest('.room-hotspot');
+ if (stop) void openStop(stop);
 });
 
 roomBack.addEventListener('click', () => {
@@ -364,38 +381,7 @@ roomBack.addEventListener('click', () => {
  const floor = floors[current];
  if (location.hash !== floor.link.hash || history.state?.reveal) history.replaceState(null, '', floor.link.hash);
  updateLinks(floor.id);
- (detailTrigger || scroller).focus({preventScroll: true});
-});
-
-roomNav.addEventListener('click', event => {
- const button = event.target.closest('[data-room-step]');
- if (!button || button.getAttribute('aria-disabled') === 'true') return;
- moveToStop(stopIndex + Number(button.dataset.roomStep), true);
-});
-
-scroller.addEventListener('scroll', syncPanorama, {passive: true});
-scroller.addEventListener('keydown', event => {
- if (event.target !== scroller || !['Home', 'End', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
- event.preventDefault();
- const index = {Home: 0, End: 2, ArrowLeft: stopIndex - 1, ArrowRight: stopIndex + 1}[event.key];
- moveToStop(index, true);
-});
-
-room.addEventListener('wheel', event => {
- if (event.ctrlKey || panBlocked()) return;
- const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroller.clientWidth : 1;
- const delta = unit * (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY);
- const position = Math.max(0, Math.min(maxPan(), scroller.scrollLeft + delta));
- if (position === scroller.scrollLeft) return;
- event.preventDefault();
- scroller.scrollLeft = position;
-}, {passive: false});
-
-enableStripScroll(scroller, {
- blocked: panBlocked,
- coast: distance => {
-  if (!reducedMotion.matches) scroller.scrollBy({left: distance, behavior: 'smooth'});
- }
+ (detailTrigger || roomView).focus({preventScroll: true});
 });
 
 display.addEventListener('click', () => setConsole(!shell.dataset.console));
@@ -404,7 +390,11 @@ consoleBackdrop.addEventListener('click', () => setConsole(false));
 
 document.addEventListener('keydown', event => {
  if (event.key !== 'Escape') return;
- if (shell.dataset.console) {
+ if (objectZoom) {
+  const active = objectZoom.stop;
+  stopZoom();
+  active.focus({preventScroll: true});
+ } else if (shell.dataset.console) {
   setConsole(false);
   display.focus({preventScroll: true});
  } else if (cabin.hasAttribute('data-details')) {
@@ -412,45 +402,13 @@ document.addEventListener('keydown', event => {
  }
 });
 
-let drag;
-scroller.addEventListener('pointerdown', event => {
- suppressHotspotClick = false;
- if (event.pointerType !== 'mouse' || event.button !== 0 || panBlocked()) return;
- drag = {id: event.pointerId, start: event.clientX, left: scroller.scrollLeft};
-});
-
-scroller.addEventListener('pointermove', event => {
- if (drag?.id !== event.pointerId || panBlocked()) return;
- const distance = drag.start - event.clientX;
- if (!suppressHotspotClick) {
-  if (Math.abs(distance) < 5) return;
-  suppressHotspotClick = true;
-  scroller.setPointerCapture(event.pointerId);
-  scroller.dataset.dragging = '';
- }
- scroller.scrollLeft = drag.left + distance;
-});
-
-function stopDrag(event) {
- if (drag?.id !== event.pointerId) return;
- drag = undefined;
- delete scroller.dataset.dragging;
-}
-
-window.addEventListener('pointerup', stopDrag);
-scroller.addEventListener('pointercancel', stopDrag);
-scroller.addEventListener('lostpointercapture', stopDrag);
-
 new ResizeObserver(() => {
- const width = scroller.clientWidth;
- const range = maxPan();
- if (!stops.length || !width || (width === panWidth && range === panRange)) return;
- const widthChanged = width !== panWidth;
- panWidth = width;
- panRange = range;
- if (widthChanged) scroller.scrollLeft = range * panProgress;
- syncPanorama();
-}).observe(scroller);
+ if (!stops.length || needsSplit() === splitScene) return;
+ const zooming = objectZoom?.stop;
+ stopZoom();
+ layoutScene(floors[current]);
+ if (zooming) void openStop(zooming);
+}).observe(roomView);
 
 panel.addEventListener('keydown', event => {
  const index = floors.findIndex(floor => floor.link === event.target);

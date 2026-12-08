@@ -8,10 +8,10 @@
  <meta name="description" content="Le CV interactif d’Emmanuel Galland, analyste Tarif & Référentiel et développeur web. Parcours, compétences et projets.">
  <link rel="canonical" href="https://egalland.github.io/?theme=dossier">
  <link rel="stylesheet" href="/portfolio-assets/theme-switch.css?v=dossier1">
- <link rel="stylesheet" href="/dossier/dossier.css?v=tour4">
+ <link rel="stylesheet" href="/dossier/dossier.css?v=tour5">
  <link rel="stylesheet" href="/dossier/cover.css">
  <link rel="stylesheet" href="/dossier/scenes.css?v=panorama2">
- <script type="module" src="/dossier/dossier.mjs?v=tour4"></script>
+ <script type="module" src="/dossier/dossier.mjs?v=tour5"></script>
  <title>Tour — Emmanuel Galland</title>
 </head>
 <body>
@@ -47,18 +47,7 @@
     </div>
     <div class="lift-stage">
      <div class="lift-room" hidden>
-      <div class="room-scroller" tabindex="0" role="region" aria-label="Fresque de l’étage. Balayez ou faites défiler pour parcourir le décor.">
-       <div class="room-track">
-        <div class="room-window">
-         <div class="room-scenery"><div class="room-stops"></div></div>
-        </div>
-       </div>
-      </div>
-      <nav class="room-navigation" aria-label="Se déplacer dans le décor">
-       <button type="button" data-room-step="-1" aria-label="Explorer vers la gauche">←</button>
-       <span class="room-position" aria-hidden="true">Fresque</span>
-       <button type="button" data-room-step="1" aria-label="Explorer vers la droite">→</button>
-      </nav>
+      <div class="room-view" tabindex="0" role="region" aria-label="Fresque de l’étage. Sélectionnez un objet pour ouvrir sa fiche."></div>
      </div>
      <div class="lift-details-bar" hidden><button class="room-back" type="button"><span aria-hidden="true">←</span> Retour à la pièce</button></div>
      <div class="lift-viewport">

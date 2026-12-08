@@ -179,79 +179,24 @@ html[data-lift="ready"] .lift-display {display: grid}
 .lift-announcement {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
 
 .lift-room {position: absolute; z-index: 1; inset: 0; overflow: hidden; background: #202e2c}
-.room-scroller {
- --pan-top: 52px;
- --pan-bottom: 30px;
+.room-view {
  position: absolute;
  inset: 0;
- overflow: auto hidden;
- container-type: size;
- overscroll-behavior-x: contain;
- touch-action: pan-x pinch-zoom;
- scrollbar-width: thin;
- scrollbar-color: #b6c6a8 #192520;
- cursor: grab;
-}
-.room-scroller:focus-visible {outline-offset: -4px}
-.room-scroller[data-dragging] {cursor: grabbing; user-select: none}
-.room-track {
- position: relative;
- isolation: isolate;
- width: 200%;
- width: clamp(125%, calc((100cqh - var(--pan-top) - var(--pan-bottom)) * 3), 225%);
- height: 100%;
- background:
-  linear-gradient(180deg, #0a0e0e, transparent 25%, transparent 71%, #070b0b),
-  repeating-linear-gradient(90deg, #d2d4c80b 0 1px, transparent 1px 7px),
-  #252e2c;
-}
-.room-window {
- position: absolute;
- inset: var(--pan-top) 0 var(--pan-bottom);
+ display: grid;
+ grid-auto-rows: minmax(0, 1fr);
  overflow: clip;
 }
+.room-view:focus-visible {outline-offset: -4px}
 .room-scenery {
- position: absolute;
- inset: 50% 0 auto;
- aspect-ratio: 3;
- translate: 0 -50%;
- background-position: center;
- background-size: 100% auto;
+ position: relative;
  background-repeat: no-repeat;
 }
-.room-stops {position: absolute; inset: 0; pointer-events: none}
-.room-navigation {
- position: absolute;
- z-index: 3;
- top: 14px;
- right: 14px;
- display: flex;
- align-items: center;
- border: 1px solid #a6bc9da6;
- background: #13211ee8;
- color: #f0ffe5;
- font: 650 11px/1 var(--mono);
-}
-.room-navigation::after {
- content: "";
- position: absolute;
- inset: auto 0 0;
- height: 2px;
+.room-scenery + .room-scenery {box-shadow: inset 0 2px #121817}
+.room-scenery[data-zoom] {
+ z-index: 4;
  pointer-events: none;
- background: linear-gradient(90deg, #b6e7e3 var(--pan-progress, 0%), #e3eee044 var(--pan-progress, 0%));
 }
-.room-navigation button {
- width: 43px;
- height: 38px;
- border: 0;
- background: none;
- color: inherit;
- cursor: pointer;
- font: 600 18px/1 var(--mono);
-}
-.room-navigation button:hover:not([aria-disabled="true"]) {background: #d8efc3; color: #18241b}
-.room-navigation [aria-disabled="true"] {opacity: .45; cursor: default}
-.room-position {min-width: 92px; padding-inline: 4px; text-align: center}
+.room-view[data-zoom] .room-hotspot {visibility: hidden}
 .room-hotspot {
  position: absolute;
  z-index: 2;
@@ -304,7 +249,6 @@ html[data-lift="ready"] .lift-display {display: grid}
  pointer-events: none;
 }
 .room-hotspot:is(:hover, :focus-visible, :active) .room-hotspot-label {opacity: 1}
-.room-scroller[data-dragging] .room-hotspot {cursor: grabbing}
 
 .room-back {
  display: inline-flex;
@@ -411,7 +355,7 @@ html[data-lift="ready"] .lift-opening[data-shaft] .lift-shaft {visibility: visib
 }
 .lift-doors i + i {transform: translateX(101%); border-right: 8px solid #343e39; border-left: 5px solid #171e1b}
 .lift-opening[data-doors="closed"] .lift-doors i {transform: translateX(0)}
-.lift-opening[data-travel] :is(.room-stops, .room-navigation) {visibility: hidden}
+.lift-opening[data-travel] .room-hotspot {visibility: hidden}
 .cover {
  position: relative;
  isolation: isolate;
@@ -726,19 +670,9 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
   border-color: #f1eee2;
  }
  .lift[data-console="expanded"] .lift-buttons a[aria-current] b {background: var(--mobile-light); box-shadow: 0 0 12px #8be8e366}
- .room-scroller {scrollbar-width: none}
  .room-hotspot-label {opacity: 1; font-size: 10px}
- .room-track {width: clamp(180%, calc((100cqh - var(--pan-top) - var(--pan-bottom)) * 3), 330%)}
  .shaft-floor:not([data-service]) {background-size: 225% auto}
  .lift-details-bar {padding-inline: 7px}
- .room-navigation {
-  inset: 7px 7px auto auto;
-  border: 0;
-  background: #141919d9;
-  color: #f5eee0;
- }
- .room-navigation button {width: 44px; height: 44px}
- .room-position {min-width: 86px}
  .lift-opening[data-details] .lift-viewport {scrollbar-gutter: auto}
  .lift-doors i, .lift-doors i + i {
   border: 6px solid #4c504d;
