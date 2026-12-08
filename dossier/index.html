@@ -8,10 +8,10 @@
  <meta name="description" content="Le CV interactif d’Emmanuel Galland, analyste Tarif & Référentiel et développeur web. Parcours, compétences et projets.">
  <link rel="canonical" href="https://egalland.github.io/?theme=dossier">
  <link rel="stylesheet" href="/portfolio-assets/theme-switch.css?v=dossier1">
- <link rel="stylesheet" href="/dossier/dossier.css?v=tour2">
+ <link rel="stylesheet" href="/dossier/dossier.css?v=tour3">
  <link rel="stylesheet" href="/dossier/cover.css">
  <link rel="stylesheet" href="/dossier/scenes.css?v=panorama2">
- <script type="module" src="/dossier/dossier.mjs?v=tour2"></script>
+ <script type="module" src="/dossier/dossier.mjs?v=tour3"></script>
  <title>Tour — Emmanuel Galland</title>
 </head>
 <body>
@@ -20,21 +20,21 @@
  <div class="dossier-layout">
   <div class="lift">
    <button class="console-backdrop" type="button" hidden aria-label="Quitter les commandes"></button>
-   <aside class="lift-console" aria-label="Commandes de l’ascenseur">
-    <div class="console-heading"><span>Plan de la tour</span><button class="console-close" type="button" hidden aria-label="Revenir à la cabine">×</button></div>
-    <button class="lift-display" type="button" aria-label="Ouvrir le plan de la tour" aria-expanded="false" title="Ouvrir le plan de la tour">
+    <button class="lift-display" type="button" aria-label="Ouvrir le plan de la tour" aria-expanded="false" aria-controls="lift-panel" title="Ouvrir le plan de la tour">
      <span class="lift-direction" aria-hidden="true">Plan</span>
      <strong class="lift-number">R</strong>
      <span class="lift-readout">Rez-de-chaussée</span>
     </button>
+   <aside class="lift-console" id="lift-panel" aria-label="Commandes de l’ascenseur">
+    <div class="console-heading"><span>Plan de la tour</span><button class="console-close" type="button" hidden aria-label="Revenir à la cabine">×</button></div>
     <nav class="lift-buttons" aria-label="Choisir un étage">
-     <a href="#contact" data-floor="5" data-level="5" data-room-name="Terrasse" data-action="Voir les contacts"><b>5</b><span>Terrasse · Contact</span></a>
-     <a href="#about" data-floor="4" data-level="4" data-room-name="Studio" data-action="Explorer les pratiques"><b>4</b><span>Studio · Pratiques</span></a>
-     <a href="#work" data-floor="3" data-level="3" data-room-name="Galerie" data-action="Voir les projets"><b>3</b><span>Projets</span></a>
-     <a href="#atelier" data-floor="2" data-level="2" data-room-name="Atelier" data-action="Voir les prototypes"><b>2</b><span>Atelier</span></a>
-     <a href="#competences" data-floor="1" data-level="1" data-room-name="Salle des instruments" data-action="Voir les compétences"><b>1</b><span>Labo · Compétences</span></a>
-     <a href="#home" data-floor="R" data-level="0" data-room-name="Atrium" data-action="Ouvrir le CV" aria-current="location"><b>R</b><span>Atrium · Profil</span></a>
-     <a href="#parcours" data-floor="−1" data-level="-1" data-room-name="Archives" data-action="Lire le parcours"><b>−1</b><span>Archives · Parcours</span></a>
+     <a href="#contact" data-floor="5" data-level="5" data-room-name="Terrasse"><b>5</b><span>Terrasse · Contact</span></a>
+     <a href="#about" data-floor="4" data-level="4" data-room-name="Studio"><b>4</b><span>Studio · Pratiques</span></a>
+     <a href="#work" data-floor="3" data-level="3" data-room-name="Galerie"><b>3</b><span>Projets</span></a>
+     <a href="#atelier" data-floor="2" data-level="2" data-room-name="Atelier"><b>2</b><span>Atelier</span></a>
+     <a href="#competences" data-floor="1" data-level="1" data-room-name="Salle des instruments"><b>1</b><span>Labo · Compétences</span></a>
+     <a href="#home" data-floor="R" data-level="0" data-room-name="Atrium" aria-current="location"><b>R</b><span>Atrium · Profil</span></a>
+     <a href="#parcours" data-floor="−1" data-level="-1" data-room-name="Archives"><b>−1</b><span>Archives · Parcours</span></a>
     </nav>
     <div class="lift-travel" hidden>
      <button type="button" data-step="-1" aria-label="Descendre d’un étage">↓</button>
@@ -43,7 +43,7 @@
    </aside>
    <div class="lift-opening">
     <div class="lift-header">
-     <span class="floor-label">R / Profil</span>
+     <span class="floor-label">Rez-de-chaussée · Atrium</span>
      <span class="lift-brandplate">Emmanuel Galland</span>
     </div>
     <div class="lift-stage">
@@ -60,23 +60,22 @@
        <span class="room-position" aria-hidden="true">Fresque</span>
        <button type="button" data-room-step="1" aria-label="Explorer vers la droite">→</button>
       </nav>
-      <div class="room-caption">
-       <div><p class="room-level">R / Profil</p><h1 class="room-name">Atrium</h1></div>
-       <button class="room-explore" type="button">Ouvrir le CV <span aria-hidden="true">↗</span></button>
-      </div>
-      <nav class="room-passages" aria-label="Passages de la tour"></nav>
      </div>
-     <div class="lift-details-bar" hidden><button class="room-back" type="button"><span aria-hidden="true">←</span> <span class="room-back-label">Retour au décor</span></button><nav class="project-navigation" aria-label="Parcourir les projets" hidden><a data-project-step="-1" aria-label="Projet précédent">←</a><span class="project-position"></span><a data-project-step="1" aria-label="Projet suivant">→</a></nav></div>
+     <div class="lift-details-bar" hidden><button class="room-back" type="button"><span aria-hidden="true">←</span> Retour à la pièce</button></div>
      <div class="lift-viewport">
+      <article class="object-detail" aria-labelledby="object-title" hidden>
+       <div class="object-visual"></div>
+       <div class="object-copy"><h2 id="object-title"></h2><div class="object-content"></div></div>
+      </article>
      <main>
    <section class="cover dossier-section" id="home" aria-labelledby="cover-title">
     <div class="cover-art" aria-hidden="true"></div>
-    <div class="cover-copy">
+    <div class="cover-copy" id="profile">
      <p class="eyebrow cover-label"><span aria-hidden="true"></span> Curriculum vitae</p>
      <h1 id="cover-title">Emmanuel<br> Galland<span>.</span></h1>
      <p class="role" id="profile-role">Analyste Tarif &amp; Référentiel · Développeur web</p>
      <p class="intro">Je conçois des outils qui rendent les données plus faciles à traiter, les tâches répétitives plus simples et les interfaces agréables à utiliser.</p>
-     <div class="cover-actions"><a class="action primary" href="#parcours">Parcours · −1 <span aria-hidden="true">↓</span></a><button class="action" id="print-cv" type="button" hidden>Imprimer le CV <span aria-hidden="true">↗</span></button></div>
+     <div class="cover-actions"><button class="action" id="print-cv" type="button" hidden>Imprimer le CV <span aria-hidden="true">↗</span></button></div>
     </div>
    </section>
 
@@ -91,9 +90,9 @@
    <section class="dossier-section cv-core" id="competences" aria-labelledby="competences-title">
     <h2 id="competences-title">Compétences & formation</h2>
     <div class="credentials">
-     <dl class="skills" id="tools"><dt>Tarif &amp; données</dt><dd>Référentiels articles, simulations tarifaires, SAP, Excel, Power Query, Power Pivot, Jira</dd>
-<dt>Automatisation</dt><dd>VBA, JavaScript, imports de données, contrôles, tableaux de bord</dd>
-<dt>Développement web</dt><dd>React, Node.js, Express, MongoDB, SQL, Three.js</dd></dl>
+     <dl class="skills" id="tools"><div id="skill-1"><dt>Tarif &amp; données</dt><dd>Référentiels articles, simulations tarifaires, SAP, Excel, Power Query, Power Pivot, Jira</dd></div>
+<div id="skill-2"><dt>Automatisation</dt><dd>VBA, JavaScript, imports de données, contrôles, tableaux de bord</dd></div>
+<div id="skill-3"><dt>Développement web</dt><dd>React, Node.js, Express, MongoDB, SQL, Three.js</dd></div></dl>
      <div class="education" id="formation"><h3>Formation</h3><ul><li><span class="period">2019</span><br><strong>Formation en développement web</strong><p>Projet de formation · Pills</p></li>
 <li><span class="period">2016</span><br><strong>Licence informatique</strong></li></ul></div>
     </div>
@@ -101,7 +100,6 @@
 
    <section class="dossier-section screen-section" id="work" aria-labelledby="work-title">
     <h2 id="work-title">Galerie des projets</h2>
-    <ul class="project-index" hidden><li><a href="#market-plus"><strong>Market Plus</strong><span>OUTIL MÉTIER</span><b aria-hidden="true">↗</b></a></li><li><a href="#kikalmo"><strong>Kikalmo</strong><span>JEU WEB</span><b aria-hidden="true">↗</b></a></li><li><a href="#maison"><strong>Maison</strong><span>CONCEPTION 3D</span><b aria-hidden="true">↗</b></a></li><li><a href="#bodyos"><strong>BodyOS</strong><span>CARNET D’ENTRAÎNEMENT</span><b aria-hidden="true">↗</b></a></li><li><a href="#pills"><strong>Pills</strong><span>CRITIQUE CULTURELLE</span><b aria-hidden="true">↗</b></a></li></ul>
     <div class="reel"><article class="reel-entry" id="market-plus" aria-labelledby="market-plus-title">
   <header class="project-screen" style="--screen-image:url('/dossier/scenes/work-panorama.webp');--screen-focus:23%">
    <div class="project-plaque">
@@ -176,7 +174,6 @@
    </section>
    <section class="dossier-section screen-section" id="atelier" aria-labelledby="atelier-title">
     <h2 id="atelier-title">Atelier des prototypes</h2>
-    <ul class="project-index" hidden><li><a href="#livre"><strong>Atelier du livre</strong><span>DOCUMENTS</span><b aria-hidden="true">↗</b></a></li><li><a href="#redim"><strong>Redim</strong><span>IMAGES</span><b aria-hidden="true">↗</b></a></li><li><a href="#atlas"><strong>Atlas / WikiCartes</strong><span>CARTOGRAPHIE</span><b aria-hidden="true">↗</b></a></li><li><a href="#inktober"><strong>Inktober</strong><span>EXPÉRIMENTATIONS / OCTOBRE 2026</span><b aria-hidden="true">↗</b></a></li></ul>
     <div class="reel"><article class="reel-entry" id="livre" aria-labelledby="livre-title">
   <header class="project-screen" style="--screen-image:url('/dossier/scenes/atelier-panorama.webp');--screen-focus:20%">
    <div class="project-plaque">
@@ -243,8 +240,8 @@
    </section>
    <section class="dossier-section screen-section" id="contact" aria-labelledby="contact-title">
     <h2 id="contact-title">Contact</h2>
-    <p class="project-summary">Retrouve mes projets et leur code source sur mon profil GitHub.</p>
-    <div class="cover-actions"><a class="action primary" id="contact-github" href="https://github.com/egalland">GitHub ↗</a><a class="action" href="#home">Retour au rez-de-chaussée ↓</a></div>
+    <p class="project-summary" id="contact-intro">Retrouve mes projets et leur code source sur mon profil GitHub.</p>
+    <div class="cover-actions"><a class="action primary" id="contact-github" href="https://github.com/egalland">GitHub ↗</a></div>
    </section>
    <footer class="dossier-footer"><a href="https://egalland.github.io/?theme=dossier">egalland.github.io/?theme=dossier</a></footer>
      </main>
@@ -256,7 +253,6 @@
    </div>
   </div>
  </div>
- <nav id="dossier-context" class="lift-buttons" popover="auto" aria-label="Choisir un étage"></nav>
  <template id="room-stop-template"><button class="room-hotspot" type="button"><span class="room-hotspot-marker" aria-hidden="true">+</span><span class="room-hotspot-label"></span></button></template>
  <p class="lift-announcement" role="status"></p>
 </body>

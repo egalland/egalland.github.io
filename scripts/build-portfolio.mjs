@@ -67,7 +67,7 @@ save('portfolio-assets/content.js','window.PORTFOLIO_CONTENT='+JSON.stringify(da
 save('portfolio-assets/content.mjs','export default '+JSON.stringify(data).replaceAll('<','\\u003c')+';\n');
 const cv = JSON.parse(fs.readFileSync(path.join(root, 'portfolio/cv.json'), 'utf8'));
 const experienceHtml = cv.experience.map((item, index) => `<li id="experience-${index + 1}"><span class="period">${escape(item.period)}</span><div><h3>${escape(item.role)}</h3>${item.organization ? `<p class="organization">${escape(item.organization)}</p>` : ''}<p>${escape(item.description)}</p></div></li>`).join('\n');
-const skillsHtml = cv.skills.map(item => `<dt>${escape(item.name)}</dt><dd>${escape(item.tools)}</dd>`).join('\n');
+const skillsHtml = cv.skills.map((item, index) => `<div id="skill-${index + 1}"><dt>${escape(item.name)}</dt><dd>${escape(item.tools)}</dd></div>`).join('\n');
 const educationHtml = cv.education.map(item => `<li><span class="period">${escape(item.year)}</span><br><strong>${escape(item.name)}</strong>${item.description ? `<p>${escape(item.description)}</p>` : ''}</li>`).join('\n');
 const projectScenes = {
  'market-plus': ['work', 23],
@@ -112,9 +112,6 @@ function reelEntry(project) {
   </div>
  </article>`;
 }
-function projectIndex(projects) {
- return `<ul class="project-index" hidden>${projects.map(project => `<li><a href="#${project.id}"><strong>${escape(project.title)}</strong><span>${escape(project.category)}</span><b aria-hidden="true">↗</b></a></li>`).join('')}</ul>`;
-}
 const atelierEntries = [...data.atelier.projects, data.inktober].map(project => ({
  ...project,
  tags: [project.tagline],
@@ -130,8 +127,6 @@ save('dossier/index.html', render(fs.readFileSync(path.join(root, 'portfolio/dos
  experienceHtml,
  skillsHtml,
  educationHtml,
- projectIndexHtml: projectIndex(data.projects),
- atelierIndexHtml: projectIndex(atelierEntries),
  projectsHtml: data.projects.map(reelEntry).join('\n'),
  atelierHtml: atelierEntries.map(reelEntry).join('\n'),
  practicesHtml

@@ -176,7 +176,7 @@ test('chaque étage possède un décor et un accès au contenu', () => {
   const filename = id === 'shaft' ? 'shaft.webp' : id + '-panorama.webp';
   assert.equal(fs.readFileSync(new URL('../dossier/scenes/' + filename, import.meta.url)).toString('ascii', 8, 12), 'WEBP');
  }
- for (const control of ['room-hotspot', 'room-explore', 'room-back', 'console-close']) {
+ for (const control of ['room-hotspot', 'room-back', 'console-close']) {
   assert.match(html, new RegExp('<button class="' + control + '"'));
  }
 });
@@ -191,12 +191,17 @@ test('le panorama dispose de commandes et de points liés à du contenu réel', 
  const spots = source.match(/const roomStops = \{([\s\S]*?)\n\};/)[1];
  assert.match(html, /class="room-scroller" tabindex="0"/);
  assert.equal([...html.matchAll(/class="room-scenery"/g)].length, 1);
- assert.match(html, /class="room-passages"/);
+ assert.doesNotMatch(html, /room-passages|room-explore|id="dossier-context"/);
+ assert.match(html, /class="lift-header"[\s\S]*class="floor-label"/);
+ assert.match(css, /\.lift-display \{[^}]*top: 50%/);
+ assert.match(source, /project-screen'\)\.prepend\(photo\)/);
+ assert.match(source, /objectVisual\.replaceChildren\(photo\)/);
  assert.match(html, /class="room-track"/);
  assert.match(css, /\.room-scroller \{[^}]+overflow: auto hidden/);
  assert.match(html, /data-room-step="-1"/);
  assert.match(html, /data-room-step="1"/);
- for (const [, id] of spots.matchAll(/\['([a-z\d-]+)', /g)) {
-  assert.ok(html.includes('id="' + id + '"'), id);
- }
+ const targets = [...spots.matchAll(/\['([a-z\d-]+)', /g)].map(([, id]) => id);
+ assert.equal(new Set(targets).size, targets.length);
+ for (const id of targets) assert.ok(html.includes('id="' + id + '"'), id);
+ for (const [, id] of html.matchAll(/class="reel-entry" id="([^"]+)"/g)) assert.ok(targets.includes(id), id);
 });

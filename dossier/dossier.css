@@ -95,14 +95,18 @@ html[data-lift="ready"] .lift-stage {
  box-shadow: 0 7px 20px #101211b5, inset 0 0 0 3px #222a25;
 }
 .console-heading {display: flex; justify-content: space-between; align-items: center; margin: 0 1px 6px; gap: 4px; color: #e2eadf; font: 650 9px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .06em}
+html[data-lift="ready"] .lift:not([data-console="expanded"]) .lift-console {display: none}
+html[data-lift="ready"] .lift-display {display: grid}
 .lift-display {
+ grid-area: console;
+ position: relative;
+ z-index: 7;
  width: 100%;
- display: grid;
+ display: none;
  grid-template-columns: minmax(0, 1fr) auto;
  grid-template-areas: "number direction" "readout readout";
  align-items: start;
  padding: 7px 8px;
- margin-bottom: 9px;
  border: 1px solid #7f9376;
  border-radius: 2px;
  box-shadow: inset 0 0 0 2px #111a13;
@@ -112,7 +116,7 @@ html[data-lift="ready"] .lift-stage {
  font-family: var(--mono);
  cursor: zoom-in;
 }
-.lift-display:hover {border-color: #c4f6ad}
+.lift-display:hover, .lift-display[aria-expanded="true"] {border-color: #c4f6ad}
 .lift-number {grid-area: number; font-size: 40px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 15px #a0fa78a0}
 .lift-direction {grid-area: direction; align-self: start; font-size: 10px; text-transform: uppercase}
 .lift-readout {grid-area: readout; margin-top: 5px; font-size: 8px; line-height: 1.2; text-transform: uppercase}
@@ -161,7 +165,7 @@ html[data-lift="ready"] .lift-stage {
 .console-backdrop {position: absolute; z-index: 6; inset: 0; border: 0; background: #080d0cbe; backdrop-filter: blur(8px); cursor: zoom-out}
 .lift[data-console="expanded"] .lift-console {
  position: absolute;
- z-index: 7;
+ z-index: 8;
  grid-area: auto;
  top: 50%;
  left: 50%;
@@ -169,9 +173,6 @@ html[data-lift="ready"] .lift-stage {
  padding: 14px;
  transform: translate(-50%, -50%);
 }
-.lift[data-console="expanded"] .lift-display {padding: 11px 13px; cursor: zoom-out}
-.lift[data-console="expanded"] .lift-number {font-size: 54px}
-.lift[data-console="expanded"] .lift-readout {font-size: 10px}
 .lift[data-console="expanded"] .lift-buttons {grid-template-columns: 1fr 1fr}
 .lift[data-console="expanded"] .lift-buttons a {grid-template-columns: 42px 1fr; justify-items: start; min-height: 39px; padding-inline: 7px}
 .lift[data-console="expanded"] .lift-buttons b {justify-self: center}
@@ -181,7 +182,7 @@ html[data-lift="ready"] .lift-stage {
 .lift-room {position: absolute; z-index: 1; inset: 0; overflow: hidden; background: #202e2c}
 .room-scroller {
  --pan-top: 52px;
- --pan-bottom: 108px;
+ --pan-bottom: 30px;
  position: absolute;
  inset: 0;
  overflow: auto hidden;
@@ -252,28 +253,6 @@ html[data-lift="ready"] .lift-stage {
 .room-navigation button:hover:not([aria-disabled="true"]) {background: #d8efc3; color: #18241b}
 .room-navigation [aria-disabled="true"] {opacity: .45; cursor: default}
 .room-position {min-width: 92px; padding-inline: 4px; text-align: center}
-.room-caption {
- position: absolute;
- z-index: 2;
- inset: auto 0 52px;
- display: flex;
- flex-wrap: wrap;
- align-items: end;
- justify-content: space-between;
- gap: 8px 20px;
- padding: 6px clamp(15px, 3.3vw, 46px);
- pointer-events: none;
-}
-.room-caption button {pointer-events: auto}
-.room-level {margin: 0 0 3px; color: #ccefae; font: 650 11px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase}
-.room-name {
- margin: 0;
- max-width: 16ch;
- color: #f2f4eb;
- font: 700 clamp(21px, 3vw, 46px)/1 var(--display);
- letter-spacing: -.075em;
- text-wrap: balance;
-}
 .room-hotspot {
  position: absolute;
  z-index: 2;
@@ -328,22 +307,7 @@ html[data-lift="ready"] .lift-stage {
 .room-hotspot:is(:hover, :focus-visible, :active) .room-hotspot-label {opacity: 1}
 .room-scroller[data-dragging] .room-hotspot {cursor: grabbing}
 
-#dossier-context {
- position: fixed;
- inset: 8px auto auto 8px;
- margin: 0;
- padding: 10px;
- grid-template-columns: repeat(3, 47px);
- gap: 6px;
- border: 1px solid #89968c;
- border-radius: 5px;
- background: linear-gradient(145deg, #515d55, #252e29 70%);
- box-shadow: 0 10px 28px #000b, inset 0 0 0 3px #202822;
-}
-#dossier-context:not(:popover-open) {display: none}
-#dossier-context a {min-height: 47px}
-#dossier-context b {width: 31px; height: 31px; font-size: 14px}
-.room-explore, .room-back {
+.room-back {
  display: inline-flex;
  align-items: center;
  justify-content: center;
@@ -356,30 +320,7 @@ html[data-lift="ready"] .lift-stage {
  cursor: pointer;
  font: 650 11px/1.35 var(--mono);
 }
-.room-explore:hover, .room-back:hover {background: #d8efc3; color: #18241b}
-.room-passages {
- position: absolute;
- inset: auto 0 0;
- z-index: 2;
- display: flex;
- align-items: center;
- gap: 8px;
- min-height: 48px;
- padding: 0 clamp(10px, 3.3vw, 46px);
- border-top: 1px solid #aebdb344;
- background: #192120;
- font: 600 12px/1.2 var(--mono);
-}
-.room-passages::before {content: "Passages"; color: #b6c5bf}
-.room-passages a {
- display: grid;
- align-items: center;
- min-height: 44px;
- padding: 0 8px;
- color: #e9f2e9;
- text-underline-offset: .23em;
-}
-.room-passages a:hover {color: #bef1e5}
+.room-back:hover {background: #d8efc3; color: #18241b}
 .lift-details-bar {
  position: absolute;
  top: 0;
@@ -395,19 +336,6 @@ html[data-lift="ready"] .lift-stage {
  border-bottom: 1px solid #53645b;
 }
 .room-back {min-height: 35px; padding-block: 5px}
-.project-navigation {display: flex; align-items: center; gap: 9px; white-space: nowrap}
-.project-navigation a {
- display: grid;
- place-items: center;
- min-width: 38px;
- min-height: 35px;
- border: 1px solid #71877d;
- color: #f4fbf0;
- text-decoration: none;
-}
-.project-navigation a[href]:hover {background: #d8efc3; color: #18241b}
-.project-navigation a[aria-disabled="true"] {opacity: .36}
-.project-position {color: #d8ebdc; font: 650 11px/1 var(--mono); font-variant-numeric: tabular-nums}
 .lift-doors, .lift-shaft {display: none}
 main {min-width: 0}
 html[data-lift="ready"] .lift-viewport {
@@ -483,7 +411,7 @@ html[data-lift="ready"] .lift-opening[data-shaft] .lift-shaft {visibility: visib
 }
 .lift-doors i + i {transform: translateX(101%); border-right: 8px solid #343e39; border-left: 5px solid #171e1b}
 .lift-opening[data-doors="closed"] .lift-doors i {transform: translateX(0)}
-.lift-opening[data-travel] :is(.room-stops, .room-caption, .room-navigation, .room-passages) {visibility: hidden}
+.lift-opening[data-travel] :is(.room-stops, .room-navigation) {visibility: hidden}
 .cover {
  position: relative;
  isolation: isolate;
@@ -572,27 +500,6 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
 }
 .lift-opening[data-project] :is(main, .reel) {display: grid}
 [data-project-open] > h2 {display: none}
-.project-index {
- display: grid;
- margin: 0;
- padding: 0;
- list-style: none;
- border-bottom: 1px solid #50615b;
-}
-.project-index a {
- display: grid;
- grid-template-columns: minmax(0, 1fr) auto 26px;
- align-items: center;
- gap: 4px clamp(10px, 4vw, 40px);
- min-height: 67px;
- padding: 10px 14px;
- border-top: 1px solid #50615b;
- text-decoration: none;
-}
-.project-index a:hover, .project-index a:focus-visible {background: #263a32}
-.project-index strong {font: 650 clamp(19px, 3vw, 30px)/1.1 var(--display); letter-spacing: -.035em}
-.project-index span {color: #c1d0c6; font: 600 10px/1.4 var(--mono)}
-.project-index b {color: #d9fa77; text-align: right}
 .reel-entry {
  display: grid;
  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
@@ -656,6 +563,38 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  content: "";
  background: linear-gradient(0deg, #0b1612b3, transparent 72%);
 }
+.object-detail {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+ align-items: center;
+ gap: clamp(18px, 5cqw, 56px);
+ min-height: 100%;
+ padding: clamp(16px, 5cqw, 52px);
+}
+.object-detail h2 {margin-bottom: 14px; font-size: clamp(27px, 5cqw, 54px); line-height: 1.05}
+.object-content p {color: #c5d0c6}
+.object-content :is(ul, ol) {padding-inline-start: 20px}
+.object-content dd {margin: 4px 0 0; color: #c5d0c6}
+.object-content .practices {display: block}
+.object-photo {
+ width: min(100%, 390px);
+ margin: 0;
+ padding: 5px;
+ border: 1px solid #76775d;
+ background: #101914;
+}
+.object-photo > div {background-repeat: no-repeat}
+.object-photo figcaption {
+ padding: 6px 3px 1px;
+ color: #e0cb9c;
+ font: 600 10px/1.3 var(--mono);
+ letter-spacing: .07em;
+}
+.project-screen:has(.object-photo) {
+ align-content: center;
+ gap: 12px;
+ background: repeating-linear-gradient(90deg, #d2d4c807 0 1px, transparent 1px 5px), #202b25;
+}
 .project-plaque {
  max-width: 100%;
  padding: clamp(12px, 2cqw, 24px) clamp(14px, 2.5cqw, 30px);
@@ -686,7 +625,7 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  font: 500 11px/1.35 var(--mono);
 }
 @container (max-width: 690px) {
- .reel-entry {grid-template-columns: minmax(0, 1fr); align-content: start}
+ :is(.reel-entry, .object-detail) {grid-template-columns: minmax(0, 1fr); align-content: start}
  .project-screen {
   min-height: 0;
   aspect-ratio: 2.1;
@@ -696,11 +635,9 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
 }
 @container (max-width: 480px) {
  .project-screen {aspect-ratio: 4 / 3}
-}
-@container (max-width: 400px) {
- .project-index a {grid-template-columns: 1fr 26px}
- .project-index span {grid-column: 1; grid-row: 2}
- .project-index b {grid-column: 2; grid-row: 1 / 3}
+ .project-screen:has(.object-photo) {aspect-ratio: auto}
+ .project-screen .object-photo {width: min(100%, 210px)}
+ .object-visual .object-photo {width: min(100%, 270px)}
 }
 @media (prefers-reduced-motion: no-preference) {
  [data-project-open] .reel-entry:not([hidden]) {animation: project-reveal 300ms ease-out}
@@ -726,10 +663,10 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  .dossier-bar .bar-actions a {font-size: 11px}
 
  html[data-lift="ready"] {
-  --mobile-lintel: 56px;
+  --mobile-lintel: 36px;
   --mobile-sill: 23px;
   --mobile-bar: 56px;
-  --mobile-jamb: clamp(19px, 7vw, 48px);
+  --mobile-rail: 57px;
   --mobile-light: #b6e7e3;
  }
  html[data-lift="ready"] body {display: flex; flex-direction: column; background: #24292a}
@@ -750,70 +687,60 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  html[data-lift="ready"] .dossier-bar .theme-switch [aria-current] {background: #535c5c; color: #fff}
  html[data-lift="ready"] .lift {
   display: block;
-  padding: var(--mobile-lintel) var(--mobile-jamb) 0;
+  padding: 6px var(--mobile-rail) 0 12px;
   border: 0;
   box-shadow: none;
   background:
-   linear-gradient(180deg, #e8e3d5, #aca79a 37%, #6e6a61 95%, #33332f) top / 100% var(--mobile-lintel) no-repeat,
    repeating-linear-gradient(90deg, #e4ded308 0 1px, transparent 1px 4px),
    linear-gradient(90deg, #4c4c46, #77766b 7%, #353632 15%, #393b37 82%, #78786e 94%, #464742);
  }
  html[data-lift="ready"] .lift-opening {border: 0; box-shadow: 0 0 0 2px #292b29, 0 0 0 4px #77756c90}
- html[data-lift="ready"] .lift-header {display: none}
+ html[data-lift="ready"] .lift-header {height: var(--mobile-lintel); padding: 4px 8px}
+ .lift-header .lift-brandplate {display: none}
  html[data-lift="ready"] .lift-stage {
-  height: max(310px, calc(42cqw + 160px), calc(100svh - var(--mobile-lintel) - var(--mobile-sill) - var(--mobile-bar)));
+  height: max(310px, calc(42cqw + 160px), calc(100svh - var(--mobile-lintel) - var(--mobile-sill) - var(--mobile-bar) - 6px));
  }
  .lift-threshold {
   height: var(--mobile-sill, 17px);
   background: linear-gradient(#696c65, #b7b7ad 21%, #777b74 30%, #a6aaa1 44%, #5e645e 80%, #333a38);
   box-shadow: inset 0 1px 3px #3335;
  }
- .lift:not([data-console="expanded"]) .lift-console {
+ .lift-display {
   position: absolute;
-  z-index: 5;
-  top: 3px;
-  right: var(--mobile-jamb);
-  width: 83px;
-  padding: 3px;
-  border: 1px solid #8c8d80;
-  border-radius: 2px;
-  background: #292e2e;
-  box-shadow: 0 2px 8px #12161480;
- }
- .lift:not([data-console="expanded"]) .lift-console :is(.console-heading, .lift-buttons, .lift-travel, .lift-readout) {display: none}
- .lift:not([data-console="expanded"]) .lift-display {
-  grid-template: "number direction" 1fr / 1fr auto;
+  top: 50%;
+  right: 3px;
+  width: 51px;
+  transform: translateY(-50%);
+  grid-template: "number" auto "direction" auto / 1fr;
   align-items: center;
   justify-items: center;
   gap: 3px;
   margin: 0;
   min-height: 44px;
-  padding: 5px 7px;
+  padding: 4px 1px;
   border-color: #646b68;
   background: #141b1b;
   color: var(--mobile-light);
   text-align: center;
  }
- .lift:not([data-console="expanded"]) .lift-number {
+ .lift-number {
   font-size: 26px;
   letter-spacing: -.04em;
   text-shadow: 0 0 12px #8be8e38a;
  }
- .lift:not([data-console="expanded"]) .lift-direction {align-self: center; line-height: 1}
+ .lift-direction {align-self: center; line-height: 1}
  .lift[data-console="expanded"] .lift-console {
-  top: 50%;
+  left: auto;
+  right: var(--mobile-rail);
+  width: min(320px, calc(100% - var(--mobile-rail) - 9px));
+  transform: translateY(-50%);
   max-height: calc(100% - 28px);
   overflow: auto;
   background: #242a2a;
   border-color: #a8a69b;
   box-shadow: 0 10px 36px #0008, inset 0 0 0 3px #3d4443;
  }
- .lift[data-console="expanded"] .lift-display {
-  background: #121919;
-  border-color: #637371;
-  color: var(--mobile-light);
- }
- .lift[data-console="expanded"] .lift-number {text-shadow: 0 0 14px #8be8e38a}
+ .lift-readout {display: none}
  .lift[data-console="expanded"] .lift-buttons {grid-template-columns: 1fr 1fr}
  .lift[data-console="expanded"] :is(.lift-buttons a, .lift-travel button, .console-close) {
   min-height: 44px;
@@ -831,17 +758,9 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  }
  .lift[data-console="expanded"] .lift-buttons a[aria-current] b {background: var(--mobile-light); box-shadow: 0 0 12px #8be8e366}
  .room-scroller {scrollbar-width: none}
+ .room-hotspot-label {opacity: 1; font-size: 10px}
  .room-track {width: clamp(180%, calc((100cqh - var(--pan-top) - var(--pan-bottom)) * 3), 330%)}
  .shaft-floor:not([data-service]) {background-size: 225% auto}
- .room-caption {align-items: center; gap: 2px 10px; padding: 0 10px 4px}
- .room-level {display: none}
- .room-name {font: 700 clamp(14px, 4.2vw, 25px)/1 var(--display); letter-spacing: -.025em; text-wrap: wrap}
- .room-explore {padding-inline: 0; border: 0; background: transparent; color: #f5eee0; font-size: 11px}
- .room-explore:hover {background: transparent; color: var(--mobile-light)}
- .room-explore span {display: none}
- .project-navigation a {min-width: 36px}
- .project-navigation {gap: 5px}
- .room-back {gap: 5px; padding-inline: 7px}
  .lift-details-bar {padding-inline: 7px}
  .room-navigation {
   inset: 7px 7px auto auto;
@@ -867,7 +786,7 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  :root {color-scheme: light; --paper: white; --ink: #171717; --muted: #343434; --rule: #bdbdbd; --acid: #26391a}
  body {font-size: 10.5pt}
  .dossier-layout {display: block; width: auto}
- header.dossier-bar, .lift-console, .console-backdrop, .lift-header, .lift-threshold, .lift-room, .lift-details-bar, .lift-announcement, .skip, .cover-art, .cover-actions, #dossier-context {display: none}
+ header.dossier-bar, html[data-lift="ready"] .lift-display, .lift-console, .console-backdrop, .lift-header, .lift-threshold, .lift-room, .lift-details-bar, .lift-announcement, .skip, .cover-art, .cover-actions, .object-detail {display: none}
  .lift, .lift-opening {display: block; background: none; border: 0; box-shadow: none; padding: 0; margin: 0; overflow: visible}
  html[data-lift="ready"] .lift-stage {height: auto; overflow: visible}
  html[data-lift="ready"] .lift-viewport,
@@ -875,6 +794,7 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  html[data-lift="ready"] :is(.lift-doors, .lift-shaft) {display: none}
  html[data-lift="ready"] .dossier-section:is(.cover,.cv-core) {display: block; min-height: 0; margin-top: 15px; padding: 0}
  html[data-lift="ready"] .dossier-section.cover {margin-top: 0; padding-bottom: 12px; border-bottom: 1px solid var(--rule)}
+ main[hidden] {display: block !important}
  .screen-section {display: none}
  .cover {margin: 0; display: block; min-height: 0; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--rule); background: none}
  .cover h1 {font-size: 35pt; margin-bottom: 9px; line-height: 1}
