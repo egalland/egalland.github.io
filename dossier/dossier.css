@@ -72,9 +72,23 @@ header.dossier-bar {
 .floor-label, .lift-brandplate {color: #dbe8db; text-transform: uppercase; letter-spacing: .13em}
 .floor-label {color: #ccefa6}
 .lift-stage {position: relative; isolation: isolate; --panorama-width: max(100%, 300cqh)}
-html[data-lift="ready"] .lift-stage {
- height: max(clamp(440px, calc(100svh - 184px), 1040px), calc(42cqw + 160px));
- overflow: hidden;
+@media screen {
+ html[data-lift="ready"] body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+ }
+ html[data-lift="ready"] :is(.dossier-layout, .lift, .lift-opening) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+ }
+ html[data-lift="ready"] .lift-opening {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+ }
+ html[data-lift="ready"] .lift-stage {overflow: hidden}
 }
 .lift-threshold {
  height: 17px;
@@ -658,7 +672,7 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
   --mobile-bar: 56px;
   --mobile-light: #b6e7e3;
  }
- html[data-lift="ready"] body {display: flex; flex-direction: column; background: #24292a}
+ html[data-lift="ready"] body {grid-template-rows: minmax(0, 1fr) auto; background: #24292a}
  html[data-lift="ready"] .dossier-layout {order: -1; width: 100%; margin: 0}
  html[data-lift="ready"] header.dossier-bar {
   position: relative;
@@ -675,7 +689,6 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  html[data-lift="ready"] .dossier-bar .theme-switch > * {min-width: 43px; min-height: 44px; border-radius: 2px}
  html[data-lift="ready"] .dossier-bar .theme-switch [aria-current] {background: #535c5c; color: #fff}
  html[data-lift="ready"] .lift {
-  display: block;
   padding: 6px 7px 0;
   border: 0;
   box-shadow: none;
@@ -686,9 +699,6 @@ html[data-lift="ready"] .dossier-section[data-active-floor][data-project-open] {
  html[data-lift="ready"] .lift-opening {border: 0; box-shadow: 0 0 0 2px #292b29, 0 0 0 4px #77756c90}
  html[data-lift="ready"] .lift-header {height: var(--mobile-lintel); padding: 4px 8px}
  .lift-header .lift-brandplate {display: none}
- html[data-lift="ready"] .lift-stage {
-  height: max(310px, calc(42cqw + 160px), calc(100svh - var(--mobile-lintel) - var(--mobile-sill) - var(--mobile-bar) - 6px));
- }
  .lift-threshold {
   height: var(--mobile-sill, 17px);
   background: linear-gradient(#696c65, #b7b7ad 21%, #777b74 30%, #a6aaa1 44%, #5e645e 80%, #333a38);
