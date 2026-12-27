@@ -21,16 +21,6 @@ button:active:not(:disabled){transform:translateY(2px)}
 .cast{width:100%;pointer-events:none;z-index:-1}.duel{display:none}.act{position:absolute;bottom:10%;width:min(27.5vw,47vh,560px);transform:translateX(-50%)}
 .left{left:18.3%}
 .right{left:81.7%}
-.alien{width:100%;overflow:visible}
-.head{transform-origin:200px 245px;animation:nod 5s ease-in-out infinite}
-.right .head{animation-delay:-2.3s}
-.eyes{transform-origin:200px 158px;animation:blink 5s linear infinite}
-.right .eyes{animation-delay:-3.2s}
-.wave{transform-origin:62px 320px;animation:wave 6s ease-in-out infinite}
-.right .wave{animation-delay:-3.6s}
-@keyframes blink{0%,44%,47%,100%{transform:scaleY(1)}45.5%{transform:scaleY(.08)}}
-@keyframes nod{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) rotate(2deg)}}
-@keyframes wave{0%,9%,20%,100%{transform:rotate(0)}4%,14%{transform:rotate(12deg)}}
 .top,.top nav,.live,.circle,.tagline,.btn,.nameBox,.roomId,.eye,.gameHeading,.player,.playActions,.invite,.code,.eyebrow,.tabs,.dialogHead,.textBtn,.picker,.timer,.myCount,.tile,.search,.toast{display:flex;align-items:center}
 .top{width:100%;justify-content:space-between;padding:clamp(16px,3.8vh,38px) clamp(18px,3vw,60px);z-index:2;pointer-events:none}
 .top>*{pointer-events:auto}
@@ -55,7 +45,7 @@ button:active:not(:disabled){transform:translateY(2px)}
 .nameBox input,.search input{width:100%;height:100%;font-size:1.17rem;font-weight:550;outline:none}
 .nameBox:focus-within,.search:focus-within{outline:3px solid var(--lime);outline-offset:2px}
 .nameBox input::placeholder,.answer input::placeholder{color:#837591;opacity:1;font-weight:500}
-.nameBox .badge{width:43px;filter:drop-shadow(0px 2px 0 #2e194425)}
+
 .codeBox input{font-size:1.3rem;letter-spacing:4px;font-weight:650}
 .btn{justify-content:center;gap:10px;min-height:clamp(55px,7.6vh,69px);border:3px solid var(--black);border-radius:18px;font:400 clamp(1.13rem,1.54vw,1.38rem)/1.12 var(--head);padding:10px 14px;box-shadow:inset 0 4px #ffffff61,inset 0 -6px var(--edge),0 4px 0 var(--black);text-align:center}
 .btn svg{width:1.23em;height:1.23em;stroke-width:2.7px}
@@ -84,10 +74,10 @@ b,strong{font-weight:650}
 .players{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:12px}
 .contestant{position:relative;width:min(23%,150px);padding:6px 6px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .contestant .alien{max-width:126px}
-.contestant span{background:#21113d;padding:5px 10px;border-radius:14px;font-size:1rem;max-width:100%;overflow-wrap:anywhere;line-height:1.12;box-shadow:0 -2px #7f5aaf}
+.contestant .nameTag,.contestant.extra>span{background:#21113d;padding:5px 10px;border-radius:14px;font-size:1rem;max-width:100%;overflow-wrap:anywhere;line-height:1.12;box-shadow:0 -2px #7f5aaf}
 .contestant span svg{display:inline;vertical-align:-2px;color:#ffe380;margin-right:5px}
 .extra{justify-content:center;border:2px dashed #aa81d5;border-radius:22px;color:#e2d2fb;margin-top:8px}
-.extra span{box-shadow:none;background:none;display:flex;align-items:center;flex-direction:column;font-size:1rem;gap:9px}
+.contestant.extra>span{box-shadow:none;background:none;display:flex;align-items:center;flex-direction:column;font-size:1rem;gap:9px}
 .extra span svg{color:#cbacef}
 .setup{border-top:2px solid #644087;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:center;margin-top:26px;padding-top:22px;text-align:left}
 .setup .eyebrow{grid-column:1/-1;justify-content:flex-start}
@@ -214,7 +204,7 @@ details[open] summary>svg:last-child{transform:rotate(180deg)}
   .btn.compact{min-height:44px}
   .setup{display:flex;align-items:stretch;flex-direction:column;gap:9px;margin:20px 0 4px;padding-top:18px;text-align:center}.picker{min-height:52px}
   .setup .btn{margin-top:3px;min-height:55px}.setup .eyebrow{justify-content:center}
-  .players{gap:8px}.contestant{width:44%;max-width:145px}.contestant span{font-size:.94rem}
+  .players{gap:8px}.contestant{width:44%;max-width:145px}.contestant .nameTag{font-size:.94rem}
   .contestant .alien{max-width:101px}.dialog>div{padding:18px}
   .dialogHead{margin-bottom:16px}.catgrid{gap:7px}.tile{font-size:.98rem;padding:10px}
   .statGrid span,.statGrid small{font-size:.9rem}.statGrid strong{font-size:1.38rem}.statGrid>div{padding:12px 3px}

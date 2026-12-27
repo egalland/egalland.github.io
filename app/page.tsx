@@ -1,13 +1,16 @@
 "use client"
 import { useState, useRef, useEffect, useCallback, type FormEvent } from "react"
-import { CircleHelp, BarChart3, UsersRound, Plus, Ticket, Check, Flag, SkipForward, Clock3, X, LogOut, Trophy, DoorOpen } from "lucide-react"
+import { CircleHelp, BarChart3, UsersRound, Plus, Ticket, Check, Flag, SkipForward, Clock3, X, LogOut, Trophy, DoorOpen, UserRound, LayoutGrid } from "lucide-react"
 import { Stage } from './Stage'
-import { Brand, Alien } from './Art'
+import { Brand } from './Art'
+import { Podium, CharacterButton, Gallery } from './Characters'
+import { cast, castIndex } from '../game/cast.ts'
+import './characters.css'
 import { Lobby, Modal, Results, Rules, Scoreboard, Statistics, Topics, time, mean, type Send } from './Widgets'
 import { emptyTotals, GOAL, theme, bonus, type Action, type Feedback, type Participant, type View, type Reply, type Totals } from '../game/themes.ts'
 
 type Session={code:string,token:string}
-type Dialog='rules'|'stats'|'quit'|'leave'|'topics'|null
+type Dialog='rules'|'stats'|'quit'|'leave'|'topics'|'gallery'|null
 type StorageStats={stats:Totals,rounds:string[]}
 function getStats():StorageStats{
   try{const x=JSON.parse(localStorage.getItem('gr-stats')||'null');if(x?.stats&&x.rounds)return x}catch{}
@@ -35,6 +38,8 @@ const idle='La connexion au plateau a été interrompue. Nouvelle tentative…'
 export default function Game(){
  const [name,setName]=useState('')
  const [avatar,setAvatar]=useState(0)
+ const [taken,setTaken]=useState<number[]>([])
+ const [retryJoin,setRetryJoin]=useState(false)
  const [code,setCode]=useState('')
  const [joining,setJoining]=useState(false)
  const [room,setRoom]=useState<View|null>(null)
@@ -60,7 +65,7 @@ export default function Game(){
     setJoining(false)
     setCode('')
     setError('')
-    setAvatar(Math.floor(Math.random()*360))
+    setTaken([]);setRetryJoin(false)
     try{sessionStorage.removeItem('gr-seat');history.replaceState(null,'','/')}catch{}
  }
  const transmit=useCallback(async (action:Action,data:Record<string,unknown>={})=>{
@@ -77,12 +82,24 @@ export default function Game(){
     if(seat!==session.current)return false
     if(!res.ok||result.error){
       if(result.gone&&!entering)home()
+      if(result.taken&&action==='join'){
+        setTaken(result.taken)
+        setRetryJoin(true)
+        setModal('gallery')
+      }
       setError(result.error??'Réessaie dans un instant.')
       return false
     }
     const r=result.room
     if(action==='leave'){home();return true}
     if(!r)return false
+    const current=r.players.find(p=>p.id===r.me)
+    if(current&&cast[current.avatar]&&(entering||action==='character'||!latest.current)){
+      setAvatar(current.avatar)
+      setTaken([])
+      setRetryJoin(false)
+      try{localStorage.setItem('gr-character',cast[current.avatar].id)}catch{}
+    }
     if(entering&&result.token){
       session.current={code:r.code,token:result.token}
       try{
@@ -116,7 +133,7 @@ export default function Game(){
    }
  },[])
  useEffect(()=>{
-   setAvatar(Math.floor(Math.random()*360))
+   try{setAvatar(Math.max(0,castIndex(localStorage.getItem('gr-character'))))}catch{}
    setStats(getStats().stats)
    const invite=new URLSearchParams(location.search).get('salon')?.toUpperCase().slice(0,6)
    if(invite){setCode(invite);setJoining(true)}
@@ -143,12 +160,28 @@ export default function Game(){
  },[room?.phase])
  const send:Send=(action,value)=>transmit(action,{value,requestId:crypto.randomUUID()})
  const open=(what:Dialog)=>{setModal(what);setError('')}
- const close=()=>setModal(null)
+ const close=()=>{setModal(null);setError('');setRetryJoin(false);setTaken([])}
+ const pickCharacter=()=>open('gallery')
+ async function selectCharacter(index:number){
+    const character=cast[index]
+    if(!character||busy)return
+    if(room){
+       if(!await send('character',character.id))return
+    }else{
+       setAvatar(index)
+       try{localStorage.setItem('gr-character',character.id)}catch{}
+       if(retryJoin){
+         const ok=await transmit('join',{name,character:character.id,code})
+         if(!ok)return
+       }
+    }
+    close()
+ }
  function enter(e:FormEvent){
     e.preventDefault()
     if(!name.trim()){setError('Il te faut un pseudo pour jouer !');nameInput.current?.focus();return}
     if(joining&&code.length!==6){setError('Le code du salon contient six caractères.');codeInput.current?.focus();return}
-    void transmit(joining?'join':'create',{name,avatar,code})
+    void transmit(joining?'join':'create',{name,character:cast[avatar].id,code})
  }
  const me=room?.players.find(p=>p.id===room.me)
  const pick=()=>open('topics')
@@ -158,6 +191,7 @@ export default function Game(){
   <header className="top">
    {!room?<div className="live"><i/> EN DIRECT</div>:<div className="roomId"><Brand small/><span>{room.code}</span></div>}
    <nav>
+    {room?.phase==='results'&&<button className="circle guide" aria-label="Changer d’alien" onClick={pickCharacter}><LayoutGrid/><span>Changer d’alien</span></button>}
     <button className="circle" aria-label="Mes statistiques" title="Mes statistiques" onClick={()=>open('stats')}><BarChart3/></button>
     <button className="circle guide" aria-label="Règles du jeu" onClick={()=>open('rules')}><CircleHelp/><span>Règles du jeu</span></button>
     {room&&<button className="circle leave" aria-label="Quitter le salon" title="Quitter le salon" onClick={askLeave}><LogOut/></button>}
@@ -167,34 +201,36 @@ export default function Game(){
     <h1><Brand/></h1>
     <div className="tagline"><span>1 thème</span><b>✦</b><span>10 réponses</span><b>✦</b><span>2 à 8 joueurs</span></div>
     <div className="cast" aria-hidden="true">
-     <div className="act left"><Alien name="Ziggy" seed={0} mode="stage" side={1}/></div>
+     <Podium index={avatar} nickname={name}/>
      <div className="duel">VS</div>
-     <div className="act right"><Alien name="Nova" seed={71} mode="stage" side={-1}/></div>
+     <Podium index={avatar===1?0:1} right/>
     </div>
     <form className="panel signin" onSubmit={enter} noValidate>
       <label htmlFor="nickname">Ton pseudo</label>
       <div className="nameBox">
-       <Alien seed={avatar}/><input ref={nameInput} id="nickname" autoComplete="nickname" spellCheck={false} required maxLength={16} placeholder="Entre ton pseudo" value={name} onChange={e=>{setName(e.target.value);setError('')}}/>
+       <UserRound className="userIcon" size={23} strokeWidth={2.6}/><input ref={nameInput} id="nickname" autoComplete="nickname" spellCheck={false} required maxLength={16} placeholder="Entre ton pseudo" value={name} onChange={e=>{setName(e.target.value);setError('')}}/>
       </div>
       {joining&&<><label htmlFor="room-code">Code du salon</label><div className="nameBox codeBox"><Ticket/><input id="room-code" ref={codeInput} placeholder="ABC123" spellCheck={false} required autoComplete="off" maxLength={6} value={code} onChange={e=>{setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));setError('')}}/></div></>}
-      {error&&<div className="err" role="alert">{error}</div>}
+      <CharacterButton index={avatar} open={pickCharacter} disabled={busy}/>
+      {error&&!modal&&<div className="err" role="alert">{error}</div>}
       <button className="btn green" disabled={busy} type="submit">{joining?<DoorOpen/>:<Plus strokeWidth={3.5}/>} {busy?'Connexion…':joining?'Rejoindre le salon':'Créer un salon'}</button>
       {joining?<button className="back" type="button" onClick={()=>{setJoining(false);setError('');history.replaceState(null,'','/')}}>Retour à l’accueil</button>:
       <button className="btn violet" type="button" disabled={busy} onClick={()=>{setJoining(true);setError('');setTimeout(()=>(name.trim()?codeInput:nameInput).current?.focus(),20)}}><UsersRound/> Rejoindre un salon</button>}
     </form>
   </div>}
   {room&&me&&<div className="content">
-     {room.phase==='lobby'?<Lobby {...{room,pick,send,busy}}/>:room.phase==='results'?<Results {...{room,pick,send,busy}}/>:<Play key={room.round} {...{room,me,send,busy,feedback,clock}} quit={()=>open('quit')}/>}
+     {room.phase==='lobby'?<Lobby {...{room,pick,send,busy,pickCharacter}}/>:room.phase==='results'?<Results {...{room,pick,send,busy}}/>:<Play key={room.round} {...{room,me,send,busy,feedback,clock}} quit={()=>open('quit')}/>}
      {error&&!modal&&<button className="toast err" onClick={()=>setError('')} role="alert">{error}<X size={18}/></button>}
   </div>}
-  {modal&&<Modal close={close} title={({rules:'Règles du jeu',stats:'Mes statistiques',quit:'Abandonner la manche ?',leave:'Quitter le salon ?',topics:'Choisis un thème'})[modal]} wide={modal==='topics'}>
-   {modal==='rules'?<Rules/>:modal==='stats'?<Statistics room={room} totals={stats}/>:modal==='topics'&&room?<Topics selected={room.selection} choose={async id=>{if(await send('choose',id))close()}}/>:
+  {modal&&<Modal close={close} title={({rules:'Règles du jeu',stats:'Mes statistiques',quit:'Abandonner la manche ?',leave:'Quitter le salon ?',topics:'Choisis un thème',gallery:'Choisis ton alien'})[modal]} wide={modal==='topics'||modal==='gallery'}>
+   {modal==='gallery'?<Gallery index={me?.avatar??avatar} busy={busy} select={selectCharacter} error={error}
+      taken={room?.taken??taken}/>:modal==='rules'?<Rules/>:modal==='stats'?<Statistics room={room} totals={stats}/>:modal==='topics'&&room?<Topics selected={room.selection} choose={async id=>{if(await send('choose',id))close()}}/>:
     <div className="confirm">
      <p>{modal==='quit'?'Tu gardes tes points et tu pourras toujours demander à passer au thème suivant.':'Tu perdras ta place. Pour revenir, tu devras rejoindre à nouveau le salon avec son code.'}</p>
      <button className="btn red" disabled={busy} onClick={async()=>{if(await send(modal==='quit'?'quit':'leave'))close()}}>{modal==='quit'?'Abandonner':'Quitter le salon'}</button>
      <button className="back" onClick={close}>Annuler</button>
     </div>}
-   {error&&<p className="err" role="alert">{error}</p>}
+   {error&&modal!=='gallery'&&<p className="err" role="alert">{error}</p>}
   </Modal>}
  </main>
 }

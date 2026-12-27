@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {cast,castIndex} from '../game/cast.ts'
 import {admit,create,apply,view,refresh} from '../game/engine.ts'
 import {themes} from '../game/themes.ts'
 import {lookup,distance} from '../game/validation.ts'
@@ -8,7 +10,7 @@ import catalogue from '../game/data/catalogue.json' with {type:'json'}
 
 function salon(n=2){
   const r=create('ABCDEF')
-  const players=Array.from({length:n},(_,i)=>admit(r,{name:'Alien '+i,avatar:120},100))
+  const players=Array.from({length:n},(_,i)=>admit(r,{name:'Alien '+i,character:cast[i].id},100))
   return {r,players,act:(i,action,value='',elapsed=500)=>apply(r,players[i],{action,round:r.round,value},r.start+elapsed)}
 }
 const ten=['Marie Cuire','Simone Veil','Marion Cotillard','Bardot','Piaf','Jeanne d Arc','Coco Chanel','Deneuve','Simone de Beauvoir','George Sand']
@@ -30,13 +32,68 @@ test('accords, accents, surnoms, fautes, espaces et refus',()=>{
   ['villes','St Étienne','Saint-Étienne'],['villes','Toulose','Toulouse'],['fruits','les peches','Pêche'],['elements','Fe','Fer']
  ])assert.equal(lookup(key,value),canonical,value)
 })
-test('les pseudos sont obligatoires et distincts, huit couleurs de joueurs',()=>{
+test('les pseudos sont obligatoires et distincts, huit aliens différents par salon',()=>{
  const {r}=salon(2)
  assert.throws(()=>admit(r,{name:'  '},100))
  assert.throws(()=>admit(r,{name:'aliEN 0'},100))
  const full=salon(8)
- assert.equal(new Set(full.players.map(p=>p.avatar%10)).size,8)
+ assert.equal(new Set(full.players.map(p=>p.avatar)).size,8)
  assert.throws(()=>admit(full.r,{name:'Trop'},100))
+})
+test('douze candidats avec leurs rendus et deux pupitres en WebP',()=>{
+ assert.equal(cast.length,12)
+ assert.equal(new Set(cast.map(c=>c.id)).size,12)
+ assert.equal(new Set(cast.map(c=>c.name)).size,12)
+ for(const name of [...cast.map(c=>c.id),'aqua','rose']){
+   const bytes=readFileSync(new URL('../public/cast/'+name+'.webp',import.meta.url))
+   assert.equal(bytes.toString('ascii',8,12),'WEBP')
+   assert.equal(bytes.readUInt32LE(4)+8,bytes.length)
+ }
+})
+test('réservation, choix simultanés, libération et reconnexion',()=>{
+ const {r,players,act}=salon()
+ assert.throws(()=>admit(r,{name:'Sam',character:'inconnu'},101),/liste/)
+ assert.throws(()=>admit(r,{name:'Sam',character:'nova'},101),err=>err.taken.join(',')==='0,1')
+ act(1,'character','lune')
+ assert.equal(players[1].avatar,castIndex('lune'))
+ assert.throws(()=>act(0,'character','lune'),/déjà pris/)
+ assert.equal(players[0].avatar,castIndex('ziggy'))
+ const extra=admit(r,{name:'Sam',character:'nova'},550)
+ assert.deepEqual(view(r,extra,550,1).taken,[0,11])
+ players[0].seen=extra.seen=45000
+ refresh(r,47000)
+ assert.throws(()=>act(0,'character','lune',47001),/déjà pris/)
+ players[1].seen=47002
+ act(1,'leave','',47003)
+ act(0,'character','lune',47004)
+ assert.deepEqual(view(r,extra,47005,2).taken,[11])
+})
+test('le personnage reste fixe en jeu et le changement au bilan conserve les points',()=>{
+ const {r,players,act}=salon()
+ act(0,'choose','femmes')
+ act(0,'start')
+ assert.throws(()=>act(1,'character','mochi'),/entre deux manches/)
+ act(1,'answer','Piaf')
+ act(1,'quit')
+ assert.throws(()=>act(1,'character','mochi'),/entre deux manches/)
+ act(0,'quit')
+ act(1,'character','mochi')
+ assert.equal(view(r,players[0],r.stop,2).players[1].avatar,castIndex('mochi'))
+ act(0,'start')
+ assert.equal(players[1].total.score,10)
+ assert.equal(players[1].avatar,castIndex('mochi'))
+})
+test('la migration des anciens avatars est appliquée une seule fois',()=>{
+ const {r,players,act}=salon()
+ delete r.roster
+ players[0].avatar=236
+ players[1].avatar=347
+ refresh(r,200)
+ assert.deepEqual(players.map(p=>p.avatar),[6,7])
+ act(1,'character','pixel')
+ refresh(r,600)
+ assert.equal(players[1].avatar,10)
+ assert.ok(![6,10].includes(admit(r,{name:'Ancien',avatar:236},700).avatar))
 })
 test('seul l’hôte gère le thème et le départ, manche et chronomètre contrôlés',()=>{
  const {act,r,players}=salon()

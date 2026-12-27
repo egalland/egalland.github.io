@@ -46,8 +46,8 @@ export type Participant = {
 export type View = {
   code:string, version:number, me:string, host:string, phase:'lobby'|'playing'|'results',
   selection:string, topic:string, round:number, start:number, stop:number, players:Participant[],
-  votes:number, needed:number, samples:string[], passed:boolean
+  votes:number, needed:number, samples:string[], passed:boolean, taken:number[]
 }
-export type Action = 'create'|'join'|'poll'|'choose'|'start'|'answer'|'quit'|'vote'|'leave'
+export type Action = 'create'|'join'|'poll'|'choose'|'start'|'answer'|'quit'|'vote'|'leave'|'character'
 export type Feedback = { kind:'ok'|'wrong'|'twice'|'ambiguous', message:string }
-export type Reply = { token?:string, room?:View, feedback?:Feedback, now:number, error?:string, gone?:boolean }
+export type Reply = { token?:string, room?:View, feedback?:Feedback, now:number, error?:string, gone?:boolean, taken?:number[] }

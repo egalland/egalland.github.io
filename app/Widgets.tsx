@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react'
-import { Check, X, Trophy, Clock, Target, Flag, Zap, Swords, Search, Shuffle, ChevronDown, Crown, UsersRound, ListChecks, Award, Copy, Link2, BarChart3, Timer } from 'lucide-react'
-import { Alien } from './Art'
+import { Check, X, Trophy, Clock, Target, Flag, Zap, Swords, Search, Shuffle, ChevronDown, Crown, UsersRound, ListChecks, Award, Copy, Link2, BarChart3, Timer, LayoutGrid } from 'lucide-react'
+import { Alien } from './Characters'
 import { groups, theme, themes, randomLabel, bonus } from '../game/themes.ts'
 import type { Participant, Totals, View, Action } from '../game/themes.ts'
 
@@ -26,7 +26,7 @@ export function Modal({title,children,close,wide=false}:{title:string,children:R
 }
 export function Rules(){
  return <div className="rules">
-  <article><UsersRound/><div><b>Monte sur le plateau</b><p>Choisis ton pseudo et invite jusqu’à 7 amis par lien ou par code. Ton alien est tiré au sort. Tu peux aussi t’entraîner en solo.</p></div></article>
+  <article><UsersRound/><div><b>Monte sur le plateau</b><p>Choisis ton pseudo et invite jusqu’à 7 amis par lien ou par code. Choisis ton alien parmi les 12 candidats. Tu peux en changer dans le salon ou entre deux manches. Tu peux aussi t’entraîner en solo.</p></div></article>
   <article><Target/><div><b>Un thème, dix réponses</b><p>L’hôte choisit le thème ou laisse faire le hasard. Valide chaque réponse avec Entrée. Les autres peuvent trouver les mêmes mots que toi.</p></div></article>
   <article><ListChecks/><div><b>Les petites fautes passent</b><p>Les listes du jeu vérifient les réponses. Accents et tirets sont facultatifs. Pour les personnalités, donne le nom complet en cas de doute. Les listes ne sont pas exhaustives.</p></div></article>
   <article><Trophy/><div><b>La vitesse rapporte</b><p>Chaque bonne réponse vaut 10 points. Le premier à en trouver dix gagne 50 points de bonus, le deuxième 45, puis 5 de moins par place. Les scores se cumulent dans le salon.</p></div></article>
@@ -74,7 +74,7 @@ export function Setup({room,pick,send,busy}:{room:View,pick:()=>void,send:Send,b
    {isHost?<button className="btn green" disabled={busy} onClick={()=>send('start')}><Swords/>{solo?first?'S’entraîner en solo':'Rejouer en solo':first?'Lancer la partie':'Lancer la manche'}</button>:<div className="waiting">En attente de {room.players.find(p=>p.id===room.host)?.name}…</div>}
  </div>
 }
-export function Lobby({room,pick,send,busy}:{room:View,pick:()=>void,send:Send,busy:boolean}){
+export function Lobby({room,pick,send,busy,pickCharacter}:{room:View,pick:()=>void,send:Send,busy:boolean,pickCharacter:()=>void}){
  const [copied,setCopy]=useState('')
  const [fallback,setFallback]=useState('')
  async function copy(what:string){
@@ -91,8 +91,9 @@ export function Lobby({room,pick,send,busy}:{room:View,pick:()=>void,send:Send,b
    </div>
    {fallback&&<input className="fallback" aria-label="Invitation à copier" readOnly value={fallback} onFocus={e=>e.target.select()}/>}
    <div className="tableWrap"><div className="eyebrow">Sur le plateau · {players.length}/8</div>
-   <div className="players">{players.map(p=><div className="contestant" key={p.id}><Alien mode="portrait" seed={p.avatar} name={p.name}/><span>{room.host===p.id&&<Crown size={16}/>}{p.name}{p.id===room.me?' (toi)':''}</span></div>)}
+   <div className="players">{players.map(p=><div className="contestant" key={p.id}><Alien portrait index={p.avatar}/><span className="nameTag">{room.host===p.id&&<Crown size={16}/>}{p.name}{p.id===room.me?' (toi)':''}</span></div>)}
    {players.length<2&&<div className="contestant extra"><span><UsersRound size={32}/>En attente d’amis</span></div>}</div></div>
+   <button className="lobbyChange" onClick={pickCharacter} disabled={busy} aria-haspopup="dialog"><LayoutGrid size={18}/>Changer d’alien</button>
    <Setup room={room} pick={pick} send={send} busy={busy}/>
  </section>
 }
@@ -101,7 +102,7 @@ export function Scoreboard({room,me}:{room:View,me:Participant}){
  return <aside className="panel scores">
    <div className="eyebrow"><BarChart3 size={18}/> En direct</div>
    {sorted.map(p=><div key={p.id} className={'player'+(me.id===p.id?' self':'')}>
-     <Alien seed={p.avatar}/><div className="who"><b>{p.name}{me.id===p.id?' (toi)':''}</b>
+     <Alien index={p.avatar}/><div className="who"><b>{p.name}{me.id===p.id?' (toi)':''}</b>
       {p.status==='playing'?<div className="ticks">{Array.from({length:10},(_,i)=><i key={i} className={i<p.count?'on':''}/>)}</div>:<small>{status(p)}</small>}
      </div><div className="num"><b>{p.count}/10</b><small>{p.points} pts</small></div>
    </div>)}
@@ -110,7 +111,7 @@ export function Scoreboard({room,me}:{room:View,me:Participant}){
 function Detail({player:p,me,overall}:{player:Participant,me:boolean,overall:boolean}){
  return <details className={'resultRow'+(me?' self':'')}>
   <summary>
-   <Alien seed={p.avatar}/>
+   <Alien index={p.avatar}/>
    <div className="who"><b>{p.name}{me?' (toi)':''}</b><small>{overall?p.total.wins+' victoire'+(p.total.wins===1?'':'s'):status(p)}</small></div>
    <div className="fig"><b>{overall?p.total.valid:p.count+'/10'}</b><small>Réponses</small></div>
    <div className="fig"><b>{time(overall?p.total.ms:p.elapsed,true)}</b><small>Temps</small></div>

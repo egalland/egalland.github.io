@@ -1,31 +1,44 @@
 import { emptyTotals, GOAL, MAX, points, theme, themes } from './themes.ts'
 import type { Action, Feedback, Participant, View } from './themes.ts'
 import { lookup, examples } from './validation.ts'
+import { cast, castIndex } from './cast.ts'
 
 export class RuleError extends Error {
   gone:boolean
-  constructor(message:string, gone=false) { super(message); this.gone=gone }
+  taken?:number[]
+  constructor(message:string, gone=false, taken?:number[]) { super(message); this.gone=gone; this.taken=taken }
 }
 type Player = Omit<Participant,'connected'|'points'|'count'> & { secret:string, seen:number, left:boolean, last:string }
 export type Room = Pick<View,'code'|'host'|'phase'|'selection'|'topic'|'round'|'start'|'stop'|'passed'> & {
-  used:string[], players:Player[], samples:string[]
+  used:string[], players:Player[], samples:string[], roster?:boolean
 }
-export type Command = {action:Action, name?:string, value?:string, round?:number, requestId?:string, avatar?:number}
+export type Command = {action:Action, name?:string, value?:string, round?:number, requestId?:string, avatar?:number, character?:string}
 const isHere = (p:Player,now:number) => !p.left && now-p.seen<45000
 const fresh = () => ({ status:'waiting' as const, rank:0, answers:[] as string[], elapsed:0, attempts:0, vote:false, last:'' })
 export function create(code:string):Room {
-  return {code,players:[],host:'',phase:'lobby',round:0,topic:'',selection:'random',start:0,stop:0,passed:false,used:[],samples:[]}
+  return {code,players:[],host:'',phase:'lobby',round:0,topic:'',selection:'random',start:0,stop:0,passed:false,used:[],samples:[],roster:true}
+}
+function reserve(id:unknown, others:Player[]) {
+  const index=castIndex(id)
+  if(index<0)throw new RuleError('Choisis un alien dans la liste.')
+  const taken=others.map(p=>p.avatar)
+  if(taken.includes(index))throw new RuleError(cast[index].name+' est déjà pris. Choisis un autre alien.',false,taken)
+  return index
 }
 export function admit(r:Room,cmd:Command,now:number){
   const name = String(cmd.name??'').normalize('NFC').trim().replace(/ +/g,' ')
   if(!/^[\p{L}\p{N}][\p{L}\p{N} ._’-]{0,15}$/u.test(name))
     throw new RuleError('Choisis un pseudo de 1 à 16 caractères qui commence par une lettre ou un chiffre.')
   const present = r.players.filter(p=>isHere(p,now))
-  if(present.length>=MAX || r.players.length>=24) throw new RuleError('Ce salon est complet.')
-  if(r.players.some(p=>!p.left && !name.localeCompare(p.name,'fr',{sensitivity:'base'})))
+  // Comme le pseudo, le personnage reste réservé pendant une brève déconnexion.
+  const seats = r.players.filter(p=>!p.left)
+  if(present.length>=MAX || seats.length>=cast.length || r.players.length>=24) throw new RuleError('Ce salon est complet.')
+  if(seats.some(p=>!name.localeCompare(p.name,'fr',{sensitivity:'base'})))
     throw new RuleError('Ce pseudo est déjà pris dans le salon.')
-  let avatar = Number.isSafeInteger(cmd.avatar) && cmd.avatar!>=0 && cmd.avatar!<360 ? cmd.avatar! : Math.floor(Math.random()*360)
-  while (present.some(p=>p.avatar%10===avatar%10)) avatar=(avatar+1)%360
+  // Les anciens onglets envoyaient une graine numérique au lieu d’un identifiant.
+  const avatar = cmd.character!==undefined
+    ? reserve(cmd.character,seats)
+    : cast.findIndex((_,i)=>!seats.some(p=>p.avatar===i))
   const p:Player = { ...fresh(), name, avatar, id:crypto.randomUUID().slice(0,12), secret:crypto.randomUUID(), total:emptyTotals(), seen:now, left:false }
   r.players.push(p)
   if(!present.length) r.host=p.id
@@ -66,6 +79,10 @@ function end(r:Room,now:number){
   r.samples=examples(r.topic,r.players.flatMap(p=>p.answers))
 }
 export function refresh(r:Room,now:number){
+  if(!r.roster){
+    for(const p of r.players)p.avatar%=10
+    r.roster=true
+  }
   const here=r.players.filter(p=>isHere(p,now))
   if(here.length&&!here.some(p=>p.id===r.host))r.host=here[0].id
   for(const p of r.players) if(p.status==='playing'&&!isHere(p,now))stop(p,r,Math.min(now,p.seen+45000),'left')
@@ -91,6 +108,11 @@ export function apply(r:Room, p:Player, cmd:Command, now:number):Feedback|undefi
     return
   }
   if(cmd.round!==r.round)throw new RuleError('La manche a changé.')
+  if(action==='character'){
+    if(r.phase==='playing')throw new RuleError('Tu pourras changer d’alien entre deux manches.')
+    p.avatar=reserve(value,r.players.filter(m=>m.id!==p.id&&!m.left))
+    return
+  }
   if(action==='choose'||action==='start'){
     if(r.host!==p.id)throw new RuleError('Seul l’hôte peut choisir et lancer la manche.')
     if(r.phase==='playing')throw new RuleError('La manche est en cours.')
@@ -143,6 +165,7 @@ export function apply(r:Room, p:Player, cmd:Command, now:number):Feedback|undefi
 export function view(r:Room,p:Player,now:number,version:number):View {
   const {code,host,phase,selection,topic,round,start,stop,samples,passed}=r
   return {code,host,phase,selection,topic,round,start,stop,samples,passed,version,me:p.id,...votes(r,now),
+    taken:r.players.filter(m=>!m.left&&m.id!==p.id).map(m=>m.avatar),
     players:r.players.map(m=>({
       id:m.id,name:m.name,avatar:m.avatar,status:m.status,rank:m.rank,count:m.answers.length,
       answers:m.id===p.id||phase==='results'?m.answers:[],

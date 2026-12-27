@@ -40,7 +40,7 @@ export function Stage({show=false}:{show?:boolean}){
      <ellipse cx="720" cy="633" rx="610" ry="573" stroke="#ab79f1" strokeWidth="5"/>
      <ellipse cx="720" cy="624" rx="480" ry="449" stroke="#aa62e1" opacity=".5" strokeWidth="4"/>
    </g>
-   {Array.from({length:35},(_,i)=>{const a=Math.PI*(i-17)/34;return <g key={i} transform={`translate(${720+Math.sin(a)*564} ${634-Math.cos(a)*532})`}><circle r="30" fill="url(#glow)"/><circle r="12" fill="#ffbb52"/><circle r="9" fill="#fff9bb"/></g>})}
+   {Array.from({length:35},(_,i)=>{const a=Math.PI*(i-17)/34;return <g key={i} transform={`translate(${(720+Math.sin(a)*564).toFixed(2)} ${(634-Math.cos(a)*532).toFixed(2)})`}><circle r="30" fill="url(#glow)"/><circle r="12" fill="#ffbb52"/><circle r="9" fill="#fff9bb"/></g>})}
    {dots.map(({x,y,r},i)=>i%8===0?<path key={i} transform={`translate(${x} ${y})`} d="M0 -10Q0 0 -7 0Q0 0 0 10Q0 0 7 0Q0 0 0 -10" fill="#ffdfb6"/>:<circle key={i} cx={x} cy={y} r={r} opacity=".7" fill="#dbc2ff"/>)}
    {[[320,182,15],[1120,199,21],[426,323,10],[1268,340,12],[979,400,9],[174,346,10],[420,518,15],[1030,550,16],[748,480,13]].map(([x,y,r])=><Star key={x} x={x} y={y} r={r} fill="#ffde6e" angle={x%45-23}/>)}
    {[false,true].map(f=><g key={String(f)} transform={f?'translate(1440) scale(-1 1)':''}>

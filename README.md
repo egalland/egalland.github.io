@@ -4,7 +4,7 @@ Jeu de culture générale en français, sur un plateau télé extraterrestre. Un
 
 ## Jouer
 
-1. Saisis un pseudo et crée un salon. Le jeu tire au sort ton alien, son costume et son chapeau. Deux personnes dans le même salon ne peuvent pas porter le même pseudo.
+1. Saisis ton pseudo, ouvre « Changer » pour choisir parmi douze aliens et crée ou rejoins un salon. Ton pseudo apparaît sur le pupitre. Chaque joueur a son propre pseudo et son propre personnage.
 2. Partage le lien d’invitation ou le code à six caractères. Les salons ne sont pas répertoriés.
 3. Choisis l’un des 28 thèmes ou laisse le hasard décider. Le tirage écarte les thèmes déjà joués avant de reprendre un cycle.
 4. Trouve dix réponses différentes et valide-les une par une. Deux joueurs peuvent donner la même réponse. Seule la progression des adversaires est visible avant le bilan.
@@ -33,7 +33,21 @@ node node_modules/typescript/bin/tsc --noEmit
 
 Les règles se trouvent dans `game/engine.ts`. Le serveur traite chaque modification en vérifiant la version du salon, ce qui empêche une réponse simultanée d’écraser la précédente. Le fichier `app/api/room/route.ts` gère les sessions et renvoie une vue propre à chaque joueur. Le code du salon permet de rejoindre la partie. Le jeton d’une place reste dans l’onglet et ne figure pas dans le lien.
 
-Le salon expire après 24 heures d’inactivité. Les anciennes lignes sont purgées lors de la création de nouveaux salons. Les pseudonymes, réponses et compteurs de la partie restent séparés du code. Le navigateur mémorise le dernier pseudo et les statistiques cumulées des bilans affichés. Aucun traceur publicitaire n’est intégré au jeu.
+Le salon expire après 24 heures d’inactivité. Les anciennes lignes sont purgées lors de la création de nouveaux salons. Les pseudonymes, réponses et compteurs de la partie restent séparés du code. Le navigateur mémorise le dernier pseudo, le personnage choisi et les statistiques cumulées des bilans affichés. Aucun traceur publicitaire n’est intégré au jeu.
+
+## Personnages et pupitres
+
+Tu peux changer d’alien dans le salon et entre les manches, sans perdre tes points. La galerie indique les personnages déjà pris. Si deux amis choisissent le même personnage au même moment, le jeu propose au second de choisir un autre portrait pour rejoindre le salon.
+
+Les douze figurines et les deux pupitres sont modélisés et éclairés dans Blender 4.5 avec Cycles. Le jeu charge les rendus transparents de `public/cast` pour limiter les calculs sur mobile. Les personnages sont définis dans `game/cast.ts` et affichés par `app/Characters.tsx`. Pour conserver les choix et les salons existants, garder les identifiants et l’ordre du tableau. Ajouter les nouveaux personnages à la fin.
+
+Le dépôt contient les rendus prêts à jouer. Pour les régénérer depuis la racine du projet avec Blender, utiliser cette commande.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output public/cast --size 960 --samples 32
+```
+
+Ajouter `--only ziggy` pour limiter le rendu à Ziggy ou `--cpu` pour le calcul sur processeur.
 
 ## Enrichir les listes
 
@@ -45,5 +59,5 @@ La validation ignore les accents, la ponctuation, la casse et les espaces. Elle 
 
 - Les listes de personnes combinent des entrées éditoriales et des sélections de noms publics de [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) sous CC0, selon la nationalité ou les professions renseignées et le nombre de liens linguistiques. Les compléments incluent des personnalités historiques et des noms de scène.
 - Les communes proviennent de l’[API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif/communes), données publiques françaises, extraction du 27 décembre 2026. Les noms identiques après normalisation ne comptent qu’une fois.
-- Les autres listes sont éditoriales. Les éléments graphiques du plateau et des avatars sont des SVG composés dans `app/Art.tsx` et `app/Stage.tsx`.
+- Les autres listes sont éditoriales. Le logo et le décor du plateau sont dessinés en SVG dans `app/Art.tsx` et `app/Stage.tsx`. Les figurines et les pupitres sont créés par `tools/studio.py`.
 - Polices [Fredoka](https://fontsource.org/fonts/fredoka) et [Titan One](https://fontsource.org/fonts/titan-one), licences SIL OFL livrées dans `public/fonts`. Icônes Lucide.

@@ -59,7 +59,7 @@ export async function POST(req:Request){
     }
     return reply({error:'Salon très actif, réessaie.'},409)
   }catch(e){
-    if(e instanceof RuleError)return reply({error:e.message,gone:e.gone},400)
+    if(e instanceof RuleError)return reply({error:e.message,gone:e.gone,taken:e.taken},400)
     if(e instanceof SyntaxError)return reply({error:'Données invalides.'},400)
     console.error('Échec de synchronisation',e instanceof Error ? e.name : 'unknown')
     return reply({error:'Plateau indisponible. Réessaie dans un instant.'},503)
