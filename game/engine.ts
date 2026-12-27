@@ -1,0 +1,152 @@
+import { emptyTotals, GOAL, MAX, points, theme, themes } from './themes.ts'
+import type { Action, Feedback, Participant, View } from './themes.ts'
+import { lookup, examples } from './validation.ts'
+
+export class RuleError extends Error {
+  gone:boolean
+  constructor(message:string, gone=false) { super(message); this.gone=gone }
+}
+type Player = Omit<Participant,'connected'|'points'|'count'> & { secret:string, seen:number, left:boolean, last:string }
+export type Room = Pick<View,'code'|'host'|'phase'|'selection'|'topic'|'round'|'start'|'stop'|'passed'> & {
+  used:string[], players:Player[], samples:string[]
+}
+export type Command = {action:Action, name?:string, value?:string, round?:number, requestId?:string, avatar?:number}
+const isHere = (p:Player,now:number) => !p.left && now-p.seen<45000
+const fresh = () => ({ status:'waiting' as const, rank:0, answers:[] as string[], elapsed:0, attempts:0, vote:false, last:'' })
+export function create(code:string):Room {
+  return {code,players:[],host:'',phase:'lobby',round:0,topic:'',selection:'random',start:0,stop:0,passed:false,used:[],samples:[]}
+}
+export function admit(r:Room,cmd:Command,now:number){
+  const name = String(cmd.name??'').normalize('NFC').trim().replace(/ +/g,' ')
+  if(!/^[\p{L}\p{N}][\p{L}\p{N} ._’-]{0,15}$/u.test(name))
+    throw new RuleError('Choisis un pseudo de 1 à 16 caractères qui commence par une lettre ou un chiffre.')
+  const present = r.players.filter(p=>isHere(p,now))
+  if(present.length>=MAX || r.players.length>=24) throw new RuleError('Ce salon est complet.')
+  if(r.players.some(p=>!p.left && !name.localeCompare(p.name,'fr',{sensitivity:'base'})))
+    throw new RuleError('Ce pseudo est déjà pris dans le salon.')
+  let avatar = Number.isSafeInteger(cmd.avatar) && cmd.avatar!>=0 && cmd.avatar!<360 ? cmd.avatar! : Math.floor(Math.random()*360)
+  while (present.some(p=>p.avatar%10===avatar%10)) avatar=(avatar+1)%360
+  const p:Player = { ...fresh(), name, avatar, id:crypto.randomUUID().slice(0,12), secret:crypto.randomUUID(), total:emptyTotals(), seen:now, left:false }
+  r.players.push(p)
+  if(!present.length) r.host=p.id
+  return p
+}
+function votes(r:Room,now:number){
+  const eligible = r.players.filter(p=>isHere(p,now)&&p.status!=='waiting')
+  return { votes:eligible.filter(p=>p.vote).length, needed:Math.floor(eligible.length/2)+1 }
+}
+function stop(p:Player, r:Room, now:number, state:Player['status']){
+  if(p.status!=='playing')return
+  p.status=state
+  p.elapsed=Math.max(0,now-r.start)
+}
+function end(r:Room,now:number){
+  if(r.phase!=='playing') return
+  const v=votes(r,now)
+  r.passed=v.votes>=v.needed
+  if(!r.passed && r.players.some(p=>p.status==='playing')) return
+  for(const p of r.players){
+    if(p.status==='waiting')continue
+    stop(p,r,now,'passed')
+    const t=p.total
+    t.rounds++
+    t.score+=points(p.answers.length,p.rank)
+    t.valid+=p.answers.length
+    t.attempts+=p.attempts
+    t.ms+=p.elapsed
+    if(p.rank===1)t.wins++
+    if(p.rank){
+      t.finished++
+      if(!t.best||p.elapsed<t.best)t.best=p.elapsed
+    }
+  }
+  r.phase='results'
+  r.selection='random'
+  r.stop=now
+  r.samples=examples(r.topic,r.players.flatMap(p=>p.answers))
+}
+export function refresh(r:Room,now:number){
+  const here=r.players.filter(p=>isHere(p,now))
+  if(here.length&&!here.some(p=>p.id===r.host))r.host=here[0].id
+  for(const p of r.players) if(p.status==='playing'&&!isHere(p,now))stop(p,r,Math.min(now,p.seen+45000),'left')
+  r.players=r.players.filter(p=>p.status!=='waiting'||(!p.left&&now-p.seen<120000))
+  end(r,now)
+}
+function nextTopic(r:Room){
+  if(r.selection!=='random')return r.selection
+  let choices=themes.filter(t=>!r.used.includes(t.id))
+  if(!choices.length){
+    r.used=[]
+    choices=themes.filter(t=>t.id!==r.topic)
+  }
+  return choices[Math.floor(Math.random()*choices.length)].id
+}
+export function apply(r:Room, p:Player, cmd:Command, now:number):Feedback|undefined {
+  const { action, value='', requestId='' }=cmd
+  if(action==='poll')return
+  if(action==='leave'){
+    stop(p,r,now,'left')
+    p.left=true
+    refresh(r,now)
+    return
+  }
+  if(cmd.round!==r.round)throw new RuleError('La manche a changé.')
+  if(action==='choose'||action==='start'){
+    if(r.host!==p.id)throw new RuleError('Seul l’hôte peut choisir et lancer la manche.')
+    if(r.phase==='playing')throw new RuleError('La manche est en cours.')
+    if(action==='choose'){
+      if(value!=='random'&&!theme(value))throw new RuleError('Thème inconnu.')
+      r.selection=value
+      return
+    }
+    r.topic=nextTopic(r)
+    if(!r.used.includes(r.topic))r.used.push(r.topic)
+    r.players=r.players.filter(m=>isHere(m,now))
+    for(const m of r.players)Object.assign(m,fresh(),{status:'playing'})
+    r.phase='playing'
+    r.round++
+    r.start=now+3500
+    r.stop=0
+    r.samples=[]
+    r.passed=false
+    return
+  }
+  if(r.phase!=='playing'||p.status==='waiting')throw new RuleError('Attends la prochaine manche.')
+  if(now<r.start)throw new RuleError('Le décompte est en cours.')
+  if(action==='vote'){
+    p.vote=value==='yes'
+    end(r,now)
+    return
+  }
+  if(p.status!=='playing')throw new RuleError('Tu as déjà terminé cette manche.')
+  if(action==='quit'){
+    stop(p,r,now,'gaveup')
+    end(r,now)
+    return
+  }
+  if(action!=='answer'||typeof value!=='string'||value.length>90||!value.trim())throw new RuleError('Saisis une réponse.')
+  if(requestId&&p.last===requestId)return
+  p.last=requestId.slice(0,60)
+  const match=lookup(r.topic,value)
+  if(match===null)return {kind:'ambiguous',message:'Plusieurs possibilités. Précise ta réponse.'}
+  if(match&&p.answers.includes(match))return {kind:'twice',message:match+' est déjà dans ta liste.'}
+  p.attempts++
+  if(!match)return {kind:'wrong',message:'Réponse absente de la liste. Essaie encore !'}
+  p.answers.push(match)
+  if(p.answers.length===GOAL){
+    p.rank=1+r.players.filter(m=>m.rank>0).length
+    stop(p,r,now,'done')
+    end(r,now)
+  }
+  return {kind:'ok',message:match+'  +10 pts'}
+}
+export function view(r:Room,p:Player,now:number,version:number):View {
+  const {code,host,phase,selection,topic,round,start,stop,samples,passed}=r
+  return {code,host,phase,selection,topic,round,start,stop,samples,passed,version,me:p.id,...votes(r,now),
+    players:r.players.map(m=>({
+      id:m.id,name:m.name,avatar:m.avatar,status:m.status,rank:m.rank,count:m.answers.length,
+      answers:m.id===p.id||phase==='results'?m.answers:[],
+      attempts:m.id===p.id||phase==='results'?m.attempts:0,elapsed:m.elapsed,
+      connected:isHere(m,now),vote:m.vote,total:m.total,points:points(m.answers.length,m.rank)
+    }))}
+}
