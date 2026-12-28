@@ -7,11 +7,24 @@ Jeu de culture générale en français, sur un plateau télé extraterrestre. Un
 1. Saisis ton pseudo, ouvre « Changer » pour choisir parmi douze aliens et crée ou rejoins un salon. Ton pseudo apparaît sur le pupitre. Chaque joueur a son propre pseudo et son propre personnage.
 2. Partage le lien d’invitation ou le code à six caractères. Les salons ne sont pas répertoriés.
 3. Choisis l’un des 28 thèmes ou laisse le hasard décider. Le tirage écarte les thèmes déjà joués avant de reprendre un cycle.
-4. Trouve dix réponses différentes et valide-les une par une. Deux joueurs peuvent donner la même réponse. Seule la progression des adversaires est visible avant le bilan.
+4. Trouve dix réponses différentes et valide-les une par une. Deux joueurs peuvent donner la même réponse. Vous voyez la progression et les réactions des autres. Leurs mots restent secrets jusqu’au bilan.
 5. Une bonne réponse rapporte entre 10 et 13 points selon sa rareté. Le premier à en trouver dix gagne 50 points de plus, le deuxième 15, puis le bonus baisse de 2 points par place. Même avec dix réponses courantes, le premier à finir remporte la manche.
 6. Tu peux abandonner sans perdre tes points. Chaque participant, même après avoir terminé ou abandonné, peut demander à passer. La majorité stricte des participants connectés suffit. Quand tout le monde a terminé ou abandonné, le bilan apparaît automatiquement.
 
 Le temps individuel s’arrête à la dixième réponse, à l’abandon ou à la fin de manche. Le bilan le divise par le nombre de bonnes réponses. Avec zéro bonne réponse, il affiche un tiret. Les doublons et propositions ambiguës sont exclus du calcul du taux de réussite. Déplie la ligne d’un joueur pour voir ses réponses. Le classement général cumule les points dans le salon.
+
+## Le direct
+
+Ouvre **Règles du jeu → Teste les réactions** sur l’accueil pour essayer le personnage sélectionné. Les six boutons rejouent un geste et son bruitage, sans créer de salon ni toucher aux statistiques.
+
+- Le décompte démarre à l’heure annoncée par le salon. Les projecteurs balayent le plateau, le public s’anime et un roulement de tambour accompagne le départ.
+- Ton alien salue chaque bonne réponse. Les séries et la neuvième réponse ont un signal particulier. Les yeux étoilés annoncent un mot rare. Un mot très rare déclenche aussi une exclamation du public et des confettis.
+- Une erreur déclenche une grimace et un bref tremblement du bandeau. Un doublon ou un mot ambigu fait hésiter le personnage et préserve ta série.
+- Le premier à dix réponses lève la coupe. Les autres peuvent encore jouer. Au bilan, chaque joueur voit son résultat à côté du gagnant. Une manche passée sans gagnant reste sans trophée.
+
+Le bouton haut-parleur active ou coupe le son du jeu. Le navigateur mémorise ce choix et attend ta première interaction avant de jouer des sons. Les bruitages s’arrêtent quand l’onglet passe en arrière-plan. Les appareils configurés pour réduire les animations affichent des poses fixes sans secousse ni confettis.
+
+Le serveur joint un signal temporaire à la progression de chaque joueur. Il contient le type d’événement, l’heure et, le cas échéant, la rareté. Aucune proposition refusée ne circule. Le client ignore les signaux périmés et les événements déjà reçus. Ces effets n’ajoutent aucun point.
 
 ## Rareté et comptage
 
@@ -51,7 +64,7 @@ node node_modules/typescript/bin/tsc --noEmit
 
 Les règles se trouvent dans `game/engine.ts`. Le serveur traite chaque modification en vérifiant la version du salon, ce qui empêche une réponse simultanée d’écraser la précédente. Le fichier `app/api/room/route.ts` gère les sessions et renvoie une vue propre à chaque joueur. Le code du salon permet de rejoindre la partie. Le jeton d’une place reste dans l’onglet et ne figure pas dans le lien.
 
-Le salon expire après 24 heures d’inactivité. Les anciennes lignes sont purgées lors de la création de nouveaux salons. Les pseudonymes, réponses et compteurs de la partie restent séparés du code. Le navigateur mémorise le dernier pseudo, le personnage choisi et les statistiques cumulées des bilans affichés. Aucun traceur publicitaire n’est intégré au jeu.
+Le salon expire après 24 heures d’inactivité. Les anciennes lignes sont purgées lors de la création de nouveaux salons. Les pseudonymes, réponses et compteurs de la partie restent séparés du code. Le navigateur mémorise le dernier pseudo, le personnage choisi, la préférence sonore et les statistiques cumulées des bilans affichés. Aucun traceur publicitaire n’est intégré au jeu.
 
 ## Personnages et pupitres
 
@@ -63,15 +76,19 @@ Les personnages clignent des yeux, tournent la tête et saluent avec des gestes 
 
 Les grands pupitres utilisent les WebP animés de `public/cast/stage` (544 px, 20 images par seconde). Sur téléphone, dans la galerie, dans le salon et dans les classements, le jeu utilise les boucles de `public/cast/mini` (216 px, 15 images par seconde). Le portrait reste fixe si le navigateur signale une préférence pour moins d’animations ou pour l’économie de données, ou si le chargement de la boucle échoue.
 
+Chaque personnage a aussi six séquences dans `public/cast/reactions`. Une planche WebP transparente regroupe les 12 ou 16 images d’un geste. Le navigateur lit la planche pas à pas et peut rejouer deux fois de suite la même réaction. Les poses sont calculées dans Blender et les fichiers ne nécessitent aucune bibliothèque 3D sur le téléphone.
+
 Les fichiers prêts à jouer sont fournis. Pour les recréer à la racine du projet avec Blender 4.5 puis Node.js et `sharp` 0.35.4, lancer les commandes suivantes après `npm ci`.
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output public/cast --size 960 --samples 32
 blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --motion --size 544 --samples 10 --output work/images --blend work/scenes
 node tools/loops.mjs work/images
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output work/gestes --reactions all --size 256 --samples 10
+node tools/reactions.mjs work/gestes
 ```
 
-Pour ne produire que Ziggy, ajouter `--only ziggy` aux commandes Blender et `ziggy` à la commande Node. Utiliser `--cpu` pour le calcul sur processeur. L’option `--blend` enregistre chaque scène avec ses courbes d’animation. En ajoutant `--save-only`, on peut ouvrir les modèles dans Blender sans lancer le rendu.
+Pour ne produire que Ziggy, ajouter `--only ziggy` aux commandes Blender et `ziggy` aux commandes Node. Utiliser `--cpu` pour le calcul sur processeur. L’option `--blend` enregistre chaque scène avec ses courbes d’animation. En ajoutant `--save-only`, on peut ouvrir les modèles dans Blender sans lancer le rendu.
 
 ## Enrichir les listes
 
@@ -84,4 +101,5 @@ La validation ignore les accents, la ponctuation, la casse et les espaces. Elle 
 - Les listes de personnes combinent des entrées éditoriales et des sélections de noms publics de [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) sous CC0, selon la nationalité ou les professions renseignées et le nombre de liens linguistiques. Les compléments incluent des personnalités historiques et des noms de scène. Les extractions du 28 décembre 2026 élargissent les sélections aux personnes ayant moins de liens interlangues et renforcent les sélections francophones, notamment dans le cinéma, le sport, le livre et la chanson.
 - Les communes proviennent de l’[API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif/communes), données publiques françaises, extraction du 27 décembre 2026. Les noms identiques après normalisation ne comptent qu’une fois.
 - Les autres listes sont éditoriales. Le logo et le décor du plateau sont dessinés en SVG dans `app/Art.tsx` et `app/Stage.tsx`. Les figurines et les pupitres sont créés par `tools/studio.py`.
+- Les applaudissements, l’exclamation du public, le roulement et la transition sont des bruitages originaux générés avec Sound, découpés et ajustés pour le jeu. Les quatre extraits MP3 sont dans `public/sounds`. Les autres effets sont synthétisés avec Web Audio dans `app/showAudio.ts`.
 - Polices [Fredoka](https://fontsource.org/fonts/fredoka) et [Titan One](https://fontsource.org/fonts/titan-one), licences SIL OFL livrées dans `public/fonts`. Icônes Lucide.

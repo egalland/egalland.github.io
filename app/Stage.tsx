@@ -1,8 +1,10 @@
+import {memo} from 'react'
 import { Star } from './Art'
 const dots=Array.from({length:110},(_,i)=>({x:(i*173+57)%1420,y:((i*i*253+25*i)%590)+35,r:i%4*.6+1}))
 function Lamp({x,flip=false,scale=1}:{x:number,flip?:boolean,scale?:number}){
- return <g transform={`translate(${x} -8) scale(${flip?-scale:scale} ${scale}) rotate(-28)`}>
-    <path d="M-25 64L-168 930H178L25 64Z" fill="url(#beam)"/>
+ return <g transform={`translate(${x} -8) scale(${flip?-scale:scale} ${scale})`}>
+   <g className={scale<1?'studioLamp sideLamp':'studioLamp'} transform="rotate(-28)">
+    <path className="cone" d="M-25 64L-168 930H178L25 64Z" fill="url(#beam)"/>
     <path d="M-4 -80V28" stroke="#120e2c" strokeWidth="13"/>
     <path d="M-41 47V2H41V47" stroke="#372660" strokeWidth="7" fill="none"/>
     <g stroke="#130d2d" strokeWidth="6">
@@ -13,9 +15,10 @@ function Lamp({x,flip=false,scale=1}:{x:number,flip?:boolean,scale?:number}){
     </g>
     <ellipse cx="0" cy="75" rx="33" ry="8" fill="#fff9cd"/>
     <circle cy="83" r="95" fill="url(#glow)"/>
+   </g>
  </g>
 }
-export function Stage({show=false}:{show?:boolean}){
+export const Stage=memo(function Stage({show=false}:{show?:boolean}){
  return <div className={'stage-bg'+(!show?' dim':'')} aria-hidden="true">
   <svg preserveAspectRatio="none" viewBox="0 0 1440 900" width="100%" height="100%">
    <defs>
@@ -40,8 +43,8 @@ export function Stage({show=false}:{show?:boolean}){
      <ellipse cx="720" cy="633" rx="610" ry="573" stroke="#ab79f1" strokeWidth="5"/>
      <ellipse cx="720" cy="624" rx="480" ry="449" stroke="#aa62e1" opacity=".5" strokeWidth="4"/>
    </g>
-   {Array.from({length:35},(_,i)=>{const a=Math.PI*(i-17)/34;return <g key={i} transform={`translate(${(720+Math.sin(a)*564).toFixed(2)} ${(634-Math.cos(a)*532).toFixed(2)})`}><circle r="30" fill="url(#glow)"/><circle r="12" fill="#ffbb52"/><circle r="9" fill="#fff9bb"/></g>})}
-   {dots.map(({x,y,r},i)=>i%8===0?<path key={i} transform={`translate(${x} ${y})`} d="M0 -10Q0 0 -7 0Q0 0 0 10Q0 0 7 0Q0 0 0 -10" fill="#ffdfb6"/>:<circle key={i} cx={x} cy={y} r={r} opacity=".7" fill="#dbc2ff"/>)}
+   {Array.from({length:35},(_,i)=>{const a=Math.PI*(i-17)/34;return <g key={i} transform={`translate(${(720+Math.sin(a)*564).toFixed(2)} ${(634-Math.cos(a)*532).toFixed(2)})`}><g className="marqueeLamp" style={{animationDelay:-Math.abs(i-17)*.115+'s'}}><circle r="30" fill="url(#glow)"/><circle r="12" fill="#ffbb52"/><circle r="9" fill="#fff9bb"/></g></g>})}
+   {dots.map(({x,y,r},i)=>i%8===0?<path className="skyStar" style={{animationDelay:-.117*i+'s'}} key={i} transform={`translate(${x} ${y})`} d="M0 -10Q0 0 -7 0Q0 0 0 10Q0 0 7 0Q0 0 0 -10" fill="#ffdfb6"/>:<circle key={i} cx={x} cy={y} r={r} opacity=".7" fill="#dbc2ff"/>)}
    {[[320,182,15],[1120,199,21],[426,323,10],[1268,340,12],[979,400,9],[174,346,10],[420,518,15],[1030,550,16],[748,480,13]].map(([x,y,r])=><Star key={x} x={x} y={y} r={r} fill="#ffde6e" angle={x%45-23}/>)}
    {[false,true].map(f=><g key={String(f)} transform={f?'translate(1440) scale(-1 1)':''}>
      <path d="M0 0H256Q227 158 90 359Q80 492 151 717H0Z" fill="url(#drape)" stroke="#20103e" strokeWidth="8"/>
@@ -65,18 +68,20 @@ export function Stage({show=false}:{show?:boolean}){
    <path d="M0 -10Q720 112 1440 -10" stroke="#1b103e" strokeWidth="65" fill="none"/>
    <path d="M0 3Q720 132 1440 3" stroke="#583683" strokeWidth="5" fill="none"/>
    <Lamp x={198}/><Lamp x={1242} flip/><Lamp x={382} flip scale={.82}/><Lamp x={1058} scale={.82}/>
-   {Array.from({length:24},(_,i)=>{const x=(i*83+57)%1400;const y=117+(i*137)%545;return <rect key={i} x={x} y={y} width="6" height="17" rx="2" fill={['#f5c046','#ff80ba','#67efea','#c6ff70'][i%4]} transform={`rotate(${i*91+26} ${x} ${y})`}/>})}
+   {Array.from({length:24},(_,i)=>{const x=(i*83+57)%1400;const y=117+(i*137)%545;return <g className="fleck" key={i} style={{animationDelay:-i*.61+'s'}}><rect x={x} y={y} width="6" height="17" rx="2" fill={['#f5c046','#ff80ba','#67efea','#c6ff70'][i%4]} transform={`rotate(${i*91+26} ${x} ${y})`}/></g>})}
    <g fill="#24103e">
     {[0,1440].map((x,i)=><g key={x} transform={`translate(${x} 903) scale(${i?-1:1} 1)`}>
      <path d="M0 -95Q110 -45 232 -31T552 15H0Z"/>
      {[0,90,201,293,384,461].map((x,j)=><g key={x} transform={`translate(${x} ${j*13-56}) scale(${1-j*.07})`}>
+      <g className="spectator" style={{animationDelay:-(j*3+i)*.184+'s'}}>
       <path d="M-63 66Q-69 0 -32 -8A51 53 0 1 1 32 -8Q74 2 70 66Z"/>
       <path d="M0 -85Q-4 -114 -21 -120M7 -77Q10 -116 32 -126" stroke="#24103e" strokeWidth="7" fill="none"/>
       <circle cx="-24" cy="-121" r="9"/><circle cx="34" cy="-126" r="10"/>
+      </g>
      </g>)}
     </g>)}
    </g>
   </svg>
-
+  <div className="stageWash"/><div className="floorGlow"/>
  </div>
-}
+})

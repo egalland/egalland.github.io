@@ -11,6 +11,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--output', type=Path, default=Path('public/cast'))
 parser.add_argument('--size', type=int, default=960)
 parser.add_argument('--samples', type=int, default=32)
+parser.add_argument('--reactions',type=str,default='',help='Réactions du direct, all ou une liste de noms')
 parser.add_argument('--motion', action='store_true', help='Rendre les boucles en séquences PNG')
 parser.add_argument('--poses', type=str, default='', help='Images à vérifier, par exemple 1,16,32')
 parser.add_argument('--blend', type=Path, help='Dossier des scènes animées éditables')
@@ -267,6 +268,14 @@ def iris_color(code):
         nt.links.new(ramp.outputs[0],nt.nodes['Principled BSDF'].inputs['Base Color'])
     return m
 
+def droplet(parent,p,size):
+    # Goutte en verre bombé. La pointe et le reflet suivent la trajectoire.
+    tear=group(parent,p,name='Larme' if reaction=='sad' else 'Surprise')
+    water=material('43cdff',.19,.114,.48,.18)
+    lathe(tear,(0,0,0),[(.012,-.74),(.43,-.69),(.78,-.34),(.72,.18),(.39,.768),(.02,1.58)],water,ratio=.64)
+    ball(tear,(-.23,-.431,.067),(.149,.067,.228),shine,(0,18,0))
+    joints['drops'].append((tear,p,size))
+
 def eye(parent,x,y,z,size,color='19b0b4',look=0,brows=False,lash=False):
     axis=group(parent,(x,y,z),(-4,0,look),'Œil')
     axis.scale=(size,)*3
@@ -284,6 +293,19 @@ def eye(parent,x,y,z,size,color='19b0b4',look=0,brows=False,lash=False):
     iris=group(socket,(.008,-.525,-.033),(-1,0,1.2-sign*1.6))
     ball(iris,(0,0,0),(.72,.299,.817),ink)
     ball(iris,(0,-.047,0),(.659,.281,.75),iris_color(color))
+    if reaction=='wow':
+        spark=group(iris,(0,-.343,0),name='Étoile dans les yeux')
+        star(spark,(0,0,0),.7,material('ffb00c',.19,.38,.14,.38))
+        star(spark,(0,-.14,0),.513,material('fff390',.18,.2,.4,.72))
+        ball(spark,(-.322,-.166,.434),.105,shine)
+        joints['golden'].append(spark)
+    if reaction=='wrong':
+        iris.scale=(.59,.78,.62)
+    if reaction in ('sad','think'):
+        a=1 if reaction=='sad' else .5*sign
+        tube(axis,[(-.665*sign,-.617,.965+.13*a,.74),(.01,-.645,1.066),(.643*sign,-.439,1.039-.318*a,.42)],.102,ink,True)
+    if reaction=='sad' and (x>0 or not x):
+        droplet(axis,(.47,-.684,-.831),.389)
     ball(iris,(0,-.126,.049),(.511,.25,.578),material('100d28',.16,.06,.36))
     # Reflets des boîtes à lumière et éclat coloré dans l’iris.
     ball(iris,(-.233,-.346,.353),(.178,.057,.195),shine,(-14,0,-12))
@@ -294,10 +316,41 @@ def eye(parent,x,y,z,size,color='19b0b4',look=0,brows=False,lash=False):
          for v in [-.84,-.63,-.42,-.21,0,.21,.42,.63,.84]]
     tube(lid,arc,.103,ink,True)
     joints['eyes'].append((g,socket,lid,x))
-    if brows:
+    if brows and reaction not in ('sad','think'):
         tube(axis,[(-.39*sign,-.05,1.13,.6),(0,-.08,1.31),(.46*sign,.1,1.26,.45)],.091,ink,True)
 
+def expression(head,z,w,h,cyborg=False,cat=False):
+    dark=material('441238',.47,0,.03) if not cyborg else material('50fff6',.22,.13,.38,.55)
+    depth=-1.582 if cat else -1.575
+    def forward(x,f):
+        if cyborg:return -1.722
+        return depth*sqrt(max(.025,1-(x/headwidth)**2-((f-3.52)/headheight)**2))-(.157 if cat else .049)
+    # Trois mimiques modelées sur la surface du visage.
+    f=z-.033 if not cat else 2.71
+    if not cyborg and z<2.6:f-=.084
+    width=max(.255,min(.506,w*.726))
+    if reaction=='wrong':
+        size=max(.147,min(.294,h*.44+.061))
+        if cyborg:
+            ring(head,(0,-1.729,f),size,.077,dark,(90,0,0))
+        else:
+            ball(head,(0,forward(0,f)-.047,f),(size,.133,size*1.14),dark,(29,0,0))
+            ball(head,(0,forward(0,f)-.151,f-.52*size),(.61*size,.064,.26*size),rose,(22,0,0))
+    else:
+        def curve(x):
+            if reaction=='sad':return f+.01-(.14+.16*width)*x*x
+            return f-.062*sin(x*pi*1.45)+.03*x
+        line=[(v*width,forward(v*width,curve(v)),curve(v),1-.07*v*v) for v in [j/12 for j in range(-12,13)]]
+        tube(head,line,.069 if not cyborg else .081,dark,True)
+
 def smile(head,z,w,h,kind=0):
+    if reaction in ('sad','wrong','think'):
+        expression(head,z,w,h)
+        return
+    if reaction in ('win','yes','wow'):
+        if kind==1:kind=0
+        h=min(.712,h*1.09+.062)
+        w*=1.067
     dark=material('451531',.58,0,.01)
     def line(x):return z+.129*x*x+.024*x
     def border(x):return line(x)-h*(1-x*x)**.72
@@ -717,7 +770,9 @@ def pip(root,i,pal):
         for j in range(2):
             z=2.949+j*.166
             tube(h,[(s*1.174,-1.135,z),(s*1.696,-1.124,z+j*.111-.094),(s*2.045,-1,z+j*.161-.13,.5)],.044,navy,True)
-        tube(h,[(0,-1.553,2.964),(.272*s,-1.531,2.817),(.513*s,-1.481,2.974)],.048,ink,True)
+        if reaction not in ('sad','wrong','think'):
+            tube(h,[(0,-1.553,2.964),(.272*s,-1.531,2.817),(.513*s,-1.481,2.974)],.048,ink,True)
+    if reaction in ('sad','wrong','think'):expression(h,2.771,.48,.23,cat=True)
     ball(h,(0,-1.567,3.022),(.185,.103,.119),tone)
     g=group(h,(-.295,-.211,4.985),(0,-13,-6))
     cyl(g,(0,0,0),1.043,.252,navy,.088)
@@ -790,8 +845,20 @@ def pixel(root,i,pal):
         box(g,(s*2.198,0,.116),(.341,.798,.964),tie,.146)
         screen=group(g,(.697*s,-1.688,.216),name='Diode')
         joints['screens'].append((screen,s))
-        ball(screen,(0,0,0),(.262,.103,.461),light)
-        ball(screen,(-.077,-.096,.18),(.071,.027,.107),shine)
+        if reaction in ('win','wow'):
+            star(screen,(0,-.092,0),.47,material('ffdb38',.18,.2,.39,.79))
+            star(screen,(0,-.189,0),.305,shine)
+        elif reaction=='wrong':
+            for k in (-1,1):
+                tube(screen,[(-.257,-.055,k*.27),(.257,-.055,-k*.27)],.087,material('ff5275',.19,.13,.22,.85),True)
+        elif reaction=='yes':
+            tube(screen,[(-.319,-.065,.017),(0,-.065,.267),(.319,-.065,.017)],.086,light,True)
+        elif reaction=='sad':
+            tube(screen,[(-.342,-.064,.09*s),(.01,-.054,-.057),(.34,-.063,-.193*s)],.09,light,True)
+            if s==1:droplet(screen,(.092,-.069,-.299),.236)
+        else:
+            ball(screen,(0,0,0),(.262,.103,.461),light)
+            ball(screen,(-.077,-.096,.18),(.071,.027,.107),shine)
         for k in range(3):
             box(g,(s*2.23,-.398,-.051+.16*k),(.14,.059,.059),cream,.018)
         cyl(g,(s*1.379,-1.646,.885),.082,.041,tone,.019,(90,0,0))
@@ -799,7 +866,8 @@ def pixel(root,i,pal):
         for j in range(3):
             box(g,(s*(.878+.116*j),-1.691,-.309),(.066,.081,.224),rose,.032,(0,20,0))
         box(g,(s*.988,-.69,1.391),(.368,.22,.186),trim,.052)
-    tube(g,[(-.461,-1.709,-.394),(0,-1.727,-.589),(.461,-1.709,-.394)],.071,light,True)
+    if reaction in ('sad','wrong','think'):expression(g,-.455,.531,.269,cyborg=True)
+    else:tube(g,[(-.461,-1.709,-.394),(0,-1.727,-.589),(.461,-1.709,-.394)],.071,light,True)
     stem,anchor=pivot(g,(0,0,1.563),'Antenne')
     joints['springs'].append((stem,1))
     cyl(anchor,(0,0,1.783),.074,.574,navy)
@@ -966,33 +1034,172 @@ def render(key):
     sc.render.filepath=str(args.output.resolve()/(key+('.png' if args.png else '.webp')))
     bpy.ops.render.render(write_still=True)
 
-for i,(key,build,pal) in enumerate(cast):
-    if args.only and key not in args.only.split(','):continue
-    print('Création de',key,flush=True)
+reaction_lengths={'yes':12,'wrong':12,'think':12,'wow':16,'win':16,'sad':16}
+
+def prize(root,skin,cloth,trim):
+    cup=group(root,(1.75,-1.641,1.71),name='Coupe de la manche')
+    brass=material('ffc14b',.203,.659,.38,.037)
+    glow=material('fff49c',.187,.185,.33,.32)
+    cyl(cup,(0,0,-.489),.514,.273,navy,.073)
+    cyl(cup,(0,0,-.582),.532,.095,gold)
+    cyl(cup,(0,0,-.329),.421,.089,brass)
+    lathe(cup,(0,0,0),[(.395,-.32),(.265,-.243),(.11,-.16),(.134,.157),(.228,.209),
+          (.523,.298),(.69,.626),(.72,1.109),(.722,1.226),(.611,1.229),(.514,.52),(.062,.36)],brass)
+    for s in (-1,1):
+        tube(cup,[(s*.62,0,1.022),(s*.987,0,1.081),(s*.959,0,.739),(s*.543,0,.428)],.085,brass,True)
+    ring(cup,(0,0,1.184),.693,.068,glow)
+    ring(cup,(0,0,.318),.438,.033,brass)
+    star(cup,(0,-.695,.782),.394,navy,(-9,0,0))
+    star(cup,(0,-.77,.789),.294,glow,(-9,0,0))
+    ball(cup,(.102,.213,-.49),(.505,.31,.401),skin)
+    for k in range(3):
+        ball(cup,(.155-k*.179,-.391,-.654),(.129,.128,.159),skin)
+    # Le poignet se lève avec la coupe, entre le coude et le socle.
+    tube(cup,[(.018,.154,-.481),(.021,.198,-.936),(-.088,.443,-1.16)],.252,skin,True)
+    cyl(cup,(0,.211,-.919),.343,.216,trim,.069)
+    ring(cup,(0,.21,-.844),.34,.026,gold)
+    tube(cup,[(0,.283,-1.11),(-.089,.628,-1.45),(-.53,1.047,-1.43)],.383,velvet(cloth),True)
+    cup.scale=(.906,)*3
+    return cup
+
+def react(i,root,j,palette):
+    # La pose de chaque image est calculée dans l'espace du modèle, avant éclairage.
+    # Les images de victoire et de défaite se raccordent pour le podium.
+    length=reaction_lengths[reaction]
+    sc.frame_end=length
+    cam.data.ortho_scale=6.85
+    frame(3.135)
+    if reaction=='win':j['cup']=prize(root,palette[0],palette[3],palette[4])
+    if reaction=='wrong':
+        droplet(j['head'],(1.71,-.946,.92),.292)
+    happy=reaction in ('win','yes','wow')
+    for f in range(1,length+1):
+        t=(f-1)/length
+        a=2*pi*t
+        def rot(o,x=0,y=0,z=0):
+            o.rotation_euler=tuple(radians(k) for k in (x,y,z))
+            o.keyframe_insert(data_path='rotation_euler',frame=f)
+        def move(o,x,y,z):
+            o.location=(x,y,z)
+            o.keyframe_insert(data_path='location',frame=f)
+        def stretch(o,x,y=None,z=None):
+            o.scale=(x,y,z) if y is not None else (x,)*3
+            o.keyframe_insert(data_path='scale',frame=f)
+        impulse=sin(pi*t)**.86
+        lift=sin(2*a-.9)
+        phase=sin(a+i*.421)
+        sway=sin(a)
+        lean=-1 if i in (0,3,5,7,9) else 1
+        arm=0
+        if reaction=='yes':
+            nod=8*sin(a-.93)
+            roll=(4*impulse+2*sway)*lean
+            yaw=4+3*sway
+            up=.108*sin(a-1.611)+.045*impulse
+            arm=.25*impulse
+        elif reaction=='wrong':
+            nod=.68+3.1*impulse
+            roll=-3+2.6*sway
+            yaw=3+15*sin(2*a)*(1-.68*t)
+            up=.083*sway-.085
+            arm=-.094*impulse
+        elif reaction=='think':
+            nod=3*cos(a)
+            roll=lean*(4+6*impulse)
+            yaw=1.56-6*sway
+            up=.058*phase-.045
+        elif reaction=='wow':
+            nod=4.7+4*sin(a-.81)
+            roll=3.27*sway
+            yaw=3+5*phase
+            up=.108*lift+.052*impulse
+            arm=.193*impulse+.068*lift
+        elif reaction=='win':
+            nod=2.04+4.4*lift
+            roll=4.08*phase
+            yaw=4+5.33*sway
+            up=.125*lift+.03
+            arm=.173*lift+.047
+            move(j['cup'],1.903+.078*phase,-1.671,1.624+.156*sin(a-.428))
+            rot(j['cup'],3-5*phase,5+3.85*sway,5*sway)
+        else:
+            nod=-6.93+2.08*cos(a)
+            roll=lean*(5.2+1.83*cos(a))
+            yaw=2.43+6*sway
+            up=-.171+.033*cos(a)
+            arm=-.194+.018*phase
+        if i==11:
+            roll*=.59
+            up*=.59
+        if i==6:roll*=.72
+        move(root,0,0,up*.55)
+        move(j['head'],.034*sway,0,3.124+up*.45)
+        rot(j['head'],nod,roll,yaw)
+        for stem,s in j['springs']:
+            rot(stem,phase*2.7,s*(3.28 if i==11 else 7.59)*sin(a-.89),0)
+        for opening,socket,lid,x in j['eyes']:
+            close=reaction=='yes' and .14<t<.769 or reaction=='win' and x<=0 and .17<t<.54
+            stretch(opening,.001 if close else 1)
+            stretch(lid,1 if close else .001)
+            look=8*sin(a) if reaction=='think' else 1.77*sway
+            rot(socket,-8.4 if reaction=='sad' else 2.82*sway,0,look)
+            if reaction=='think' and x<0:stretch(opening,1,.974,.634)
+        for g in j['golden']:
+            rot(g,0,18*sway,0)
+            stretch(g,.958+.116*sin(a*2))
+        for o,p,size in j['drops']:
+            drop=(1-cos(a))*.5
+            shift=1.034 if reaction=='wrong' else .659
+            move(o,p[0]+drop*.087,p[1]-.072,p[2]-shift*drop)
+            rot(o,0,13 if reaction=='wrong' else -5,0)
+            stretch(o,size*(.733+.474*drop))
+        for screen,s in j['screens']:
+            stretch(screen,1,1,.39 if reaction=='think' and s<0 else 1)
+            rot(screen,0,8*phase,0)
+        move(j['elbow'],-1.936,-.35,.777+arm)
+        rot(j['elbow'],1+3.1*phase,3+3*sway,1.83*lift)
+        wave=6.63+9*phase if happy else -1.5+3*sway
+        if i in (6,7,9):wave=-3+4.7*sway
+        rot(j['wrist'],19 if i==7 else 5,wave,4.59*sin(2*a))
+        if 'heart' in j:stretch(j['heart'],1+.098*lift)
+        if 'wand' in j:rot(j['wand'],0,28*sway,6*phase)
+        for jaw,s in j['claw']:rot(jaw,0,s*(6.47+6.11*lift),0)
+    sc.frame_set(1)
+
+def make_actor(i,key,build,pal):
+    global joints
+    print('Création de',key,reaction,flush=True)
     frame()
     root=group(r=(0,0,args.angle),name=key.capitalize())
-    joints={'eyes':[],'springs':[],'claw':[],'screens':[]}
+    joints={'eyes':[],'springs':[],'claw':[],'screens':[],'drops':[],'golden':[]}
     spheres.clear()
     build(root,i,pal)
-    animate(i,root,joints)
-    if args.blend:save_scene(key)
-    if args.motion or args.poses:
+    if reaction:react(i,root,joints,pal)
+    else:animate(i,root,joints)
+    if args.blend:save_scene(key+('-'+reaction if reaction else ''))
+    if args.save_only:pass
+    elif args.motion or args.poses or reaction:
         sc.render.image_settings.file_format='PNG'
-        folder=args.output.resolve()/key
+        folder=args.output.resolve()/key/reaction
         folder.mkdir(parents=True,exist_ok=True)
         for f in (map(int,args.poses.split(',')) if args.poses else range(1,sc.frame_end+1)):
             sc.frame_set(f)
             sc.render.filepath=str(folder/f'{f:03d}.png')
             bpy.ops.render.render(write_still=True)
-    elif not args.save_only:
-        render(key)
+    else:render(key)
     bpy.data.batch_remove([x for x in sc.objects if x.type not in ('LIGHT','CAMERA')])
     bpy.data.orphans_purge(do_recursive=True)
+
+for i,(key,build,pal) in enumerate(cast):
+    if args.only and key not in args.only.split(','):continue
+    for reaction in (reaction_lengths if args.reactions=='all' else args.reactions.split(',')):
+        if reaction and reaction not in reaction_lengths:raise ValueError('Réaction inconnue '+reaction)
+        make_actor(i,key,build,pal)
 
 # Un pupitre par côté. Le nom du joueur est ajouté dans le jeu.
 for key,strip,neon in [('aqua','1388c7','35f9e3'),('rose','d13081','ff6dac')]:
     if args.only and key not in args.only.split(','):continue
-    if args.motion or args.poses or args.save_only:continue
+    if args.motion or args.poses or args.save_only or args.reactions:continue
     print('Création de',key,flush=True)
     frame(-.96,3.84)
     body=material('312561',.27,.28,.18)

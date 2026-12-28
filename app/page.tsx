@@ -1,14 +1,17 @@
 "use client"
 import { useState, useRef, useEffect, useCallback, type FormEvent } from "react"
-import { CircleHelp, BarChart3, UsersRound, Plus, Ticket, Check, Flag, SkipForward, Clock3, X, LogOut, Trophy, DoorOpen, UserRound, LayoutGrid } from "lucide-react"
+import { CircleHelp, BarChart3, UsersRound, Plus, Ticket, Check, Flag, SkipForward, X, LogOut, Trophy, DoorOpen, UserRound, LayoutGrid } from "lucide-react"
 import { Stage } from './Stage'
 import { Brand } from './Art'
-import { Podium, CharacterButton, Gallery } from './Characters'
+import { Podium, CharacterButton, Gallery, PrepareCast } from './Characters'
 import { cast, castIndex } from '../game/cast.ts'
 import './characters.css'
 import './rarity.css'
+import './show.css'
+import {useShow,type Show} from './useShow'
+import {SoundButton,ShowLayer,RoundIntro,GameMarquee,ReactionLine,Rehearsal} from './Show'
 import { Lobby, Modal, Results, Rules, Scoreboard, Statistics, Topics, time, mean, type Send } from './Widgets'
-import { emptyTotals, GOAL, theme, valueOf, rarities, type Action, type Feedback, type Participant, type View, type Reply, type Totals } from '../game/themes.ts'
+import { emptyTotals, GOAL, valueOf, rarities, type Action, type Feedback, type Participant, type View, type Reply, type Totals } from '../game/themes.ts'
 
 type Session={code:string,token:string}
 type Dialog='rules'|'stats'|'quit'|'leave'|'topics'|'gallery'|null
@@ -51,6 +54,8 @@ export default function Game(){
  const [error,setError]=useState('')
  const [feedback,setFeedback]=useState<Feedback>()
  const [clock,setClock]=useState(0)
+ const show=useShow(room,clock)
+ const {receive}=show
  const session=useRef<Session|null>(null)
  const latest=useRef<View|null>(null)
  const offset=useRef(0)
@@ -58,7 +63,8 @@ export default function Game(){
  const loading=useRef(false)
  const nameInput=useRef<HTMLInputElement>(null)
  const codeInput=useRef<HTMLInputElement>(null)
- const home=()=>{
+ const home=useCallback(()=>{
+    receive(latest.current,null,0)
     session.current=null
     latest.current=null
     setRoom(null)
@@ -69,7 +75,7 @@ export default function Game(){
     setError('')
     setTaken([]);setRetryJoin(false)
     try{sessionStorage.removeItem('gr-seat');history.replaceState(null,'','/')}catch{}
- }
+ },[receive])
  const transmit=useCallback(async (action:Action,data:Record<string,unknown>={})=>{
    const poll=action==='poll'
    const seat=session.current
@@ -118,8 +124,12 @@ export default function Game(){
          if(r.phase==='results')setStats(record(r))
       }
       if(!same||Date.now()-t<900)offset.current=result.now-(t+Date.now())/2
-      setClock(Date.now()+offset.current)
-      if(!same||r.version!==latest.current?.version)setRoom(r)
+      const now=Date.now()+offset.current
+      setClock(c=>same&&r.phase==='playing'?Math.max(c,now):now)
+      if(!same||r.version!==latest.current?.version){
+        receive(latest.current,r,now)
+        setRoom(r)
+      }
       latest.current=r
       if(result.feedback)setFeedback(result.feedback)
     }
@@ -133,17 +143,22 @@ export default function Game(){
      if(poll)loading.current=false
      else{locked.current=false;setBusy(false)}
    }
- },[])
+ },[home,receive])
  useEffect(()=>{
-   try{setAvatar(Math.max(0,castIndex(localStorage.getItem('gr-character'))))}catch{}
-   setStats(getStats().stats)
-   const invite=new URLSearchParams(location.search).get('salon')?.toUpperCase().slice(0,6)
-   if(invite){setCode(invite);setJoining(true)}
-   try{
-     setName(localStorage.getItem('gr-name')??'')
-     const seat=JSON.parse(sessionStorage.getItem('gr-seat')||'null')
-     if(seat?.code&&seat?.token&&seat.code===invite&&!session.current){session.current=seat;void transmit('poll')}
-   }catch{}
+   // Une seule reprise de session après l’hydratation, même en mode strict.
+   let mounted=true
+   queueMicrotask(()=>{
+     if(!mounted)return
+     try{setAvatar(Math.max(0,castIndex(localStorage.getItem('gr-character'))))}catch{}
+     setStats(getStats().stats)
+     const invite=new URLSearchParams(location.search).get('salon')?.toUpperCase().slice(0,6)
+     if(invite){setCode(invite);setJoining(true)}
+     try{
+       setName(localStorage.getItem('gr-name')??'')
+       const seat=JSON.parse(sessionStorage.getItem('gr-seat')||'null')
+       if(seat?.code&&seat?.token&&seat.code===invite&&!session.current){session.current=seat;void transmit('poll')}
+     }catch{}
+   })
    const update=()=>{if(session.current&&!document.hidden)void transmit('poll')}
    let lastPoll=0
    const id=setInterval(()=>{
@@ -153,11 +168,11 @@ export default function Game(){
      }
    },1000)
    document.addEventListener('visibilitychange',update)
-   return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',update)}
+   return ()=>{mounted=false;clearInterval(id);document.removeEventListener('visibilitychange',update)}
  },[transmit])
  useEffect(()=>{
    if(room?.phase!=='playing')return
-   const id=setInterval(()=>setClock(Date.now()+offset.current),100)
+   const id=setInterval(()=>setClock(c=>Math.max(c,Date.now()+offset.current)),100)
    return ()=>clearInterval(id)
  },[room?.phase])
  const send:Send=(action,value)=>transmit(action,{value,requestId:crypto.randomUUID()})
@@ -177,6 +192,7 @@ export default function Game(){
          if(!ok)return
        }
     }
+    show.sound.play('select')
     close()
  }
  function enter(e:FormEvent){
@@ -188,11 +204,14 @@ export default function Game(){
  const me=room?.players.find(p=>p.id===room.me)
  const pick=()=>open('topics')
  const askLeave=()=>open('leave')
- return <main className={room?'game inner':'game entry'}>
+ const scene=!room?'home':show.count?'intro':room.phase==='results'?(show.winner?'won':'cut'):room.phase
+ return <main className={room?'game inner':'game entry'} data-scene={scene} data-effect={show.cue?.kind} data-reveal={show.reveal||undefined}>
   <Stage show={!room}/>
+  {room&&me&&<><PrepareCast index={me.avatar}/><ShowLayer room={room} show={show}/></>}
   <header className="top">
    {!room?<div className="live"><i/> EN DIRECT</div>:<div className="roomId"><Brand small/><span>{room.code}</span></div>}
    <nav>
+    <SoundButton show={show}/>
     {room?.phase==='results'&&<button className="circle guide" aria-label="Changer d’alien" onClick={pickCharacter}><LayoutGrid/><span>Changer d’alien</span></button>}
     <button className="circle" aria-label="Mes statistiques" title="Mes statistiques" onClick={()=>open('stats')}><BarChart3/></button>
     <button className="circle guide" aria-label="Règles du jeu" onClick={()=>open('rules')}><CircleHelp/><span>Règles du jeu</span></button>
@@ -221,12 +240,12 @@ export default function Game(){
     </form>
   </div>}
   {room&&me&&<div className="content">
-     {room.phase==='lobby'?<Lobby {...{room,pick,send,busy,pickCharacter}}/>:room.phase==='results'?<Results {...{room,pick,send,busy}}/>:<Play key={room.round} {...{room,me,send,busy,feedback,clock}} quit={()=>open('quit')}/>}
+     {room.phase==='lobby'?<Lobby {...{room,pick,send,busy,pickCharacter}}/>:room.phase==='results'?<Results {...{room,pick,send,busy,show}}/>:show.count?<RoundIntro room={room} count={show.count}/>:<Play key={room.round} {...{room,me,send,busy,feedback,clock,show}} quit={()=>open('quit')}/>}
      {error&&!modal&&<button className="toast err" onClick={()=>setError('')} role="alert">{error}<X size={18}/></button>}
   </div>}
   {modal&&<Modal close={close} title={({rules:'Règles du jeu',stats:'Mes statistiques',quit:'Abandonner la manche ?',leave:'Quitter le salon ?',topics:'Choisis un thème',gallery:'Choisis ton alien'})[modal]} wide={modal==='topics'||modal==='gallery'}>
    {modal==='gallery'?<Gallery index={me?.avatar??avatar} busy={busy} select={selectCharacter} error={error}
-      taken={room?.taken??taken}/>:modal==='rules'?<Rules/>:modal==='stats'?<Statistics room={room} totals={stats}/>:modal==='topics'&&room?<Topics selected={room.selection} choose={async id=>{if(await send('choose',id))close()}}/>:
+      taken={room?.taken??taken}/>:modal==='rules'?<><Rehearsal index={me?.avatar??avatar} show={show}/><Rules/></>:modal==='stats'?<Statistics room={room} totals={stats}/>:modal==='topics'&&room?<Topics selected={room.selection} choose={async id=>{if(await send('choose',id))close()}}/>:
     <div className="confirm">
      <p>{modal==='quit'?'Tu gardes tes points et tu pourras toujours demander à passer au thème suivant.':'Tu perdras ta place. Pour revenir, tu devras rejoindre à nouveau le salon avec son code.'}</p>
      <button className="btn red" disabled={busy} onClick={async()=>{if(await send(modal==='quit'?'quit':'leave'))close()}}>{modal==='quit'?'Abandonner':'Quitter le salon'}</button>
@@ -237,15 +256,14 @@ export default function Game(){
  </main>
 }
 
-function Play({room,me,send,busy,feedback,clock,quit}:{room:View,me:Participant,send:Send,busy:boolean,feedback?:Feedback,clock:number,quit:()=>void}){
+function Play({room,me,send,busy,feedback,clock,show,quit}:{room:View,me:Participant,send:Send,busy:boolean,feedback?:Feedback,clock:number,show:Show,quit:()=>void}){
  const [word,setWord]=useState('')
  const field=useRef<HTMLInputElement>(null)
- const topic=theme(room.topic)!
- const starting=clock<room.start
+ const own=show.live.find(c=>c.playerId===me.id)
  const active=me.status==='playing'
  const spectator=me.status==='waiting'
  const stamp=active||spectator?Math.max(0,clock-room.start):me.elapsed
- useEffect(()=>{if(!starting&&active)field.current?.focus()},[starting,active])
+ useEffect(()=>{if(active)field.current?.focus()},[active])
  async function answer(e:FormEvent){
    e.preventDefault()
    if(!word.trim()||busy)return
@@ -256,12 +274,9 @@ function Play({room,me,send,busy,feedback,clock,quit}:{room:View,me:Participant,
  }
  return <div className="match">
    <div className="mainGame panel">
-    <div className="gameHeading"><span className="eyebrow">Manche {room.round}</span><b className="timer"><Clock3 size={19}/>{time(stamp)}</b></div>
-    <h1>{topic.label}</h1>
-    <p className="hint">{topic.hint}</p>
-    {starting?<div className="countdown"><span>À vos claviers !</span><strong>{Math.min(3,Math.ceil((room.start-clock)/1000))}</strong></div>:<>
+    <GameMarquee room={room} me={me} show={show} stamp={time(stamp)}/>
     {active?<><form className="answer" onSubmit={answer}><input aria-label="Ta réponse" ref={field} placeholder="Écris ta réponse…" value={word} autoCorrect="off" autoComplete="off" spellCheck={false} maxLength={90} onChange={e=>setWord(e.target.value)}/><button type="submit" className="btn green" aria-label="Valider" disabled={busy}><Check strokeWidth={3}/></button></form>
-    <div className={'feedback '+(feedback?.kind??'')} aria-live="polite">{feedback?.message??'Valide avec Entrée ou le bouton vert.'}</div></>:
+    <div className={'feedback '+(feedback?.kind??'')} aria-live="polite" data-kind={own?.kind}><span key={me.signal?.at??'idle'}><ReactionLine cue={own}/>{feedback?.message??'Valide avec Entrée ou le bouton vert.'}</span></div></>:
     <div className="done">{me.rank?<><Trophy/> {me.rank===1?'Premier !':me.rank+'e place !'} +{me.speed} pts de bonus</>:spectator?'Tu pourras jouer dès la prochaine manche.':me.status==='gaveup'?'Tu as abandonné cette manche.':'Ta manche est terminée.'}
      {!spectator&&<small>{me.points} points · {mean(me.elapsed,me.count)} par réponse</small>}</div>}
     {!spectator&&<>
@@ -270,7 +285,7 @@ function Play({room,me,send,busy,feedback,clock,quit}:{room:View,me:Participant,
         const answer=me.answers[i]
         const rating=room.ratings.find(a=>a.answer===answer)
         const hint=rating?rarities[rating.tier]+(rating.previous===0?' · estimation':' · déjà donnée '+rating.previous+' fois'):''
-        return <li className={answer?'filled':''} key={i} data-tier={rating?.tier} title={hint}>
+        return <li className={answer?'filled':''} key={i+'-'+(answer??'')} data-tier={rating?.tier} title={hint}>
           <span>{i+1}</span>{answer&&<><b>{answer}</b><em aria-label={hint+' +'+valueOf(rating)+' points'}>+{valueOf(rating)}</em></>}
         </li>
       })}</ol>
@@ -278,8 +293,7 @@ function Play({room,me,send,busy,feedback,clock,quit}:{room:View,me:Participant,
     {room.votes>0&&<div className="voteNotice">{room.players.filter(p=>p.vote&&p.connected).map(p=>p.name).join(', ')} {room.votes===1?'veut':'veulent'} passer. {room.needed-room.votes} vote{room.needed-room.votes>1?'s':''} de plus pour finir.</div>}
     {!spectator&&<div className="playActions">{active&&<button className="textBtn" onClick={quit}><Flag size={17}/>Abandonner</button>}
      <button className={'textBtn pass'+(me.vote?' chosen':'')} disabled={busy} onClick={()=>send('vote',me.vote?'no':'yes')}><SkipForward size={19}/>{me.vote?'Retirer mon vote':'Passer le thème'} · {room.votes}/{room.needed}</button></div>}
-    </>}
    </div>
-   <Scoreboard room={room} me={me}/>
+   <Scoreboard room={room} me={me} show={show}/>
  </div>
 }

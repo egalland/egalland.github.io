@@ -1,9 +1,35 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { memo, useEffect, useRef, type CSSProperties } from 'react'
 import { Check, LayoutGrid } from 'lucide-react'
 import { cast } from '../game/cast.ts'
+import type {Expression} from '../game/show.ts'
 
-type AlienProps = { index: number, portrait?: boolean, motion?: 'stage'|'mini'|'still' }
-export function Alien({index,portrait=false,motion='mini'}: AlienProps) {
+const savingData=()=>(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
+const sheet=(id:string,pose:Expression)=>'/cast/reactions/'+id+'/'+pose+'.webp'
+const frames:Record<Expression,number>={yes:12,think:12,wrong:12,wow:16,win:16,sad:16}
+
+// Certaines planches sont déjà en cache HTTP mais pas encore décodées.
+// Attendre leur premier rendu évite une image vide à la place du personnage.
+async function showReaction(img:HTMLImageElement){
+  try{await img.decode()}catch{if(!img.naturalWidth)return}
+  if(img.isConnected)img.dataset.ready=savingData()?'still':'play'
+}
+
+export function PrepareCast({index}:{index:number}){
+  useEffect(()=>{
+    if(savingData())return
+    const images=(Object.keys(frames) as Expression[]).map(pose=>{
+      const pic=new Image()
+      pic.fetchPriority='low'
+      pic.src=sheet(cast[index].id,pose)
+      return pic
+    })
+    return ()=>{images.length=0}
+  },[index])
+  return null
+}
+
+type AlienProps = { index: number, portrait?: boolean, motion?: 'stage'|'mini'|'still',pose?:Expression, stamp?:number }
+export const Alien=memo(function Alien({index,portrait=false,motion='mini',pose,stamp}: AlienProps) {
   const who = cast[index] ?? cast[0]
   const poster='/cast/'+who.id+'.webp'
   const image=useRef<HTMLImageElement>(null)
@@ -12,8 +38,7 @@ export function Alien({index,portrait=false,motion='mini'}: AlienProps) {
   // Seuls les deux grands pupitres ont besoin de la version haute définition.
   useEffect(()=>{
     const node=image.current
-    const saver=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
-    if(!node||motion==='still'||saver)return
+    if(!node||motion==='still'||savingData())return
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
     const desktop=window.matchMedia('(min-width: 741px)')
     let visible=!('IntersectionObserver' in window)
@@ -49,10 +74,14 @@ export function Alien({index,portrait=false,motion='mini'}: AlienProps) {
       node.src=poster
     }
   },[motion,poster,who.id])
-  return <span className={portrait?'alien portrait':'alien badge'} aria-hidden="true">
-    <img key={who.id} ref={image} src={poster} width="960" height="960" alt="" decoding="async" draggable={false}/>
+  return <span className={portrait?'alien portrait':'alien badge'} aria-hidden="true" data-pose={pose}>
+    <img key={who.id} className="idleAlien" ref={image} src={poster} width="960" height="960" alt="" decoding="async" draggable={false}/>
+    {pose&&<span key={who.id+pose+String(stamp)} className="reactionFilm" style={{'--cells':frames[pose]} as CSSProperties}>
+      <img src={sheet(who.id,pose)} width={frames[pose]*(pose==='win'?256:208)} height={pose==='win'?256:208}
+        onLoad={e=>void showReaction(e.currentTarget)} alt="" decoding="sync" draggable={false}/>
+    </span>}
   </span>
-}
+})
 export function Podium({index,nickname='',right=false}: {index:number,nickname?:string,right?:boolean}) {
   const character=cast[index]??cast[0]
   const label=nickname.trim()||character.name
@@ -82,7 +111,7 @@ export function Podium({index,nickname='',right=false}: {index:number,nickname?:
 export function CharacterButton({index,open,disabled}: {index:number,open:()=>void,disabled:boolean}) {
   // Préparer les portraits à basse priorité pendant la saisie du pseudo.
   useEffect(()=>{
-    if((navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)return
+    if(savingData())return
     const photos=cast.map(({id})=>{
       const photo=new Image()
       photo.fetchPriority='low'

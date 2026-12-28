@@ -1,3 +1,5 @@
+import type {Signal} from './show.ts'
+
 export const groups = ['Célébrités', 'Géographie', 'Nature', 'Au quotidien', 'Loisirs'] as const
 const definitions = [
   ['femmes','Femmes françaises',0,'Personnalités françaises, actuelles ou historiques'],
@@ -45,7 +47,7 @@ export const emptyTotals = ():Totals=>({ rounds:0,wins:0,score:0,rarityPoints:0,
 export type Status = 'waiting'|'playing'|'done'|'gaveup'|'passed'|'left'
 export type Participant = {
   id:string, name:string, avatar:number, status:Status, rank:number, count:number, answers:string[], attempts:number,
-  elapsed:number, vote:boolean, connected:boolean, total: Totals, points:number, speed:number
+  elapsed:number, vote:boolean, connected:boolean, total: Totals, points:number, speed:number, signal?:Signal
 }
 export type View = {
   code:string, version:number, me:string, host:string, phase:'lobby'|'playing'|'results',

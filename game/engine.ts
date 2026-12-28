@@ -3,19 +3,23 @@ import type { Action, Feedback, Participant, Rating, View } from './themes.ts'
 import { rate, type Prepared } from './rarity.ts'
 import { lookup, examples } from './validation.ts'
 import { cast, castIndex } from './cast.ts'
+import { signalLife, success, type SignalKind } from './show.ts'
 
 export class RuleError extends Error {
   gone:boolean
   taken?:number[]
   constructor(message:string, gone=false, taken?:number[]) { super(message); this.gone=gone; this.taken=taken }
 }
-type Player = Omit<Participant,'connected'|'points'|'count'|'speed'> & { secret:string, seen:number, left:boolean, last:string }
+type Player = Omit<Participant,'connected'|'points'|'count'|'speed'> & { secret:string, seen:number, left:boolean, last:string, streak?:number }
 export type Room = Pick<View,'code'|'host'|'phase'|'selection'|'topic'|'round'|'start'|'stop'|'passed'> & {
   used:string[], players:Player[], samples:string[], roster?:boolean, ratings?:Rating[]
 }
 export type Command = {action:Action, name?:string, value?:string, round?:number, requestId?:string, avatar?:number, character?:string}
 const isHere = (p:Player,now:number) => !p.left && now-p.seen<45000
-const fresh = () => ({ status:'waiting' as const, rank:0, answers:[] as string[], elapsed:0, attempts:0, vote:false, last:'' })
+const fresh = () => ({ status:'waiting' as const, rank:0, answers:[] as string[], elapsed:0, attempts:0, vote:false, last:'', signal:undefined, streak:0 })
+function react(p:Player,now:number,kind:SignalKind,tier?:Rating['tier']){
+  p.signal={kind,at:Math.max(now,(p.signal?.at??0)+1),tier}
+}
 export function create(code:string):Room {
   return {code,players:[],host:'',phase:'lobby',round:0,topic:'',selection:'random',start:0,stop:0,passed:false,used:[],samples:[],roster:true}
 }
@@ -147,12 +151,14 @@ export function apply(r:Room, p:Player, cmd:Command, now:number, prepared?:Prepa
   if(r.phase!=='playing'||p.status==='waiting')throw new RuleError('Attends la prochaine manche.')
   if(now<r.start)throw new RuleError('Le décompte est en cours.')
   if(action==='vote'){
+    if(value==='yes'&&!p.vote)react(p,now,'vote')
     p.vote=value==='yes'
     end(r,now)
     return
   }
   if(p.status!=='playing')throw new RuleError('Tu as déjà terminé cette manche.')
   if(action==='quit'){
+    react(p,now,'giveup')
     stop(p,r,now,'gaveup')
     end(r,now)
     return
@@ -161,21 +167,31 @@ export function apply(r:Room, p:Player, cmd:Command, now:number, prepared?:Prepa
   if(requestId&&p.last===requestId)return
   p.last=requestId.slice(0,60)
   const match=prepared?prepared.match:lookup(r.topic,value)
-  if(match===null)return {kind:'ambiguous',message:'Plusieurs possibilités. Précise ta réponse.'}
-  if(match&&p.answers.includes(match))return {kind:'twice',message:match+' est déjà dans ta liste.'}
+  if(match===null||match&&p.answers.includes(match)){
+    react(p,now,'unsure')
+    return match===null
+      ? {kind:'ambiguous',message:'Plusieurs possibilités. Précise ta réponse.'}
+      : {kind:'twice',message:match+' est déjà dans ta liste.'}
+  }
   p.attempts++
-  if(!match)return {kind:'wrong',message:'Réponse absente de la liste. Essaie encore !'}
+  if(!match){
+    p.streak=0
+    react(p,now,'wrong')
+    return {kind:'wrong',message:'Réponse absente de la liste. Essaie encore !'}
+  }
   let rating=r.ratings?.find(a=>a.answer===match)
   if(r.ratings&&!rating){
     rating=rate(r.topic,match,prepared?.previous,prepared?.plays)
     r.ratings.push(rating)
   }
   p.answers.push(match)
+  p.streak=(p.streak??0)+1
   if(p.answers.length===GOAL){
     p.rank=1+r.players.filter(m=>m.rank>0).length
     stop(p,r,now,'done')
     end(r,now)
   }
+  react(p,now,success(p.answers.length,p.rank,rating?.tier??0,p.streak),rating?.tier??0)
   const detail=rating?' · '+rarities[rating.tier]+(rating.previous===0?' (estimation)':''):''
   return {kind:'ok',message:match+detail+' · +'+valueOf(rating)+' pts'}
 }
@@ -186,6 +202,7 @@ export function view(r:Room,p:Player,now:number,version:number):View {
     ratings:(r.ratings??[]).filter(a=>phase==='results'||p.answers.includes(a.answer)),
     players:r.players.map(m=>({
       id:m.id,name:m.name,avatar:m.avatar,status:m.status,rank:m.rank,count:m.answers.length,
+      signal:phase==='playing'&&m.signal&&now-m.signal.at<signalLife?m.signal:undefined,
       answers:m.id===p.id||phase==='results'?m.answers:[],
       attempts:m.id===p.id||phase==='results'?m.attempts:0,elapsed:m.elapsed,
       connected:isHere(m,now),vote:m.vote,total:m.total,points:score(r,m),speed:speed(r,m)

@@ -7,6 +7,7 @@ import {bonus, valueOf} from '../game/themes.ts'
 import {commitRoom,prepareAnswer,closeCounts} from '../game/history.ts'
 import extra from '../game/data/ajouts.json' with {type:'json'}
 import {cast,castIndex} from '../game/cast.ts'
+import {finale,focusMoment,moments,playPose,remaining,resultPose,signalLife,success} from '../game/show.ts'
 import {admit,create,apply,view,refresh} from '../game/engine.ts'
 import {themes} from '../game/themes.ts'
 import {lookup,distance} from '../game/validation.ts'
@@ -291,4 +292,137 @@ test('tirage aléatoire sans répétition avant épuisement',()=>{
   act(0,'quit')
  }
  assert.equal(pool.size,themes.length)
+})
+
+test('72 réactions transparentes, six gestes distincts par alien',async()=>{
+ const {default:sharp}=await import('sharp')
+ const frameCounts={yes:12,think:12,wrong:12,wow:16,win:16,sad:16}
+ const seen=new Set()
+ for(const {id} of cast)for(const [kind,n] of Object.entries(frameCounts)){
+   const bytes=readFileSync(new URL('../public/cast/reactions/'+id+'/'+kind+'.webp',import.meta.url))
+   const side=kind==='win'?256:208
+   const info=await sharp(bytes).metadata()
+   const label=id+' '+kind
+   assert.deepEqual([info.format,info.width,info.height,info.hasAlpha],['webp',n*side,side,true],label)
+   const frame=offset=>sharp(bytes).extract({left:offset*side,top:0,width:side,height:side}).resize(72).raw().toBuffer()
+   const first=await frame(0), peak=await frame(4)
+   const changed=peak.reduce((a,v,i)=>a+Number(Math.abs(v-first[i])>25),0)
+   assert.ok(changed>240,label+' doit bouger')
+   assert.ok(peak.some((v,i)=>i%4===3&&v>200),label+' doit être visible')
+   seen.add(peak.toString('base64'))
+ }
+ assert.equal(seen.size,72)
+})
+test('les effets d’ambiance sont des fichiers audio locaux',()=>{
+ for(const clip of ['fans','sweep','roll','wonder']){
+   const file=readFileSync(new URL('../public/sounds/'+clip+'.mp3',import.meta.url))
+   assert.ok(file.length>2600&&file.length<150000,clip)
+   assert.ok(file.toString('ascii',0,3)==='ID3'||file[0]===255,clip)
+ }
+})
+test('top départ sur l’horloge du salon, aucun geste avant le départ',()=>{
+ const {r,act,players}=salon()
+ act(0,'start')
+ assert.deepEqual([3500,3000,2450,2000,1100,1000,1,0,-1].map(ms=>remaining(r.start,r.start-ms)),[3,3,3,2,2,1,1,0,0])
+ assert.throws(()=>act(1,'answer','Ramboutan',-1),/décompte/)
+ assert.equal(players[1].signal,undefined)
+})
+test('gestes éphémères sans mot envoyé aux autres joueurs, ni rejeu au sondage ou à la reconnexion',()=>{
+ const {r,act,players}=salon()
+ act(0,'choose','fruits');act(0,'start')
+ const rival=(v,t)=>view(r,players[1],r.start+t,v)
+ const first=rival(4,0)
+ act(0,'answer','Ramboutan',325)
+ const next=rival(5,1020)
+ const out=next.players[0]
+ assert.equal(out.signal.kind,'jackpot')
+ assert.deepEqual(out.signal,{kind:'jackpot',at:r.start+325,tier:3})
+ assert.equal(out.attempts,0)
+ assert.deepEqual(out.answers,[])
+ assert.deepEqual(next.ratings,[])
+ assert.equal(JSON.stringify(next).includes('Ramboutan'),false)
+ assert.equal(JSON.stringify(next).includes(players[0].secret),false)
+ const a=moments(first,next,r.start+1020)
+ assert.equal(a.length,1)
+ assert.equal(a[0].playerId,players[0].id)
+ assert.equal(a[0].until,r.start+1020+2010)
+ assert.equal(playPose(out,a[0]),'wow')
+ assert.equal(focusMoment(a,players[1].id),undefined)
+ for(const old of [null,next,{...first,round:0},{...first,phase:'lobby'},{...first,me:'nouveau'}]){
+   assert.deepEqual(moments(old,next,r.start+1020),[])
+ }
+ assert.deepEqual(moments(next,rival(6,1300),r.start+1300),[])
+ assert.deepEqual(moments(first,next,r.start+325+signalLife),[])
+ assert.equal(rival(9,3400).players[0].signal,undefined)
+ act(0,'answer','MotCompètementInventé',3500)
+ const refused=rival(10,3520)
+ assert.equal(JSON.stringify(refused).includes('MotCompètementInventé'),false)
+ assert.equal(refused.players[0].signal.kind,'wrong')
+ assert.equal(refused.players[0].attempts,0)
+ assert.equal(moments(next,refused,r.start+3520)[0].kind,'wrong')
+})
+test('une répétition ou une ambiguïté ne casse pas la série, une erreur la remet à zéro',()=>{
+ const {r,players,act}=salon()
+ act(0,'choose','femmes');act(0,'start')
+ const p=players[0]
+ const answer=word=>{act(0,'answer',word);return p.signal.kind}
+ assert.equal(answer(ten[0]),'correct')
+ const initial=p.signal.at
+ assert.equal(answer('Dupont'),'unsure')
+ assert.ok(p.signal.at>initial)
+ assert.equal(answer('Marie Curie'),'unsure')
+ assert.equal(p.attempts,1)
+ assert.equal(answer(ten[1]),'correct')
+ assert.equal(answer(ten[2]),'streak')
+ assert.equal(answer('qzjsoq'),'wrong')
+ assert.equal(p.streak,0)
+ assert.equal(answer(ten[3]),'correct')
+ const cmd={action:'answer',value:ten[4],round:1,requestId:'essai'}
+ apply(r,p,cmd,r.start+600)
+ const marker=p.signal
+ apply(r,p,cmd,r.start+800)
+ assert.equal(p.signal,marker)
+ assert.equal(p.streak,2)
+ assert.equal(p.answers.length,5)
+ assert.equal(success(8,0,2,8),'rare')
+ assert.equal(success(9,0,0,9),'last')
+ assert.equal(success(9,0,3,9),'jackpot')
+ assert.equal(success(10,1,3,10),'win')
+ assert.equal(success(10,2,3,10),'finish')
+})
+test('le premier conserve son trophée, les autres peuvent finir et les spectateurs restent neutres',()=>{
+ const {r,players,act}=salon(3)
+ act(0,'choose','femmes');act(0,'start')
+ const visitor=admit(r,{name:'Public',character:'mochi'},r.start)
+ for(const word of ten)act(1,'answer',word)
+ assert.equal(r.phase,'playing')
+ assert.equal(players[1].signal.kind,'win')
+ act(1,'vote','yes')
+ assert.equal(players[1].signal.kind,'vote')
+ assert.equal(playPose(players[1],players[1].signal),'win')
+ for(const word of ten)act(2,'answer',word)
+ assert.equal(players[2].signal.kind,'finish')
+ assert.equal(playPose(players[2],players[2].signal),'yes')
+ act(0,'quit')
+ assert.equal(r.phase,'results')
+ const final=p=>view(r,p,r.start+550,28)
+ assert.deepEqual([...players,visitor].map(p=>finale(final(p))),['defeat','champion','defeat','champion'])
+ assert.deepEqual(final(players[0]).players.map(p=>resultPose(p,true)),['sad','win','sad',undefined])
+ assert.ok(final(players[0]).players.every(p=>!p.signal))
+ act(0,'start')
+ assert.ok(r.players.every(p=>p.signal===undefined&&p.streak===0))
+})
+test('abandon ou vote majoritaire sans gagnant, pas de fausse victoire',()=>{
+ const {r,players,act}=salon(3)
+ act(0,'start')
+ act(2,'quit')
+ assert.equal(players[2].signal.kind,'giveup')
+ assert.equal(playPose(players[2]),'sad')
+ act(2,'vote','yes')
+ act(0,'vote','yes')
+ const result=view(r,players[0],r.start+510,6)
+ assert.equal(result.phase,'results')
+ assert.equal(finale(result),'cut')
+ assert.ok(result.passed)
+ assert.deepEqual(result.players.map(p=>resultPose(p,false)),['think','think','sad'])
 })

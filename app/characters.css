@@ -4,6 +4,18 @@
 .alien.badge {overflow:hidden;isolation:isolate;border-radius:50%}
 .alien.badge img {position:absolute;width:135%;max-width:none;left:-18%;top:-2%}
 .alien.badge:before {content:'';position:absolute;inset:5%;border-radius:50%;background:#29174c}
+.reactionFilm {display:block;position:absolute;inset:0;overflow:hidden;--playback:820ms;--cycles:1}
+.alien.badge .reactionFilm {width:135%;height:135%;left:-18%;top:-2%}
+.alien[data-pose=wow] .reactionFilm {--playback:1.13s}
+.alien[data-pose=win] .reactionFilm {--playback:1.21s;--cycles:infinite}
+.alien[data-pose=sad] .reactionFilm {--playback:1.73s;--cycles:infinite}
+.alien .reactionFilm img {position:static;max-width:none;width:calc(100% * var(--cells));height:100%;opacity:0;transform:translateX(calc(-400% / var(--cells)))}
+.alien .reactionFilm img[data-ready]{opacity:1}
+.alien:has(.reactionFilm img[data-ready])>.idleAlien{opacity:0;transition:opacity 36ms linear}
+@media(prefers-reduced-motion:no-preference){
+  .alien .reactionFilm img[data-ready=play]{animation:actFrames var(--playback) steps(var(--cells),jump-none) var(--cycles) both}
+}
+@keyframes actFrames{from{transform:translateX(0)}to{transform:translateX(calc(-100% + 100% / var(--cells)))}}
 .figurine {filter:drop-shadow(0 7px 3px #21103e5c)}
 .act .portrait {filter:drop-shadow(0 5px 1px #3514455c);animation:entrance .26s ease-out}
 @keyframes entrance {from {transform:translateY(6%);opacity:.2} to {transform:translateY(0);opacity:1}}
