@@ -66,11 +66,52 @@ Les règles se trouvent dans `game/engine.ts`. Le serveur traite chaque modifica
 
 Le salon expire après 24 heures d’inactivité. Les anciennes lignes sont purgées lors de la création de nouveaux salons. Les pseudonymes, réponses et compteurs de la partie restent séparés du code. Le navigateur mémorise le dernier pseudo, le personnage choisi, la préférence sonore et les statistiques cumulées des bilans affichés. Aucun traceur publicitaire n’est intégré au jeu.
 
-## Personnages et pupitres
+## L’enseigne et le plateau
+
+L’enseigne alterne deux impulsions et un reflet en 2,8 secondes. L’accueil charge d’abord le logo fixe, puis sa version animée de 56 images sur ordinateur ou de 42 images sur téléphone. Le petit logo du salon reste fixe. L’animation de l’enseigne et les séquences d’inclinaison des projecteurs ne sont pas téléchargées si le navigateur demande une réduction des mouvements ou l’économie de données.
+
+Les deux décors de `public/studio` partagent les mêmes gradins, le même sol réfléchissant et les mêmes couronnes lumineuses. Chaque projecteur pivote sur sa monture et s’incline au fil de 21 vues calculées dans Blender. Le faisceau suit la lentille. Le public et les lumières réagissent au lancement de la manche, aux trouvailles très rares et à la victoire.
+
+Les pupitres ont un écran cyan ou rose. Le pseudo s’y inscrit pendant la saisie et garde sa casse et ses accents. Le salon mesure le texte après le chargement de la police et ajuste les noms longs sans retirer de lettres. `game/nickname.ts` applique les mêmes règles à l’accueil et sur le serveur.
+
+### Refaire les rendus
+
+Les images sont déjà livrées. Pour les régénérer, utiliser Python 3 avec Shapely 2, Blender 4.5, Node.js 24 et les dépendances du projet. Les commandes suivantes utilisent un shell compatible avec Bash à la racine du dépôt.
+
+```sh
+python tools/marque.py work/forme.json
+render_part() {
+  blender --background --factory-startup --python-exit-code 1 --python tools/plateau.py -- "$@"
+}
+render_part --part logo --width 1664 --samples 48
+render_part --part logo --width 1056 --samples 24 --frames 56 --output work/pulse --png
+node tools/pulse.mjs work/pulse
+render_part --part arena --width 2560 --samples 116
+render_part --part vertical --width 1160 --samples 104
+render_part --part support --width 384 --samples 36
+for side in aqua rose
+do
+  render_part --part "$side" --width 1050 --samples 50
+done
+for fan in fan-a fan-b
+do
+  render_part --part "$fan" --width 264 --samples 40
+done
+for lamp in cyan pink
+do
+  render_part --part "$lamp" --width 512 --samples 38
+  render_part --part "$lamp" --width 384 --samples 22 --frames 21 --output work/tilt --png
+done
+node tools/optiques.mjs work/tilt
+```
+
+Pour sauvegarder la scène modifiable du logo avec ses images clés, lancer `render_part --part logo --width 2048 --samples 48 --png --save work/Green-Room-Logo.blend --save-only`. La boucle va de l’image 1 à l’image 56 à 20 images par seconde. L’image 57 reprend la pose initiale. La commande `node tools/pulse.mjs work/pulse work/Green-Room-Pulse.webp` exporte aussi la grande animation sur fond transparent.
+
+## Personnages
 
 Tu peux changer d’alien dans le salon et entre les manches, sans perdre tes points. La galerie indique les personnages déjà pris. Si deux amis choisissent le même personnage au même moment, le jeu propose au second de choisir un autre portrait pour rejoindre le salon.
 
-Les douze figurines et les deux pupitres sont modélisés et éclairés dans Blender 4.5 avec Cycles. Le jeu charge les rendus transparents de `public/cast` pour limiter les calculs sur mobile. Les personnages sont définis dans `game/cast.ts` et affichés par `app/Characters.tsx`. Pour conserver les choix et les salons existants, garder les identifiants et l’ordre du tableau. Ajouter les nouveaux personnages à la fin.
+Les douze figurines sont modélisées et éclairées dans Blender 4.5 avec Cycles. Le jeu charge les rendus transparents de `public/cast` pour limiter les calculs sur mobile. Les personnages sont définis dans `game/cast.ts` et affichés par `app/Characters.tsx`. Pour conserver les choix et les salons existants, garder les identifiants et l’ordre du tableau. Ajouter les nouveaux personnages à la fin.
 
 Les personnages clignent des yeux, tournent la tête et saluent avec des gestes propres à leur tenue. Pip peint avec son pinceau, Paprika ouvre sa pince et Mochi présente un cœur. Les mouvements du regard, du coude, du poignet et des accessoires sont animés dans Blender. Chaque boucle dure 3,2 secondes.
 
@@ -100,6 +141,6 @@ La validation ignore les accents, la ponctuation, la casse et les espaces. Elle 
 
 - Les listes de personnes combinent des entrées éditoriales et des sélections de noms publics de [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) sous CC0, selon la nationalité ou les professions renseignées et le nombre de liens linguistiques. Les compléments incluent des personnalités historiques et des noms de scène. Les extractions du 28 décembre 2026 élargissent les sélections aux personnes ayant moins de liens interlangues et renforcent les sélections francophones, notamment dans le cinéma, le sport, le livre et la chanson.
 - Les communes proviennent de l’[API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif/communes), données publiques françaises, extraction du 27 décembre 2026. Les noms identiques après normalisation ne comptent qu’une fois.
-- Les autres listes sont éditoriales. Le logo et le décor du plateau sont dessinés en SVG dans `app/Art.tsx` et `app/Stage.tsx`. Les figurines et les pupitres sont créés par `tools/studio.py`.
+- Les autres listes sont éditoriales. Le lettrage original est tracé par `tools/marque.py`. Le logo, les projecteurs, les pupitres, le public et le décor sont modélisés dans `tools/plateau.py`. Les douze candidats sont créés par `tools/studio.py`.
 - Les applaudissements, l’exclamation du public, le roulement et la transition sont des bruitages originaux générés avec Sound, découpés et ajustés pour le jeu. Les quatre extraits MP3 sont dans `public/sounds`. Les autres effets sont synthétisés avec Web Audio dans `app/showAudio.ts`.
-- Polices [Fredoka](https://fontsource.org/fonts/fredoka) et [Titan One](https://fontsource.org/fonts/titan-one), licences SIL OFL livrées dans `public/fonts`. Icônes Lucide.
+- Polices [Russo One](https://fontsource.org/fonts/russo-one) de Jovanny Lemonad et [Space Grotesk](https://fontsource.org/fonts/space-grotesk) de l’équipe Space Grotesk. Les fichiers WOFF2 et leurs licences SIL OFL se trouvent dans `public/fonts`. Icônes Lucide.

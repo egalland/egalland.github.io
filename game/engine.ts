@@ -3,6 +3,7 @@ import type { Action, Feedback, Participant, Rating, View } from './themes.ts'
 import { rate, type Prepared } from './rarity.ts'
 import { lookup, examples } from './validation.ts'
 import { cast, castIndex } from './cast.ts'
+import { nickname } from './nickname.ts'
 import { signalLife, success, type SignalKind } from './show.ts'
 
 export class RuleError extends Error {
@@ -31,9 +32,8 @@ function reserve(id:unknown, others:Player[]) {
   return index
 }
 export function admit(r:Room,cmd:Command,now:number){
-  const name = String(cmd.name??'').normalize('NFC').trim().replace(/ +/g,' ')
-  if(!/^[\p{L}\p{N}][\p{L}\p{N} ._’-]{0,15}$/u.test(name))
-    throw new RuleError('Choisis un pseudo de 1 à 16 caractères qui commence par une lettre ou un chiffre.')
+  const {name,error}=nickname(cmd.name)
+  if(error)throw new RuleError(error)
   const present = r.players.filter(p=>isHere(p,now))
   // Comme le pseudo, le personnage reste réservé pendant une brève déconnexion.
   const seats = r.players.filter(p=>!p.left)

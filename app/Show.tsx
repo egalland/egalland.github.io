@@ -1,6 +1,6 @@
 import {memo, useEffect, useRef, useState, type CSSProperties} from 'react'
 import {Clock3, Crown, Flag, Gem, Sparkles, Timer, Trophy, Volume2, VolumeX, Zap} from 'lucide-react'
-import {Alien, Podium} from './Characters'
+import {Alien, Podium, DisplayName} from './Characters'
 import {GOAL,theme,type Participant,type View} from '../game/themes.ts'
 import {playPose,resultPose,time,type Expression,type Moment,type SignalKind} from '../game/show.ts'
 import type {Show} from './useShow'
@@ -65,7 +65,7 @@ export function RoundIntro({room,count}:{room:View,count:number}){
     </div>
     {cast.length>2&&<div className="parade" style={{'--players':cast.length} as CSSProperties}>
       {cast.map((p,i)=><div className="entrant" key={p.id} style={{animationDelay:i*48+'ms'}}>
-        <Alien index={p.avatar} portrait/><b title={p.name}>{p.name}</b></div>)}
+        <Alien index={p.avatar} portrait/><b><DisplayName name={p.name}/></b></div>)}
     </div>}
     <div className="readyBanner">{room.players.find(p=>p.id===room.me)?.status==='waiting'?'En spectateur':'À vos claviers !'}</div>
   </section>
@@ -97,7 +97,7 @@ function Performer({player,other=false,cue}:{player:Participant,other?:boolean,c
     {cue&&<FlashBadge key={cue.at} cue={cue}/>}
     {cue&&['wow','win','yes'].includes(pose??'')&&<Sparks key={'s'+cue.at}/>}
     <div className="nameStrip" title={player.name}>
-      {player.rank===1&&<Crown/>}<b>{player.name}</b>
+      {player.rank===1&&<Crown/>}<b><DisplayName name={player.name}/></b>
       {other&&player.status!=='waiting'&&<span>{player.rank===1?'1er':player.count+'/10'}</span>}
     </div>
   </div>
@@ -171,12 +171,12 @@ export function Verdict({room,show}:{room:View,show:Show}){
     {focus&&<div className="lead"><Alien portrait index={focus.avatar} pose={resultPose(focus,!!winner)}/></div>}
     <div className="verdictText">
       <div className="eyebrow">{winner?<Trophy/>:<Flag/>}Manche {room.round} · {theme(room.topic)?.label}</div>
-      <h1>{winner?<><span>{winner.name}</span> {solo?'a trouvé les 10 !':'remporte la manche !'}</>:room.passed?'Manche passée':'Fin de la manche'}</h1>
+      <h1>{winner?<><DisplayName name={winner.name}/> {solo?'a trouvé les 10 !':'remporte la manche !'}</>:room.passed?'Manche passée':'Fin de la manche'}</h1>
       {winner?<div className="prizeLine"><strong>{winner.points} pts</strong>
         <span><Timer/>{time(winner.elapsed,true)}</span></div>:
         <p>Personne n’a trouvé les {GOAL} réponses.</p>}
     </div>
-    {runner&&<div className="runner"><Alien portrait index={runner.avatar} pose="sad"/><b title={runner.name}>{runner.name}</b></div>}
+    {runner&&<div className="runner"><Alien portrait index={runner.avatar} pose="sad"/><b><DisplayName name={runner.name}/></b></div>}
   </header>
 }
 

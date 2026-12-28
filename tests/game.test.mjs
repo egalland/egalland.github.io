@@ -7,6 +7,7 @@ import {bonus, valueOf} from '../game/themes.ts'
 import {commitRoom,prepareAnswer,closeCounts} from '../game/history.ts'
 import extra from '../game/data/ajouts.json' with {type:'json'}
 import {cast,castIndex} from '../game/cast.ts'
+import {nickname} from '../game/nickname.ts'
 import {finale,focusMoment,moments,playPose,remaining,resultPose,signalLife,success} from '../game/show.ts'
 import {admit,create,apply,view,refresh} from '../game/engine.ts'
 import {themes} from '../game/themes.ts'
@@ -46,11 +47,62 @@ test('les pseudos sont obligatoires et distincts, huit aliens différents par sa
  assert.equal(new Set(full.players.map(p=>p.avatar)).size,8)
  assert.throws(()=>admit(full.r,{name:'Trop'},100))
 })
-test('douze candidats avec leurs rendus et deux pupitres en WebP',()=>{
+test('le salon vérifie les pseudos comme le champ de saisie',()=>{
+ const {r}=salon(2)
+ for(const [text,reason] of [['  ','pseudo'],['-Zig','Commence'],['CapitaineCosmos!','« ! »'],['12345678901234567','16']]){
+   const {error}=nickname(text)
+   assert.ok(error.includes(reason))
+   assert.throws(()=>admit(r,{name:text},200),e=>e.message===error)
+ }
+ for(const name of ['  Ne\u0301bula   XY  ','CapitaineCosmos7','DJ_X-11','L’Orbite.2']){
+   const profile=nickname(name)
+   assert.equal(profile.error,'')
+   assert.equal(admit(r,{name},200).name,profile.name)
+ }
+ assert.equal(nickname('  Ne\u0301bula  XY  ').name,'Nébula XY')
+})
+const studioFile=key=>readFileSync(new URL('../public/studio/'+key+'.webp',import.meta.url))
+test('enseigne transparente, deux boucles de 2,8 s et un rendu fixe',async()=>{
+ const {default:sharp}=await import('sharp')
+ const still=await sharp(studioFile('logo')).metadata()
+ assert.deepEqual([still.width,still.height,still.hasAlpha],[1664,852,true])
+ for(const [key,w,h,frames] of [['pulse',832,426,56],['pulse-mini',520,266,42]]){
+   const data=studioFile(key)
+   const m=await sharp(data,{animated:true}).metadata()
+   assert.deepEqual([m.width,m.pageHeight,m.pages,m.hasAlpha,m.loop],[w,h,frames,true,0])
+   assert.equal(m.delay.reduce((a,b)=>a+b,0),2800)
+   if(key==='pulse-mini')assert.ok(data.length<1024*1024)
+   const snapshot=page=>sharp(data,{page}).resize(152).raw().toBuffer()
+   const first=await snapshot(0)
+   const beat=await snapshot(Math.round(frames*.1))
+   assert.ok(first.some((v,i)=>i%4===3&&v===0))
+   assert.ok(beat.reduce((n,v,i)=>n+Number(Math.abs(v-first[i])>19),0)>400)
+ }
+})
+test('deux cadrages du plateau, pupitres 3D et projecteurs inclinables',async()=>{
+ const {default:sharp}=await import('sharp')
+ for(const [key,w,h,alpha] of [
+   ['arena',2560,1440,false],['vertical',1160,1479,false],['aqua',1050,580,true],['rose',1050,580,true],
+   ['support',384,384,true],['cyan',512,512,true],['pink',512,512,true],
+   ['fan-a',264,264,true],['fan-b',264,264,true]
+ ]){
+   const m=await sharp(studioFile(key)).metadata()
+   assert.deepEqual([m.format,m.width,m.height,m.hasAlpha],['webp',w,h,alpha],key)
+ }
+ for(const color of ['cyan','pink']){
+   const data=studioFile(color+'-tilt')
+   const m=await sharp(data).metadata()
+   assert.deepEqual([m.width,m.height,m.hasAlpha],[21*280,280,true])
+   const frame=n=>sharp(data).extract({left:n*280,top:0,width:280,height:280}).resize(92).raw().toBuffer()
+   const a=await frame(0),b=await frame(20)
+   assert.ok(a.reduce((n,v,i)=>n+Number(Math.abs(v-b[i])>32),0)>900)
+ }
+})
+test('douze candidats avec leurs rendus en WebP',()=>{
  assert.equal(cast.length,12)
  assert.equal(new Set(cast.map(c=>c.id)).size,12)
  assert.equal(new Set(cast.map(c=>c.name)).size,12)
- for(const name of [...cast.map(c=>c.id),'aqua','rose']){
+ for(const {id:name} of cast){
    const bytes=readFileSync(new URL('../public/cast/'+name+'.webp',import.meta.url))
    assert.equal(bytes.toString('ascii',8,12),'WEBP')
    assert.equal(bytes.readUInt32LE(4)+8,bytes.length)

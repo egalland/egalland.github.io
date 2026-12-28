@@ -82,6 +82,28 @@ export const Alien=memo(function Alien({index,portrait=false,motion='mini',pose,
     </span>}
   </span>
 })
+// Préserve le pseudo entier même lorsque plusieurs pupitres se partagent
+// la largeur. L’élément intérieur garde sa largeur typographique naturelle.
+export const DisplayName=memo(function DisplayName({name}:{name:string}){
+  const inner=useRef<HTMLElement>(null)
+  useEffect(()=>{
+    const text=inner.current
+    const box=text?.parentElement
+    if(!text||!box)return
+    const fit=()=>{
+      if(inner.current!==text||!box.clientWidth)return
+      const x=Math.min(1,(box.clientWidth-1)/Math.max(text.offsetWidth,1))
+      text.style.transform='scale('+x+','+Math.max(.76,Math.sqrt(x))+')'
+    }
+    fit()
+    const observer=new ResizeObserver(fit)
+    observer.observe(box)
+    observer.observe(text)
+    return ()=>observer.disconnect()
+  },[name])
+  return <span className="displayName" title={name}><bdi ref={inner}>{name}</bdi></span>
+})
+
 export function Podium({index,nickname='',right=false}: {index:number,nickname?:string,right?:boolean}) {
   const character=cast[index]??cast[0]
   const label=nickname.trim()||character.name
@@ -91,8 +113,10 @@ export function Podium({index,nickname='',right=false}: {index:number,nickname?:
     if(!text)return
     const fit=()=>{
       if(nameplate.current!==text)return
-      const ratio=Math.min(1,280/Math.max(1,text.getComputedTextLength()))
-      text.setAttribute('transform','translate(150 0) scale('+ratio+' 1) translate(-150 0)')
+      const ratio=Math.min(1,289/Math.max(1,text.getComputedTextLength()))
+      // Les pseudos longs gardent leurs proportions et leur ligne médiane.
+      const height=Math.max(.76,Math.sqrt(ratio))
+      text.setAttribute('transform','translate(150 41) scale('+ratio+' '+height+') translate(-150 -41)')
     }
     fit()
     void document.fonts.ready.then(fit)
@@ -100,10 +124,10 @@ export function Podium({index,nickname='',right=false}: {index:number,nickname?:
   return <div className={'act '+(right?'right':'left')}>
     <div className="figurine">
       <Alien key={character.id} index={index} portrait motion="stage"/>
-      <img alt="" className="desk" width="960" height="576" src={right?'/cast/rose.webp':'/cast/aqua.webp'} draggable={false}/>
+      <img alt="" className="desk" width="1050" height="580" src={right?'/studio/rose.webp':'/studio/aqua.webp'} draggable={false}/>
     </div>
     <svg className="plate" viewBox="0 0 300 82" aria-hidden="true">
-      <text ref={nameplate} x="150" y="61" fill="currentColor" textAnchor="middle" fontFamily="Fredoka" fontWeight="650" fontSize="58">{label}</text>
+      <text ref={nameplate} x="150" y="60" fill="currentColor" textAnchor="middle" fontFamily="Russo One, sans-serif" fontWeight="400" fontSize="56">{label}</text>
     </svg>
   </div>
 }

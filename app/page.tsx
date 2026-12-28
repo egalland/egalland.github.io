@@ -1,13 +1,15 @@
 "use client"
 import { useState, useRef, useEffect, useCallback, type FormEvent } from "react"
-import { CircleHelp, BarChart3, UsersRound, Plus, Ticket, Check, Flag, SkipForward, X, LogOut, Trophy, DoorOpen, UserRound, LayoutGrid } from "lucide-react"
+import { CircleHelp, BarChart3, UsersRound, Plus, Ticket, Check, Flag, SkipForward, X, LogOut, Trophy, DoorOpen, ScanFace, LayoutGrid } from "lucide-react"
 import { Stage } from './Stage'
 import { Brand } from './Art'
 import { Podium, CharacterButton, Gallery, PrepareCast } from './Characters'
 import { cast, castIndex } from '../game/cast.ts'
+import { NAME_LIMIT, nickname } from '../game/nickname.ts'
 import './characters.css'
 import './rarity.css'
 import './show.css'
+import './studio.css'
 import {useShow,type Show} from './useShow'
 import {SoundButton,ShowLayer,RoundIntro,GameMarquee,ReactionLine,Rehearsal} from './Show'
 import { Lobby, Modal, Results, Rules, Scoreboard, Statistics, Topics, time, mean, type Send } from './Widgets'
@@ -195,9 +197,11 @@ export default function Game(){
     show.sound.play('select')
     close()
  }
+ const profile=nickname(name)
+ const available=NAME_LIMIT-name.length
  function enter(e:FormEvent){
     e.preventDefault()
-    if(!name.trim()){setError('Il te faut un pseudo pour jouer !');nameInput.current?.focus();return}
+    if(profile.error){setError(profile.error);nameInput.current?.focus();return}
     if(joining&&code.length!==6){setError('Le code du salon contient six caractères.');codeInput.current?.focus();return}
     void transmit(joining?'join':'create',{name,character:cast[avatar].id,code})
  }
@@ -222,18 +226,26 @@ export default function Game(){
     <h1><Brand/></h1>
     <div className="tagline"><span>1 thème</span><b>✦</b><span>10 réponses</span><b>✦</b><span>2 à 8 joueurs</span></div>
     <div className="cast" aria-hidden="true">
-     <Podium index={avatar} nickname={name}/>
-     <div className="duel">VS</div>
+     <Podium index={avatar} nickname={profile.name}/>
+     <div className="duel"><span>VS</span></div>
      <Podium index={avatar===1?0:1} right/>
     </div>
     <form className="panel signin" onSubmit={enter} noValidate>
-      <label htmlFor="nickname">Ton pseudo</label>
+      <label htmlFor="nickname">
+       Ton pseudo<i aria-hidden="true"/>
+       <span className="capacity" aria-hidden="true">
+        {available===0?NAME_LIMIT+' / '+NAME_LIMIT:available+(available===1?' restant':' restants')}
+       </span>
+      </label>
       <div className="nameBox">
-       <UserRound className="userIcon" size={23} strokeWidth={2.6}/><input ref={nameInput} id="nickname" autoComplete="nickname" spellCheck={false} required maxLength={16} placeholder="Entre ton pseudo" value={name} onChange={e=>{setName(e.target.value);setError('')}}/>
+       <ScanFace className="userIcon" size={25} strokeWidth={2.1}/>
+       <input ref={nameInput} id="nickname" autoComplete="nickname" spellCheck={false} required maxLength={NAME_LIMIT}
+        aria-invalid={!!error&&error===profile.error} aria-describedby={error&&!modal&&error===profile.error?'entry-error':undefined}
+        placeholder="Entre ton pseudo" value={name} onChange={e=>{setName(e.target.value);setError('')}}/>
       </div>
       {joining&&<><label htmlFor="room-code">Code du salon</label><div className="nameBox codeBox"><Ticket/><input id="room-code" ref={codeInput} placeholder="ABC123" spellCheck={false} required autoComplete="off" maxLength={6} value={code} onChange={e=>{setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));setError('')}}/></div></>}
       <CharacterButton index={avatar} open={pickCharacter} disabled={busy}/>
-      {error&&!modal&&<div className="err" role="alert">{error}</div>}
+      {error&&!modal&&<div className="err" role="alert" id="entry-error">{error}</div>}
       <button className="btn green" disabled={busy} type="submit">{joining?<DoorOpen/>:<Plus strokeWidth={3.5}/>} {busy?'Connexion…':joining?'Rejoindre le salon':'Créer un salon'}</button>
       {joining?<button className="back" type="button" onClick={()=>{setJoining(false);setError('');history.replaceState(null,'','/')}}>Retour à l’accueil</button>:
       <button className="btn violet" type="button" disabled={busy} onClick={()=>{setJoining(true);setError('');setTimeout(()=>(name.trim()?codeInput:nameInput).current?.focus(),20)}}><UsersRound/> Rejoindre un salon</button>}

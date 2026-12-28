@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#381c66"/><g stroke="#9aed42" stroke-width="6"><path d="M40 43 23 14M60 43 77 14"/><circle cx="23" cy="14" r="5" fill="#fff99e"/><circle cx="77" cy="14" r="5" fill="#fff99e"/></g><rect x="10" y="27" width="80" height="64" rx="30" fill="#aff643"/><g fill="#281441"><ellipse cx="34" cy="54" rx="9" ry="13"/><ellipse cx="66" cy="54" rx="9" ry="13"/><path d="M35 73Q50 78 65 73Q50 93 35 73"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Green Room</title>
+  <defs>
+    <linearGradient id="acid" x2=".28" y2="1">
+      <stop stop-color="#f0ffa8"/><stop offset=".39" stop-color="#baff52"/><stop offset="1" stop-color="#64ed17"/>
+    </linearGradient>
+    <linearGradient id="ring">
+      <stop stop-color="#65faff"/><stop offset=".5" stop-color="#8683ff"/><stop offset="1" stop-color="#fa69c4"/>
+    </linearGradient>
+    <path id="g" d="M109 39H72V33H40L37 36V85L40 88H73V75H56V52H109V100L88 120H20L0 100V23L24 0H92L109 18Z"/>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="25" fill="#060824"/>
+  <ellipse cx="50" cy="52" rx="50" ry="15" transform="rotate(-27 50 52)" fill="none" stroke="url(#ring)" stroke-width="4"/>
+  <g transform="translate(22 19) skewX(-9) rotate(-4) scale(.58 .55)" stroke-linejoin="round">
+    <use href="#g" y="7" stroke-width="15" stroke="#010d35" fill="#132153"/>
+    <use href="#g" y="6" stroke-width="8" stroke="#3276fe" fill="#124b89"/>
+    <use href="#g" stroke="url(#acid)" stroke-width="6" fill="url(#acid)"/>
+  </g>
+  <path fill="#fcffeb" d="m88 9 2 7 6 2-6 2-2 7-2-7-7-2 7-2z"/>
+</svg>

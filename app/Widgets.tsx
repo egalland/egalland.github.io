@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react'
 import { Check, X, Trophy, Clock, Target, Flag, Zap, Swords, Search, Shuffle, ChevronDown, Crown, UsersRound, ListChecks, Award, Copy, Link2, BarChart3, Timer, LayoutGrid, Gem } from 'lucide-react'
-import { Alien } from './Characters'
+import { Alien, DisplayName } from './Characters'
 import {playPose,resultPose,time} from '../game/show.ts'
 import type {Show} from './useShow'
 import {Verdict} from './Show'
@@ -97,7 +97,15 @@ export function Lobby({room,pick,send,busy,pickCharacter}:{room:View,pick:()=>vo
    </div>
    {fallback&&<input className="fallback" aria-label="Invitation à copier" readOnly value={fallback} onFocus={e=>e.target.select()}/>}
    <div className="tableWrap"><div className="eyebrow">Sur le plateau · {players.length}/8</div>
-   <div className="players">{players.map(p=><div className="contestant" key={p.id}><Alien portrait index={p.avatar}/><span className="nameTag">{room.host===p.id&&<Crown size={16}/>}{p.name}{p.id===room.me?' (toi)':''}</span></div>)}
+   <div className="players">{players.map(p=>
+     <div className="contestant" key={p.id}>
+       <Alien portrait index={p.avatar}/>
+       <span className="nameTag">
+        {room.host===p.id&&<Crown size={17} aria-label="Hôte"/>}
+        <DisplayName name={p.name}/>
+        {p.id===room.me&&<span className="you">Toi</span>}
+       </span>
+     </div>)}
    {players.length<2&&<div className="contestant extra"><span><UsersRound size={32}/>En attente d’amis</span></div>}</div></div>
    <button className="lobbyChange" onClick={pickCharacter} disabled={busy} aria-haspopup="dialog"><LayoutGrid size={18}/>Changer d’alien</button>
    <Setup room={room} pick={pick} send={send} busy={busy}/>
@@ -110,7 +118,7 @@ export function Scoreboard({room,me,show}:{room:View,me:Participant,show:Show}){
    {sorted.map(p=>{
      const cue=show.live.find(c=>c.playerId===p.id)
      return <div key={p.id} data-kind={cue?.kind} className={'player'+(me.id===p.id?' self':'')}>
-     <Alien index={p.avatar} pose={playPose(p,cue)} stamp={p.rank===1?undefined:cue?.at}/><div className="who"><b>{p.name}{me.id===p.id?' (toi)':''}</b>
+     <Alien index={p.avatar} pose={playPose(p,cue)} stamp={p.rank===1?undefined:cue?.at}/><div className="who"><b><DisplayName name={p.name}/>{me.id===p.id&&<span className="you">Toi</span>}</b>
       {p.status==='playing'?<div className="ticks">{Array.from({length:10},(_,i)=><i key={i} className={i<p.count?'on':''}/>)}</div>:<small>{status(p)}</small>}
      </div><div className="num" key={p.points}><b>{p.count}/10</b><small>{p.points} pts</small></div>
    </div>})}
@@ -132,7 +140,7 @@ function Detail({room,player:p,me,overall}:{room:View,player:Participant,me:bool
  return <details className={'resultRow'+(me?' self':'')}>
   <summary>
    <Alien index={p.avatar} pose={overall?undefined:resultPose(p,room.players.some(q=>q.rank===1))}/>
-   <div className="who"><b>{p.name}{me?' (toi)':''}</b><small>{overall?p.total.wins+' victoire'+(p.total.wins===1?'':'s'):status(p)}</small></div>
+   <div className="who"><b><DisplayName name={p.name}/>{me&&<span className="you">Toi</span>}</b><small>{overall?p.total.wins+' victoire'+(p.total.wins===1?'':'s'):status(p)}</small></div>
    <div className="fig"><b>{overall?p.total.valid:p.count+'/10'}</b><small>Réponses</small></div>
    <div className="fig"><b>{time(overall?p.total.ms:p.elapsed,true)}</b><small>Temps</small></div>
    <div className="fig avg"><b>{overall?mean(p.total.ms,p.total.valid):mean(p.elapsed,p.count)}</b><small>Par réponse</small></div>
