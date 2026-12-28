@@ -1,6 +1,12 @@
 /* Même barre et mêmes zones tactiles dans les quatre parcours. */
+:root{--portfolio-bar-height:64px}
+@media screen{
+ /* Le focus dans la barre ne doit pas faire défiler le projet déjà atteint. */
+ html[data-theme=curseurs] body{padding-top:var(--portfolio-bar-height)}
+ header.portfolio-bar.nav{position:fixed;inset:0 0 auto}
+}
 header.portfolio-bar{
- --bar-height:64px; --bar-inset:clamp(16px,3vw,48px); --ink:#f3f4f7; --teal:#a1f7e7;
+ --bar-height:var(--portfolio-bar-height); --bar-inset:clamp(16px,3vw,48px); --ink:#f3f4f7; --teal:#a1f7e7;
  box-sizing:border-box; width:100%; min-width:0; height:var(--bar-height);
  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center;
  gap:12px; padding:0 var(--bar-inset); margin:0;
@@ -84,7 +90,8 @@ header.portfolio-bar{
  .portfolio-bar .bar-actions .bar-path{order:1}
 }
 @media(max-width:720px),(max-height:490px){
- header.portfolio-bar{--bar-height:54px;--bar-inset:max(8px,env(safe-area-inset-left));gap:5px}
+ :root{--portfolio-bar-height:54px}
+ header.portfolio-bar{--bar-inset:max(8px,env(safe-area-inset-left));gap:5px}
  .portfolio-bar .bar-brand span{display:none}
  .portfolio-bar .bar-brand b{font-size:27px}
  .portfolio-bar .project-finder{margin-left:36px}

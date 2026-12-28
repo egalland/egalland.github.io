@@ -22,8 +22,10 @@ function jump(step){
  status();
  const handled=!window.dispatchEvent(new CustomEvent('findproject',{cancelable:true,detail:anchor}));
  if(!handled){
-  if(location.hash!=='#'+anchor)location.hash=anchor;
-  else window.dispatchEvent(new HashChangeEvent('hashchange'));
+  // Une navigation native vers un fragment enlèverait le focus de la recherche.
+  const oldURL=location.href;
+  if(location.hash!=='#'+anchor)history.pushState(null,'','#'+anchor);
+  window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:location.href}));
  }
 }
 function close(){

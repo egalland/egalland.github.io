@@ -72,7 +72,7 @@ export const selectionLinkHtml='<form class="project-finder" role="search" aria-
  '<span class="find-matches" role="status"></span><button type="button" class="find-prev" aria-label="Résultat précédent">↑</button>'+
  '<button type="submit" class="find-next" aria-label="Aller au projet suivant">↓</button>'+
   '<button type="button" class="find-close" aria-label="Fermer la recherche" title="Fermer la recherche">×</button></form>';
-export const selectionHtml='<script type="module" src="/portfolio-assets/selection.mjs?v=nav2"></script>';
+export const selectionHtml='<script type="module" src="/portfolio-assets/selection.mjs?v=nav3"></script>';
 
 function card(p){
  const picture=p.cover?'<img loading="lazy" decoding="async" alt="" src="'+esc(p.cover)+'">':icon(p.icon);

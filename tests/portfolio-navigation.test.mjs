@@ -102,3 +102,33 @@ test('Les commandes du panorama sont accessibles hors du repère graphique',()=>
  assert.ok(tour.includes('class="room-pan-hint" aria-hidden="true"'));
  assert.ok(tour.includes('<main class="dossier-layout">'));
 });
+
+test('La recherche 3D enchaîne les résultats sans lancer la navigation native du navigateur',()=>{
+ const control=()=>{
+  const attrs={},listeners={};
+  return {value:'',getAttribute:key=>attrs[key],setAttribute:(k,v)=>{attrs[k]=v},
+   addEventListener:(name,fn)=>{listeners[name]=fn},
+   send:(name,values={})=>listeners[name]({preventDefault(){},stopPropagation(){},...values})};
+ };
+ const form=control(),controls={};
+ form.querySelector=selector=>controls[selector]??=control();
+ const url=new URL('https://example.test/?theme=points');
+ const events=[];
+ const context=vm.createContext({
+  searchProjects,
+  location:{get href(){return url.href},get hash(){return url.hash}},
+  history:{pushState:(_data,_name,hash)=>{url.hash=hash}},
+  document:{querySelector:()=>form},
+  CustomEvent:class {constructor(type,values){this.type=type;Object.assign(this,values)}},
+  HashChangeEvent:class {constructor(type,values){this.type=type;Object.assign(this,values)}},
+  window:{dispatchEvent(event){if(event.type==='hashchange')events.push(event.newURL);return true}}
+ });
+ vm.runInContext(read('portfolio-assets/selection.mjs').replace(/^import .*?;/,''),context);
+ controls['.find-space'].send('click');
+ assert.equal(url.hash,'#koban');
+ form.send('submit');
+ assert.equal(url.hash,'#green-room');
+ controls['.find-prev'].send('click');
+ assert.equal(url.hash,'#koban');
+ assert.deepEqual(events,['koban','green-room','koban'].map(id=>'https://example.test/?theme=points#'+id));
+});
