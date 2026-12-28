@@ -1,6 +1,9 @@
 import {memo, useEffect, useRef, useState, type CSSProperties} from 'react'
 import {Clock3, Crown, Flag, Gem, Sparkles, Timer, Trophy, Volume2, VolumeX, Zap} from 'lucide-react'
 import {Alien, Podium, DisplayName} from './Characters'
+import {Buzzer,ReadyDesk} from './Buzzer'
+import {cast} from '../game/cast.ts'
+import {verdict,type Attempt} from '../game/buzzer.ts'
 import {GOAL,theme,type Participant,type View} from '../game/themes.ts'
 import {playPose,resultPose,time,type Expression,type Moment,type SignalKind} from '../game/show.ts'
 import type {Show} from './useShow'
@@ -33,9 +36,9 @@ const Confetti=memo(function Confetti({full}:{full:boolean}){
 
 export function ShowLayer({room,show}:{room:View,show:Show}){
   const {cue,started,reveal,winner}=show
-  const results=room.phase==='results'
+  const results=room.phase==='results'&&!show.ending
   const line=room.round+'-'+room.phase
-  const fireworks=results?reveal&&!!winner:cue?.kind==='win'||cue?.kind==='jackpot'||cue?.kind==='finish'
+  const fireworks=results?reveal&&!!winner:!show.ending&&(cue?.kind==='win'||cue?.kind==='jackpot'||cue?.kind==='finish')
   return <div className="showLayer" aria-hidden="true">
     {reveal&&room.phase!=='lobby'&&<div className="wipe" key={line}><b/><i/></div>}
     {cue&&<div className="edgeLights" data-kind={cue.kind} key={'light'+cue.playerId+cue.at}/>}
@@ -48,6 +51,7 @@ export function RoundIntro({room,count}:{room:View,count:number}){
   const topic=theme(room.topic)!
   const cast=room.players.filter(p=>p.status!=='waiting')
   return <section className={'roundIntro'+(cast.length>2?' groupIntro':'')} aria-label="Lancement de la manche">
+    <ReadyDesk avatars={cast.map(p=>p.avatar)}/>
     <div className="takeTitle">
       <div className="onSet"><i/>Manche {room.round}</div>
       <h1>{topic.label}</h1>
@@ -89,17 +93,56 @@ const Sparks=memo(function Sparks(){
   </span>
 })
 
-function Performer({player,other=false,cue}:{player:Participant,other?:boolean,cue?:Moment}){
-  const pose=playPose(player,cue)
-  return <div className={'performer'+(other?' other':'')+(player.rank===1?' first':'')} data-kind={cue?.kind}>
-    <div className="halo"/>
-    <Alien portrait index={player.avatar} pose={pose} stamp={player.rank===1?undefined:cue?.at}/>
+function Contestant({player:p,other,show,small,attempt,right,position}:{
+  player:Participant,other:boolean,show:Show,small:boolean,attempt?:Attempt,right:boolean,position:number
+}){
+  const cue=show.live.find(c=>c.playerId===p.id)
+  const pose=playPose(p,cue)
+  const status=p.rank?p.rank===1?'1er':p.rank+'e':p.status==='gaveup'?'Abandon':
+    !p.connected||p.status==='left'?'Hors ligne':p.vote?'Vote':!other?'Toi':''
+  const resultSound=other?(cue?.kind==='win'&&!show.ending?'rival':undefined):
+    show.ending?'correct':cue?.kind
+  return <section className={'station'+(other?' other':' self')+(p.rank===1?' first':'')}
+      data-kind={cue?.kind} data-side={right?'right':'left'} data-place={position}
+      aria-label={p.name+(other?'':' (toi)')} style={{order:position}}>
+    <Buzzer avatar={p.avatar} name={p.name} pose={pose} right={right} small={small}
+      attempt={other?undefined:attempt} cue={cue} sound={!other||resultSound?show.sound:undefined} resultSound={resultSound}/>
     {cue&&<FlashBadge key={cue.at} cue={cue}/>}
     {cue&&['wow','win','yes'].includes(pose??'')&&<Sparks key={'s'+cue.at}/>}
-    <div className="nameStrip" title={player.name}>
-      {player.rank===1&&<Crown/>}<b><DisplayName name={player.name}/></b>
-      {other&&player.status!=='waiting'&&<span>{player.rank===1?'1er':player.count+'/10'}</span>}
+    <div className="scoreLine">
+      <div className="scoreDigits">
+        {status&&<span className="seatStatus">{p.rank===1&&<Crown size={14}/>}{status}</span>}
+        <span className="progressText">{p.count}<small>/{GOAL}</small></span>
+        <b key={p.points}>{p.points} <small>pts</small></b>
+      </div>
+      <span className="chargeRail" aria-hidden="true">{Array.from({length:GOAL},(_,i)=>
+        <i key={i} className={p.count>i?'lit':''}/>)}</span>
     </div>
+  </section>
+}
+
+function AirClock({round,stamp}:{round:number,stamp:string}){
+  return <div className="airClock">
+    <span>Manche {round}</span>
+    <b><Clock3 size={17} strokeWidth={2.6}/>{stamp}</b>
+  </div>
+}
+
+// Attribution fixe pendant toute la manche. Les points changent sur place,
+// sans déplacer un candidat lorsqu'un autre répond ou que le classement bouge.
+export function GameStage({room,me,show,stamp,attempt}:{
+  room:View,me:Participant,show:Show,stamp:string,attempt?:Attempt
+}){
+  const seats=[me,...room.players.filter(p=>p.id!==me.id)].filter(p=>p.status!=='waiting')
+  return <div className="candidates" data-size={seats.length}>
+    {[0,1].map(side=>{
+      const wing=seats.filter((_,i)=>seats.length===3?Number(i>0)===side:i%2===side)
+      return wing.length>0?<div key={side} className={'wingSeats '+(side?'eastWing':'westWing')} data-size={wing.length}>
+        {wing.map(p=><Contestant key={p.id} other={p.id!==room.me} player={p} right={!!side}
+          show={show} small={wing.length>1} attempt={attempt} position={seats.indexOf(p)+1}/>)}
+      </div>:null
+    })}
+    {seats.length<=2&&<AirClock round={room.round} stamp={stamp}/>}
   </div>
 }
 
@@ -119,32 +162,17 @@ function useImpact(kind?:SignalKind,id?:number){
   return ref
 }
 
-export function GameMarquee({room,me,show,stamp}:{room:View,me:Participant,show:Show,stamp:string}){
-  const {live,cue}=show
-  const others=room.players.filter(p=>p.id!==me.id&&p.status!=='waiting'&&p.status!=='left')
-  const recent=live.filter(c=>others.some(p=>p.id===c.playerId))
-  const rivalEvent=recent.find(c=>c.kind==='win')??recent[0]
-  const rival=others.find(p=>p.id===rivalEvent?.playerId)??others.sort((a,b)=>b.points-a.points)[0]
+export function GameMarquee({room,show,stamp}:{room:View,show:Show,stamp:string}){
   const topic=theme(room.topic)!
-  const impact=useImpact(cue?.kind,cue?.at)
-  return <>
-    <div className="broadcastHead" ref={impact}>
-      <Performer player={me} cue={live.find(c=>c.playerId===me.id)}/>
-      <div className="broadcastTitle">
-        <div className="gameHeading">
-          <span className="eyebrow">Manche {room.round}</span>
-          <b className="timer"><Clock3 size={16}/>{stamp}</b>
-        </div>
-        <h1>{topic.label}</h1>
-      </div>
-      {rival?<Performer key={rival.id} player={rival} other cue={rivalEvent}/>:
-      <div className="soloDial" style={{'--filled':me.count*36+'deg'} as CSSProperties}>
-        <span><Trophy/><strong key={me.points}>{me.points}</strong><b>points</b></span>
-      </div>}
+  const impact=useImpact(show.cue?.kind,show.cue?.at)
+  const rival=show.live.find(e=>e.kind==='win'&&e.playerId!==room.me)
+  return <header className="questionBoard">
+    <AirClock round={room.round} stamp={stamp}/>
+    <div ref={impact}>
+      <h1>{topic.label}</h1>
+      <p className="hint">{rival?<strong className="raceResult" role="status"><Crown/>{show.winner?.name} a trouvé les 10 !</strong>:topic.hint}</p>
     </div>
-    <p className="hint">{rivalEvent?.kind==='win'&&rival?
-      <strong className="raceResult" role="status"><Crown/>{rival.name} a trouvé les 10 !</strong>:topic.hint}</p>
-  </>
+  </header>
 }
 
 export function ReactionLine({cue}:{cue?:Moment}){
@@ -194,7 +222,8 @@ export function Rehearsal({index,show}:{index:number,show:Show}){
     <h3 id="sampleLabel" className="eyebrow"><Sparkles size={16}/>Teste les réactions</h3>
     <div className="demoSet" ref={impact} data-kind={kind}>
       <div className="discoFan"/>
-      <Alien portrait index={index} pose={choice?.[2]} stamp={sample?.serial}/>
+      <Buzzer avatar={index} name={cast[index]?.name??cast[0].name} pose={choice?.[2]} small sound={show.sound}
+        cue={kind&&sample?{kind,at:sample.serial}:undefined} resultSound={kind==='win'?'champion':kind}/>
       {sample&&kind&&<>
         {kind!=='wrong'&&kind!=='unsure'&&kind!=='giveup'&&<Sparks key={sample.serial}/>}
         <div className="demoCaption" key={sample.serial+'caption'}>{choice?.[0]}</div>
@@ -202,9 +231,9 @@ export function Rehearsal({index,show}:{index:number,show:Show}){
       <SoundButton show={show}/>
     </div>
     <div className="demoKeys">
-      {samples.map(([label,action],i)=><button type="button" key={label} aria-pressed={sample?.n===i} onClick={()=>{
+      {samples.map(([label,action],i)=><button type="button" key={label} data-verdict={verdict(action)} aria-pressed={sample?.n===i} onClick={()=>{
         show.sound.stop()
-        show.sound.play(action==='win'?'champion':action==='giveup'?'defeat':action)
+        if(action==='giveup')show.sound.play('defeat')
         setSample(s=>({n:i,serial:1+(s?.serial??0)}))
       }}>{label}</button>)}
     </div>

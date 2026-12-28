@@ -16,6 +16,23 @@
   .alien .reactionFilm img[data-ready=play]{animation:actFrames var(--playback) steps(var(--cells),jump-none) var(--cycles) both}
 }
 @keyframes actFrames{from{transform:translateX(0)}to{transform:translateX(calc(-100% + 100% / var(--cells)))}}
+/* Les gros plans utilisent quatre colonnes pour limiter le côté de la
+   texture à 1 600 pixels. Un déplacement horizontal par ligne. */
+.reactionFilm picture{display:contents}
+.alien .reactionFilm img[data-grid=large]{
+  width:400%;height:calc(100% * var(--rows));transform:none;translate:0 calc(-100% / var(--rows));
+  --passes:var(--rows)
+}
+.alien:is([data-pose=win],[data-pose=sad]) .reactionFilm img[data-grid=large]{--passes:infinite}
+@media(prefers-reduced-motion:no-preference){
+ .alien .reactionFilm img[data-grid=large][data-ready=play]{
+   animation:closeRow calc(var(--playback) / var(--rows)) steps(4,jump-none) var(--passes) both,
+     closeGrid var(--playback) steps(var(--rows),jump-none) var(--cycles) both
+ }
+}
+@keyframes closeRow{from{transform:translateX(0)}to{transform:translateX(-75%)}}
+@keyframes closeGrid{from{translate:0 0}to{translate:0 calc(-100% + 100% / var(--rows))}}
+.liveDesk .alien:has(.reactionFilm img[data-ready])>.idleAlien{transition:none}
 .figurine{filter:drop-shadow(0 6px 6px #03092b7a)}
 .act .portrait{filter:drop-shadow(0 5px 4px #090f447a);animation:entrance .26s ease-out}
 @keyframes entrance{from{transform:translateY(6%);opacity:.2}to{transform:translateY(0);opacity:1}}

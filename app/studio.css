@@ -27,9 +27,11 @@
 .rig img,.pivot,.barrel{display:block;position:absolute;inset:0;width:100%;height:100%}
 .pivot{transform:rotate(-28deg);animation:searchlight var(--sweep) var(--offset) ease-in-out alternate infinite}
 .barrel{overflow:hidden;filter:drop-shadow(0 5px 10px #02061d96)}
-.barrel img[data-tilt]{max-width:none;width:2100%;animation:tilt 2.55s steps(21,jump-none) var(--offset) alternate infinite}
+.barrel img[data-tilt]{object-fit:cover;object-position:0 50%;animation:tilt 2.55s steps(21,jump-none) var(--offset) alternate infinite}
 .barrel:has([data-tilt])~:is(.lens,.lightPath){animation:focal 2.55s linear var(--offset) alternate infinite}
-@keyframes tilt{from{transform:translateX(0)}to{transform:translateX(calc(-2000% / 21))}}
+/* Garder la fenêtre de la lentille fixe pendant le pivot de la lyre.
+   Une position discrète correspond exactement à un angle de la planche. */
+@keyframes tilt{from{object-position:0 50%}to{object-position:100% 50%}}
 @keyframes focal{0%{top:81.48%}50%{top:78.56%}100%{top:74.78%}}
 .lens,.lightPath{position:absolute;left:50%;top:78.56%;pointer-events:none}
 .lens{width:93%;height:62%;transform:translate(-50%,-50%);mix-blend-mode:screen;background:radial-gradient(closest-side,white 9%,rgba(var(--tint),.82) 23%,rgba(var(--tint),.44) 53%,rgba(var(--tint),0))}
@@ -115,18 +117,17 @@
 /* Même langage lumineux dans le salon, le compte à rebours et le palmarès. */
 .lobby .contestant,.runner,.entrant{--neon:#70eaff}
 .lobby .contestant:nth-child(even),.runner:nth-child(even),.entrant:nth-child(even){--neon:#ff85d9}
-.lobby .contestant .nameTag,.entrant b,.runner b,.performer .nameStrip{
+.lobby .contestant .nameTag,.entrant b,.runner b{
   border-radius:8px;border:1px solid var(--neon);
   font-family:var(--head);font-weight:400;color:#fff;
   background:linear-gradient(180deg,#172748,#060c24 63%,#111439);
   box-shadow:inset 0 1px #ffffff38,0 0 0 2px #030921,0 2px 6px #050921;
   text-shadow:0 0 8px color-mix(in srgb,var(--neon),transparent 40%)
 }
-.performer .nameStrip b{font-weight:400;min-width:0}
 .lobby .lobbyChange,.textBtn.pass,.picker,.tile,.waiting{border-radius:11px;background:linear-gradient(135deg,#253861,#222355);border:1px solid #728adc;color:#f4f8ff;box-shadow:inset 0 1px #cbd9ff36}
 .tile.chosen,.pass.chosen,.tabs .chosen{color:var(--lime);border-color:#a1ef63;background:#152b45}
 .setup{border-color:#5569a675}
-.invite,.search,.statGrid>div,.timer,.voteNotice,.examples,.tabs,.player,.resultRow{background:#070e2c;border-radius:12px;box-shadow:inset 0 2px 4px #01041670,0 1px #7786cc47}
+.invite,.search,.statGrid>div,.voteNotice,.examples,.tabs,.resultRow{background:#070e2c;border-radius:12px;box-shadow:inset 0 2px 4px #01041670,0 1px #7786cc47}
 .eyebrow,.picker svg:first-child{color:var(--aqua)}
 .code,.choices h3,.rules p,.confirm p,.detailBody,.statGrid span,.who small,.fig small,.num small,.tabs button{color:#d2daf8}
 .dialog::backdrop{background:#030621c9;backdrop-filter:blur(7px)}
@@ -139,9 +140,9 @@
 .castCard.selected,.castCard.selected:not(:disabled):hover{box-shadow:0 0 0 2px #071028,0 0 15px #8afc5538}
 .castLabel{background:#060d2ceb}
 .slots li{border-color:#5361a1;background:#0b0f2a88}
-.slots li span,.ticks i{background:#354575;color:#e3e7ff}
+.slots li span{background:#354575;color:#e3e7ff}
 .slots .filled{background:#192958}
-.player.self,.resultRow.self{background:#1b3061;border-color:#639aff}
+.resultRow.self{background:#1b3061;border-color:#639aff}
 .who b{font:400 1rem/1.2 var(--head)}
 .answer input:focus-visible{outline:2px solid var(--aqua);outline-offset:1px}
 
@@ -301,15 +302,14 @@
 
 /* Les noms restent sur une seule ligne. La couronne et le repère personnel
    sont hors du flux de la plaque pour aligner les bustes dans le salon. */
-.displayName,.nameStrip .displayName{
+.displayName{
   display:flex;align-items:center;justify-content:center;min-width:0;max-width:100%;
   line-height:1.26;overflow:hidden;font-size:inherit;color:inherit
 }
 .displayName bdi{flex:none;white-space:nowrap;transform-origin:center}
 .verdict h1 .displayName{display:flex;padding-block:.035em}
-.performer .nameStrip>span{flex:none}
 .lobby .contestant .nameTag{width:100%;margin-top:-4px;padding:7px 6px}
-.lobby .contestant .nameTag svg,.performer.first .nameStrip>svg{
+.lobby .contestant .nameTag svg{
   position:absolute;top:-11px;left:-7px;transform:rotate(-15deg);
   filter:drop-shadow(0 1px 2px var(--black));fill:#ffcb35;stroke:#fff29c
 }
@@ -332,10 +332,7 @@
   .lobby .contestant{padding-inline:1px}
   .lobby .players{align-items:flex-end;column-gap:17px;row-gap:12px}
   .lobby .contestant.extra{align-self:stretch}
-  .performer:not(.other) .nameStrip{margin-inline:-9%;padding-inline:3px}
-  .performer.other .nameStrip{padding-inline:2px}
   .nameTag .you{right:-2px;top:-9px;font-size:.58rem}
-  .performer.first .nameStrip>svg{width:13px;height:13px;top:-8px;left:-4px}
 }
 /* Au premier rang, les deux silhouettes sont éclairées à contre-jour. */
 .frontRow{position:absolute;bottom:0;left:0;width:min(25vw,43vh);height:0;filter:blur(.75px);--hop:4%;--tempo:4.2s}

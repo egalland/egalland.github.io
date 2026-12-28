@@ -18,6 +18,8 @@ Le temps individuel s’arrête à la dixième réponse, à l’abandon ou à la
 Ouvre **Règles du jeu → Teste les réactions** sur l’accueil pour essayer le personnage sélectionné. Les six boutons rejouent un geste et son bruitage, sans créer de salon ni toucher aux statistiques.
 
 - Le décompte démarre à l’heure annoncée par le salon. Les projecteurs balayent le plateau, le public s’anime et un roulement de tambour accompagne le départ.
+- Sur ordinateur, les aliens encadrent la zone des réponses. Sur téléphone, les pupitres prennent place au-dessus de la saisie. Les noms, les scores et les dix segments de progression restent liés à chaque candidat.
+- Appuie sur Entrée ou touche la coche. Ton alien frappe son buzzer. La main reste sur le bouton pendant la vérification. La coche verte confirme une nouvelle réponse et la croix rouge indique un refus, y compris si le mot est déjà dans ta liste ou s’il est ambigu. Le jeu précise la raison sous le champ.
 - Ton alien salue chaque bonne réponse. Les séries et la neuvième réponse ont un signal particulier. Les yeux étoilés annoncent un mot rare. Un mot très rare déclenche aussi une exclamation du public et des confettis.
 - Une erreur déclenche une grimace et un bref tremblement du bandeau. Un doublon ou un mot ambigu fait hésiter le personnage et préserve ta série.
 - Le premier à dix réponses lève la coupe. Les autres peuvent encore jouer. Au bilan, chaque joueur voit son résultat à côté du gagnant. Une manche passée sans gagnant reste sans trophée.
@@ -74,6 +76,12 @@ Les deux décors de `public/studio` partagent les mêmes gradins, le même sol r
 
 Les pupitres ont un écran cyan ou rose. Le pseudo s’y inscrit pendant la saisie et garde sa casse et ses accents. Le salon mesure le texte après le chargement de la police et ajuste les noms longs sans retirer de lettres. `game/nickname.ts` applique les mêmes règles à l’accueil et sur le serveur.
 
+### Les buzzers en jeu
+
+Chaque bras est calculé dans Blender avec la peau, le costume, les doigts et les accessoires du personnage. Le jeu superpose uniquement le quart inférieur droit du cadrage et retourne le rendu pour le pupitre de droite. Le coude passe derrière le pupitre au départ et au retour. La huitième image correspond à la butée. Le bouton, les liserés du pupitre et les reflets dans le verre changent ensemble. Le claquement et le signal de validation suivent le contact.
+
+Le décompte prépare les textures de `public/buzzer`. Le geste local commence avant le retour du serveur. En cas d’erreur réseau, le pupitre revient au repos sans faux verdict. Les joueurs reçoivent au plus quatre signaux par adversaire sur les 2,6 dernières secondes, sans mot saisi. Ils peuvent ainsi voir plusieurs gestes entre deux actualisations. Un vote et un abandon ne déclenchent pas le buzzer. Quand la dernière réponse clôt la manche, le jeu laisse le bras se retirer pendant une seconde avant d’afficher le bilan, une fois les temps et les scores arrêtés.
+
 ### Refaire les rendus
 
 Les images sont déjà livrées. Pour les régénérer, utiliser Python 3 avec Shapely 2, Blender 4.5, Node.js 24 et les dépendances du projet. Les commandes suivantes utilisent un shell compatible avec Bash à la racine du dépôt.
@@ -103,6 +111,16 @@ do
   render_part --part "$lamp" --width 384 --samples 22 --frames 21 --output work/tilt --png
 done
 node tools/optiques.mjs work/tilt
+
+for position in up down
+do
+  for color in aqua rose green red
+  do
+    render_part --part "$position-$color" --width 1050 --samples 32 --png --output work/buzzer
+  done
+done
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --buzzer --output work/buzzer --size 768 --samples 36
+node tools/buzzer.mjs work/buzzer
 ```
 
 Pour sauvegarder la scène modifiable du logo avec ses images clés, lancer `render_part --part logo --width 2048 --samples 48 --png --save work/Green-Room-Logo.blend --save-only`. La boucle va de l’image 1 à l’image 56 à 20 images par seconde. L’image 57 reprend la pose initiale. La commande `node tools/pulse.mjs work/pulse work/Green-Room-Pulse.webp` exporte aussi la grande animation sur fond transparent.
@@ -117,7 +135,7 @@ Les personnages clignent des yeux, tournent la tête et saluent avec des gestes 
 
 Les grands pupitres utilisent les WebP animés de `public/cast/stage` (544 px, 20 images par seconde). Sur téléphone, dans la galerie, dans le salon et dans les classements, le jeu utilise les boucles de `public/cast/mini` (216 px, 15 images par seconde). Le portrait reste fixe si le navigateur signale une préférence pour moins d’animations ou pour l’économie de données, ou si le chargement de la boucle échoue.
 
-Chaque personnage a aussi six séquences dans `public/cast/reactions`. Une planche WebP transparente regroupe les 12 ou 16 images d’un geste. Le navigateur lit la planche pas à pas et peut rejouer deux fois de suite la même réaction. Les poses sont calculées dans Blender et les fichiers ne nécessitent aucune bibliothèque 3D sur le téléphone.
+Chaque personnage a aussi six séquences dans `public/cast/reactions`. Une planche WebP transparente regroupe les 12 ou 16 images d’un geste. Sur les grands pupitres, les réactions de `public/cast/close` utilisent des images de 400 pixels sur quatre colonnes. Le navigateur lit la planche pas à pas et peut rejouer deux fois de suite la même réaction. Les poses sont calculées dans Blender et les fichiers ne nécessitent aucune bibliothèque 3D sur le téléphone.
 
 Les fichiers prêts à jouer sont fournis. Pour les recréer à la racine du projet avec Blender 4.5 puis Node.js et `sharp` 0.35.4, lancer les commandes suivantes après `npm ci`.
 
@@ -127,6 +145,8 @@ blender --background --factory-startup --python-exit-code 1 --python tools/studi
 node tools/loops.mjs work/images
 blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output work/gestes --reactions all --size 256 --samples 10
 node tools/reactions.mjs work/gestes
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output work/gros-plans --reactions all --size 416 --samples 16
+node tools/reactions.mjs work/gros-plans --large
 ```
 
 Pour ne produire que Ziggy, ajouter `--only ziggy` aux commandes Blender et `ziggy` aux commandes Node. Utiliser `--cpu` pour le calcul sur processeur. L’option `--blend` enregistre chaque scène avec ses courbes d’animation. En ajoutant `--save-only`, on peut ouvrir les modèles dans Blender sans lancer le rendu.

@@ -10,9 +10,11 @@ import './characters.css'
 import './rarity.css'
 import './show.css'
 import './studio.css'
+import './buzzer.css'
+import type {Attempt} from '../game/buzzer.ts'
 import {useShow,type Show} from './useShow'
-import {SoundButton,ShowLayer,RoundIntro,GameMarquee,ReactionLine,Rehearsal} from './Show'
-import { Lobby, Modal, Results, Rules, Scoreboard, Statistics, Topics, time, mean, type Send } from './Widgets'
+import {SoundButton,ShowLayer,RoundIntro,GameStage,GameMarquee,ReactionLine,Rehearsal} from './Show'
+import { Lobby, Modal, Results, Rules, Statistics, Topics, time, mean, type Send } from './Widgets'
 import { emptyTotals, GOAL, valueOf, rarities, type Action, type Feedback, type Participant, type View, type Reply, type Totals } from '../game/themes.ts'
 
 type Session={code:string,token:string}
@@ -129,7 +131,7 @@ export default function Game(){
       const now=Date.now()+offset.current
       setClock(c=>same&&r.phase==='playing'?Math.max(c,now):now)
       if(!same||r.version!==latest.current?.version){
-        receive(latest.current,r,now)
+        receive(latest.current,r,now,action==='answer')
         setRoom(r)
       }
       latest.current=r
@@ -208,7 +210,8 @@ export default function Game(){
  const me=room?.players.find(p=>p.id===room.me)
  const pick=()=>open('topics')
  const askLeave=()=>open('leave')
- const scene=!room?'home':show.count?'intro':room.phase==='results'?(show.winner?'won':'cut'):room.phase
+ const results=room?.phase==='results'&&!show.ending
+ const scene=!room?'home':show.count?'intro':results?(show.winner?'won':'cut'):'playing'===room.phase||show.ending?'playing':'lobby'
  return <main className={room?'game inner':'game entry'} data-scene={scene} data-effect={show.cue?.kind} data-reveal={show.reveal||undefined}>
   <Stage show={!room}/>
   {room&&me&&<><PrepareCast index={me.avatar}/><ShowLayer room={room} show={show}/></>}
@@ -216,7 +219,7 @@ export default function Game(){
    {!room?<div className="live"><i/> EN DIRECT</div>:<div className="roomId"><Brand small/><span>{room.code}</span></div>}
    <nav>
     <SoundButton show={show}/>
-    {room?.phase==='results'&&<button className="circle guide" aria-label="Changer d’alien" onClick={pickCharacter}><LayoutGrid/><span>Changer d’alien</span></button>}
+    {results&&<button className="circle guide" aria-label="Changer d’alien" onClick={pickCharacter}><LayoutGrid/><span>Changer d’alien</span></button>}
     <button className="circle" aria-label="Mes statistiques" title="Mes statistiques" onClick={()=>open('stats')}><BarChart3/></button>
     <button className="circle guide" aria-label="Règles du jeu" onClick={()=>open('rules')}><CircleHelp/><span>Règles du jeu</span></button>
     {room&&<button className="circle leave" aria-label="Quitter le salon" title="Quitter le salon" onClick={askLeave}><LogOut/></button>}
@@ -252,7 +255,7 @@ export default function Game(){
     </form>
   </div>}
   {room&&me&&<div className="content">
-     {room.phase==='lobby'?<Lobby {...{room,pick,send,busy,pickCharacter}}/>:room.phase==='results'?<Results {...{room,pick,send,busy,show}}/>:show.count?<RoundIntro room={room} count={show.count}/>:<Play key={room.round} {...{room,me,send,busy,feedback,clock,show}} quit={()=>open('quit')}/>}
+     {room.phase==='lobby'?<Lobby {...{room,pick,send,busy,pickCharacter}}/>:results?<Results {...{room,pick,send,busy,show}}/>:show.count?<RoundIntro room={room} count={show.count}/>:<Play key={room.round} {...{room,me,send,busy,feedback,clock,show}} quit={()=>open('quit')}/>}
      {error&&!modal&&<button className="toast err" onClick={()=>setError('')} role="alert">{error}<X size={18}/></button>}
   </div>}
   {modal&&<Modal close={close} title={({rules:'Règles du jeu',stats:'Mes statistiques',quit:'Abandonner la manche ?',leave:'Quitter le salon ?',topics:'Choisis un thème',gallery:'Choisis ton alien'})[modal]} wide={modal==='topics'||modal==='gallery'}>
@@ -270,24 +273,58 @@ export default function Game(){
 
 function Play({room,me,send,busy,feedback,clock,show,quit}:{room:View,me:Participant,send:Send,busy:boolean,feedback?:Feedback,clock:number,show:Show,quit:()=>void}){
  const [word,setWord]=useState('')
+ const [attempt,setAttempt]=useState<Attempt>()
  const field=useRef<HTMLInputElement>(null)
  const own=show.live.find(c=>c.playerId===me.id)
  const active=me.status==='playing'
  const spectator=me.status==='waiting'
- const stamp=active||spectator?Math.max(0,clock-room.start):me.elapsed
- useEffect(()=>{if(active)field.current?.focus()},[active])
+ const stamp=active||spectator?Math.max(0,(room.stop||clock)-room.start):me.elapsed
+ const seats=room.players.filter(p=>p.status!=='waiting').length
+ const watchers=room.players.filter(p=>p.status==='waiting'&&p.connected)
+ useEffect(()=>{if(active)field.current?.focus({preventScroll:true})},[active])
+ useEffect(()=>{
+   // Safari et Chrome mobile réduisent la fenêtre visuelle quand le
+   // clavier apparaît, sans forcément changer la hauteur CSS de page.
+   const viewport=window.visualViewport
+   const frame=field.current?.closest<HTMLElement>('.match')
+   if(!viewport||!frame||!active)return
+   const sync=()=>{
+     const keyboard=viewport.height+135<window.innerHeight&&viewport.scale===1
+     frame.toggleAttribute('data-keyboard',keyboard)
+     if(keyboard)frame.style.setProperty('--visible-height',Math.round(viewport.height)+'px')
+     else frame.style.removeProperty('--visible-height')
+     if(keyboard&&field.current===document.activeElement){
+       const rect=field.current!.getBoundingClientRect()
+       const top=rect.bottom+45-viewport.height
+       if(top>viewport.offsetTop||rect.top<viewport.offsetTop){
+         window.scrollBy(0,top-viewport.offsetTop)
+       }
+     }
+   }
+   viewport.addEventListener('resize',sync)
+   sync()
+   return ()=>{
+     frame.removeAttribute('data-keyboard')
+     frame.style.removeProperty('--visible-height')
+     viewport.removeEventListener('resize',sync)
+   }
+ },[active])
  async function answer(e:FormEvent){
    e.preventDefault()
-   if(!word.trim()||busy)return
+   if(!active||!word.trim()||busy||show.ending)return
    const before=word
+   setAttempt(previous=>({id:(previous?.id??0)+1,since:Math.max(me.signal?.at??0,own?.at??0),pending:true}))
    setWord('')
-   field.current?.focus()
-   if(!await send('answer',before))setWord(current=>current||before)
+   field.current?.focus({preventScroll:true})
+   const ok=await send('answer',before)
+   setAttempt(current=>current&&{...current,pending:false})
+   if(!ok)setWord(current=>current||before)
  }
- return <div className="match">
+ return <div className="match" data-players={seats} data-group={seats>2||undefined} data-crowd={seats>4||undefined} data-ending={show.ending||undefined}>
+   <GameStage room={room} me={me} show={show} stamp={time(stamp)} attempt={attempt}/>
    <div className="mainGame panel">
-    <GameMarquee room={room} me={me} show={show} stamp={time(stamp)}/>
-    {active?<><form className="answer" onSubmit={answer}><input aria-label="Ta réponse" ref={field} placeholder="Écris ta réponse…" value={word} autoCorrect="off" autoComplete="off" spellCheck={false} maxLength={90} onChange={e=>setWord(e.target.value)}/><button type="submit" className="btn green" aria-label="Valider" disabled={busy}><Check strokeWidth={3}/></button></form>
+    <GameMarquee room={room} show={show} stamp={time(stamp)}/>
+    {active?<><form className="answer" onSubmit={answer}><input aria-label="Ta réponse" enterKeyHint="send" ref={field} placeholder="Écris ta réponse…" value={word} autoCorrect="off" autoComplete="off" spellCheck={false} maxLength={90} onChange={e=>setWord(e.target.value)}/><button type="submit" className="btn green" aria-label="Valider" disabled={busy}><Check strokeWidth={3}/></button></form>
     <div className={'feedback '+(feedback?.kind??'')} aria-live="polite" data-kind={own?.kind}><span key={me.signal?.at??'idle'}><ReactionLine cue={own}/>{feedback?.message??'Valide avec Entrée ou le bouton vert.'}</span></div></>:
     <div className="done">{me.rank?<><Trophy/> {me.rank===1?'Premier !':me.rank+'e place !'} +{me.speed} pts de bonus</>:spectator?'Tu pourras jouer dès la prochaine manche.':me.status==='gaveup'?'Tu as abandonné cette manche.':'Ta manche est terminée.'}
      {!spectator&&<small>{me.points} points · {mean(me.elapsed,me.count)} par réponse</small>}</div>}
@@ -303,9 +340,9 @@ function Play({room,me,send,busy,feedback,clock,show,quit}:{room:View,me:Partici
       })}</ol>
     </>}
     {room.votes>0&&<div className="voteNotice">{room.players.filter(p=>p.vote&&p.connected).map(p=>p.name).join(', ')} {room.votes===1?'veut':'veulent'} passer. {room.needed-room.votes} vote{room.needed-room.votes>1?'s':''} de plus pour finir.</div>}
-    {!spectator&&<div className="playActions">{active&&<button className="textBtn" onClick={quit}><Flag size={17}/>Abandonner</button>}
+    {watchers.length>0&&<div className="watchers"><UsersRound size={15}/> En attente · {watchers.map(p=>p.name).join(', ')}</div>}
+    {!spectator&&!show.ending&&<div className="playActions">{active&&<button className="textBtn" onClick={quit}><Flag size={17}/>Abandonner</button>}
      <button className={'textBtn pass'+(me.vote?' chosen':'')} disabled={busy} onClick={()=>send('vote',me.vote?'no':'yes')}><SkipForward size={19}/>{me.vote?'Retirer mon vote':'Passer le thème'} · {room.votes}/{room.needed}</button></div>}
    </div>
-   <Scoreboard room={room} me={me} show={show}/>
  </div>
 }

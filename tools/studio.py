@@ -13,6 +13,7 @@ parser.add_argument('--size', type=int, default=960)
 parser.add_argument('--samples', type=int, default=32)
 parser.add_argument('--reactions',type=str,default='',help='Réactions du direct, all ou une liste de noms')
 parser.add_argument('--motion', action='store_true', help='Rendre les boucles en séquences PNG')
+parser.add_argument('--buzzer', action='store_true', help='Rendre uniquement les bras du jeu pour tools/buzzer.mjs')
 parser.add_argument('--poses', type=str, default='', help='Images à vérifier, par exemple 1,16,32')
 parser.add_argument('--blend', type=Path, help='Dossier des scènes animées éditables')
 parser.add_argument('--save-only', action='store_true', help='Créer les scènes sans lancer de rendu')
@@ -1166,6 +1167,97 @@ def react(i,root,j,palette):
         for jaw,s in j['claw']:rot(jaw,0,s*(6.47+6.11*lift),0)
     sc.frame_set(1)
 
+def buzzer_arm(i,root,palette):
+    # Le coude rejoint la manche du portrait. L'avant-bras est le seul
+    # élément à passer devant la console, sans interrompre les expressions.
+    frame()
+    sc.frame_end=16
+    skin,tone,cheek,cloth,trim,tie,iris=palette
+    sleeve=group(root,name='Avant-bras')
+    joint=group(root,name='Manchette')
+    palm=group(root,name='Paume')
+    # Axe local Z du coude vers le poignet, longueur réglée à chaque image.
+    suit=velvet(cloth)
+    ball(sleeve,(0,0,.39),(.397,.394,.69),suit)
+    cyl(sleeve,(0,0,.58),.399,.56,suit,.081,top=.35)
+    cyl(joint,(0,0,-.224),.421,.298,satin(trim),.056)
+    cyl(joint,(0,0,-.045),.374,.155,cream,.041)
+    ring(joint,(0,0,-.307),.416,.026,gold)
+    ball(joint,(.382,0,-.181),.093,gold)
+    ball(joint,(0,0,.11),(.282,.282,.346),skin)
+    fingers=[]
+    if i==10:
+        box(palm,(0,0,0),(.975,.817,.546),skin,.16)
+        box(palm,(0,-.131,.217),(.781,.528,.21),trim,.094)
+        star(palm,(0,-.171,.338),.154,shine,(-90,0,0),n=4)
+        for side in (-1,1):
+            digit=group(palm,(side*.231,-.298,.031))
+            fingers.append((digit,side))
+            box(digit,(0,-.196,0),(.402,.444,.354),skin,.124)
+            cyl(digit,(0,-.389,0),.125,.396,navy,.02,(0,90,0))
+            box(digit,(0,-.536,-.07),(.38,.298,.34),skin,.119,(21,0,0))
+        box(palm,(-.47,-.154,-.073),(.312,.454,.326),skin,.11,(5,0,-38))
+    elif i==8:
+        ball(palm,(0,.022,0),(.553,.555,.33),skin)
+        for s in (-1,1):
+            jaw=group(palm,(s*.186,-.195,0))
+            fingers.append((jaw,s))
+            tube(jaw,[(0,0,.013,1.15),(s*.124,-.327,.028,.94),(-s*.083,-.805,-.139,.356)],.26,skin,True)
+            ball(jaw,(-s*.063,-.417,0),(.098,.154,.1),cream)
+    else:
+        ball(palm,(0,0,0),(.518,.513,.284),skin)
+        for n in (-1,0,1):
+            digit=group(palm,(.293*n,-.227,.019),name='Doigt')
+            fingers.append((digit,n))
+            length=.582 if n==0 else .498
+            tube(digit,[(0,.04,0,1.08),(.043*n,-length*.54,.003),(.067*n,-length,-.092,.99)],.177,skin,True)
+        tube(palm,[(-.29,.135,-.013,1.13),(-.49,-.047,-.032),(-.605,-.284,-.112,.87)],.199,skin,True)
+        if i==11:
+            for n in range(10):
+                a=2*pi*n/10
+                ball(joint,(.335*cos(a),.335*sin(a),.076),.101,gold if n%2 else tie)
+
+    # La lèvre du pupitre masque l'arrière du coude en contre-plongée.
+    mask=box(root,(1.6,-1.401,-.396),(3.4,.022,1.927),ink,0)
+    mask.is_holdout=True
+    mask.visible_shadow=False
+    # Paume, angle du poignet, écartement des doigts. 7 = effleurement,
+    # 8 = butée maintenue pendant la requête, 9 = rebond du ressort.
+    path=[
+        (1.84,-1.065,.233,24,-15,.08),
+        (1.921,-1.124,.835,16,-14,.31),
+        (1.966,-1.532,1.502,1,-17,.64),
+        (1.821,-1.941,1.989,-12,-21,.89),
+        (1.679,-2.083,2.104,-12,-24,1),
+        (1.509,-2.169,1.816,-7,-26,.94),
+        (1.348,-2.246,1.332,2,-25,.56),
+        (1.326,-2.244,1.092,1,-24,.24),
+        (1.341,-2.239,1.332,0,-24,.39),
+        (1.469,-2.183,1.658,-8,-24,.62),
+        (1.616,-2.071,1.78,-10,-22,.72),
+        (1.788,-1.896,1.709,-7,-20,.64),
+        (1.932,-1.682,1.482,0,-15,.5),
+        (1.996,-1.366,1.086,8,-11,.38),
+        (1.928,-1.133,.642,19,-10,.2),
+        (1.85,-1.046,.231,24,-13,0)]
+    for f,(x,y,z,rx,rz,splay) in enumerate(path,1):
+        palm.location=(x,y,z)
+        palm.rotation_euler=(radians(rx),radians(-4*splay),radians(rz))
+        palm.scale=(1.055,1.018,.84) if f==8 else (1,1,1)
+        wrist=palm.location+palm.rotation_euler.to_matrix()@Vector((0,.48,0))
+        elbow=Vector((1.772+.315*splay+.119*(-y-1),-.793-.162*splay,.735+.357*splay))
+        axis=wrist-elbow
+        sleeve.location=elbow
+        sleeve.scale.z=max(.59,axis.length)
+        joint.location=wrist
+        joint.rotation_euler=sleeve.rotation_euler=axis.to_track_quat('Z','Y').to_euler()
+        for digit,n in fingers:
+            digit.rotation_euler=(radians(1.7+(1-splay)*1.4),0,radians(n*(1+12*splay)))
+        for obj in [palm,joint,sleeve]+[d[0] for d in fingers]:
+            for attr in ('location','scale','rotation_euler'):
+                obj.keyframe_insert(data_path=attr,frame=f)
+    sc.frame_set(1)
+
 def make_actor(i,key,build,pal):
     global joints
     print('Création de',key,reaction,flush=True)
@@ -1173,14 +1265,16 @@ def make_actor(i,key,build,pal):
     root=group(r=(0,0,args.angle),name=key.capitalize())
     joints={'eyes':[],'springs':[],'claw':[],'screens':[],'drops':[],'golden':[]}
     spheres.clear()
-    build(root,i,pal)
-    if reaction:react(i,root,joints,pal)
-    else:animate(i,root,joints)
+    if args.buzzer:buzzer_arm(i,root,pal)
+    else:
+        build(root,i,pal)
+        if reaction:react(i,root,joints,pal)
+        else:animate(i,root,joints)
     if args.blend:save_scene(key+('-'+reaction if reaction else ''))
     if args.save_only:pass
-    elif args.motion or args.poses or reaction:
+    elif args.motion or args.poses or reaction or args.buzzer:
         sc.render.image_settings.file_format='PNG'
-        folder=args.output.resolve()/key/reaction
+        folder=args.output.resolve()/key/('buzzer' if args.buzzer else reaction)
         folder.mkdir(parents=True,exist_ok=True)
         for f in (map(int,args.poses.split(',')) if args.poses else range(1,sc.frame_end+1)):
             sc.frame_set(f)
@@ -1199,7 +1293,7 @@ for i,(key,build,pal) in enumerate(cast):
 # Un pupitre par côté. Le nom du joueur est ajouté dans le jeu.
 for key,strip,neon in [('aqua','1388c7','35f9e3'),('rose','d13081','ff6dac')]:
     if args.only and key not in args.only.split(','):continue
-    if args.motion or args.poses or args.save_only or args.reactions:continue
+    if args.motion or args.poses or args.save_only or args.reactions or args.buzzer:continue
     print('Création de',key,flush=True)
     frame(-.96,3.84)
     body=material('312561',.27,.28,.18)

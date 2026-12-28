@@ -17,8 +17,13 @@ export type Room = Pick<View,'code'|'host'|'phase'|'selection'|'topic'|'round'|'
 }
 export type Command = {action:Action, name?:string, value?:string, round?:number, requestId?:string, avatar?:number, character?:string}
 const isHere = (p:Player,now:number) => !p.left && now-p.seen<45000
-const fresh = () => ({ status:'waiting' as const, rank:0, answers:[] as string[], elapsed:0, attempts:0, vote:false, last:'', signal:undefined, streak:0 })
+const fresh = () => ({ status:'waiting' as const, rank:0, answers:[] as string[], elapsed:0, attempts:0, vote:false, last:'', signal:undefined, trail:undefined, streak:0 })
 function react(p:Player,now:number,kind:SignalKind,tier?:Rating['tier']){
+  // Limite stricte pour les réponses arrivées entre deux sondages.
+  // Les votes n'ont pas besoin d'être rejoués.
+  const trail=p.trail??[]
+  if(p.signal&&p.signal.kind!=='vote'&&p.signal.kind!=='giveup')trail.push(p.signal)
+  p.trail=trail.filter(s=>now-s.at<signalLife).slice(-3)
   p.signal={kind,at:Math.max(now,(p.signal?.at??0)+1),tier}
 }
 export function create(code:string):Room {
@@ -203,6 +208,8 @@ export function view(r:Room,p:Player,now:number,version:number):View {
     players:r.players.map(m=>({
       id:m.id,name:m.name,avatar:m.avatar,status:m.status,rank:m.rank,count:m.answers.length,
       signal:phase==='playing'&&m.signal&&now-m.signal.at<signalLife?m.signal:undefined,
+      trail:m.id!==p.id&&phase==='playing'&&m.trail?.length&&now-m.trail[m.trail.length-1].at<signalLife?
+        m.trail.filter(s=>now-s.at<signalLife):undefined,
       answers:m.id===p.id||phase==='results'?m.answers:[],
       attempts:m.id===p.id||phase==='results'?m.attempts:0,elapsed:m.elapsed,
       connected:isHere(m,now),vote:m.vote,total:m.total,points:score(r,m),speed:speed(r,m)

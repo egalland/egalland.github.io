@@ -11,8 +11,13 @@ const frames:Record<Expression,number>={yes:12,think:12,wrong:12,wow:16,win:16,s
 // Attendre leur premier rendu évite une image vide à la place du personnage.
 async function showReaction(img:HTMLImageElement){
   try{await img.decode()}catch{if(!img.naturalWidth)return}
-  if(img.isConnected)img.dataset.ready=savingData()?'still':'play'
+  if(!img.isConnected)return
+  img.dataset.grid=img.naturalHeight>=1200?'large':'strip'
+  img.dataset.ready=savingData()?'still':'play'
 }
+
+const closeSheet=(id:string,pose:Expression)=>'/cast/close/'+id+'/'+pose+'.webp'
+const wideStage='(min-width: 941px)'
 
 export function PrepareCast({index}:{index:number}){
   useEffect(()=>{
@@ -77,8 +82,11 @@ export const Alien=memo(function Alien({index,portrait=false,motion='mini',pose,
   return <span className={portrait?'alien portrait':'alien badge'} aria-hidden="true" data-pose={pose}>
     <img key={who.id} className="idleAlien" ref={image} src={poster} width="960" height="960" alt="" decoding="async" draggable={false}/>
     {pose&&<span key={who.id+pose+String(stamp)} className="reactionFilm" style={{'--cells':frames[pose]} as CSSProperties}>
-      <img src={sheet(who.id,pose)} width={frames[pose]*(pose==='win'?256:208)} height={pose==='win'?256:208}
-        onLoad={e=>void showReaction(e.currentTarget)} alt="" decoding="sync" draggable={false}/>
+      <picture style={{'--rows':frames[pose]/4} as CSSProperties}>
+        {motion==='stage'&&<source media={wideStage} srcSet={closeSheet(who.id,pose)}/>}
+        <img src={sheet(who.id,pose)} width={frames[pose]*(pose==='win'?256:208)} height={pose==='win'?256:208}
+          onLoad={e=>void showReaction(e.currentTarget)} alt="" decoding="sync" draggable={false}/>
+      </picture>
     </span>}
   </span>
 })
@@ -107,6 +115,16 @@ export const DisplayName=memo(function DisplayName({name}:{name:string}){
 export function Podium({index,nickname='',right=false}: {index:number,nickname?:string,right?:boolean}) {
   const character=cast[index]??cast[0]
   const label=nickname.trim()||character.name
+  return <div className={'act '+(right?'right':'left')}>
+    <div className="figurine">
+      <Alien key={character.id} index={index} portrait motion="stage"/>
+      <img alt="" className="desk" width="1050" height="580" src={right?'/studio/rose.webp':'/studio/aqua.webp'} draggable={false}/>
+    </div>
+    <Nameplate label={label}/>
+  </div>
+}
+
+export const Nameplate=memo(function Nameplate({label}:{label:string}){
   const nameplate=useRef<SVGTextElement>(null)
   useEffect(()=>{
     const text=nameplate.current
@@ -121,16 +139,10 @@ export function Podium({index,nickname='',right=false}: {index:number,nickname?:
     fit()
     void document.fonts.ready.then(fit)
   },[label])
-  return <div className={'act '+(right?'right':'left')}>
-    <div className="figurine">
-      <Alien key={character.id} index={index} portrait motion="stage"/>
-      <img alt="" className="desk" width="1050" height="580" src={right?'/studio/rose.webp':'/studio/aqua.webp'} draggable={false}/>
-    </div>
-    <svg className="plate" viewBox="0 0 300 82" aria-hidden="true">
-      <text ref={nameplate} x="150" y="60" fill="currentColor" textAnchor="middle" fontFamily="Russo One, sans-serif" fontWeight="400" fontSize="56">{label}</text>
-    </svg>
-  </div>
-}
+  return <svg className="plate" viewBox="0 0 300 82" aria-hidden="true">
+    <text ref={nameplate} x="150" y="60" fill="currentColor" textAnchor="middle" fontFamily="Russo One, sans-serif" fontWeight="400" fontSize="56">{label}</text>
+  </svg>
+})
 
 export function CharacterButton({index,open,disabled}: {index:number,open:()=>void,disabled:boolean}) {
   // Préparer les portraits à basse priorité pendant la saisie du pseudo.

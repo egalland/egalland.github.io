@@ -405,8 +405,15 @@ def support():
     cylinder('Attache',(0,.927,0),.49,.39,ink,.042,(90,0,0))
 
 def desk():
-    cool=args.part=='aqua'
+    # En jeu, la même console est rendue au repos et en butée pour chaque
+    # couleur. La lumière se reflète dans le verre et sur la carrosserie.
+    live='-' in args.part
+    state=args.part.split('-')[-1]
+    down=args.part.startswith('down-')
+    cool=state=='aqua'
     luminous,trim,col,deep,ice=palette(cool)
+    if state=='green':luminous,trim,col,ice='18ff64','0eed6a','05663c','aaffc8'
+    if state=='red':luminous,trim,col,ice='ff1826','ff3021','a60922','ffd0bd'
     outer=mat(col,.243,.64,.27)
     lacquer=mat(trim,.18,.5,.21)
     neon=led(luminous,1.74)
@@ -459,9 +466,28 @@ def desk():
     for z,rad,h,c,b in [(1.076,.742,.143,ink,.051),(1.137,.691,.136,alloy,.049),
                         (1.202,.639,.081,neon,.031),(1.24,.594,.111,rubber,.055)]:
         cylinder('Buzzer',(x,y,z),rad,h,c,b)
-    cap=mat('ff273f' if cool else 'ff9e14',.181,.065,.51,.245)
-    cylinder('Poussoir',(x,y,1.351),.529,.29,cap,.119)
-    orb('Cabochon',(x,y,1.429),(.501,.501,.13),cap)
+    if live:
+        # Le centre de la calotte se projette à 69,55 % de la largeur.
+        # La course de 0,216 est raccordée à la main dans studio.py.
+        on=state in ('green','red')
+        color=('0cff49' if state=='green' else 'ff0c0f') if on else 'ffac18'
+        cap=mat(color,.165,.062,.5,.92 if on else .23)
+        edge=led(color,2.4 if on else .53)
+        cylinder('Contacteur',(x,y,1.104),.835,.15,ink,.058)
+        cylinder('Frette',(x,y,1.153),.81,.131,alloy,.049)
+        cylinder('Témoin du contact',(x,y,1.194),.805,.096,edge,.035)
+        cylinder('Butée',(x,y,1.248),.764,.111,rubber,.051)
+        z=1.485-(.216 if down else 0)
+        cylinder('Poussoir',(x,y,z-.063),.675,.366,cap,.111)
+        orb('Cabochon',(x,y,z+.056),(.659,.659,.133),cap)
+        ring('Joint du bouton',(x,y,z-.121),.665,.017,edge)
+        if on:
+            light((x,-1.49,1.62),69,1.69,.251,color,target=(x,0,.92))
+            light((0,-2.14,-1.46),64,4.1,.42,luminous,target=(0,0,-1.3))
+    else:
+        cap=mat('ff273f' if cool else 'ff9e14',.181,.065,.51,.245)
+        cylinder('Poussoir',(x,y,1.351),.529,.29,cap,.119)
+        orb('Cabochon',(x,y,1.429),(.501,.501,.13),cap)
     for i in range(3):
         cube('Curseur',(-1.92+i*.22,-.472,1.065),(.14,.377,.069),neon if i==1 else lacquer,.033)
     light((0,-3.3,1.91),80,3.41,.4,luminous,target=(0,0,-.55))
@@ -678,6 +704,9 @@ def fan():
 
 def render():
     builders={'logo':logo,'cyan':lamp,'pink':lamp,'support':support,'aqua':desk,'rose':desk,'arena':arena,'vertical':arena,'fan-a':fan,'fan-b':fan}
+    for shade in ('aqua','rose','green','red'):
+        for position in ('up','down'):
+            builders[position+'-'+shade]=desk
     animate=builders[args.part]()
     if args.save:
         args.save.parent.mkdir(exist_ok=True,parents=True)

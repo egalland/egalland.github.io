@@ -2,7 +2,7 @@ import type {SignalKind} from '../game/show.ts'
 
 const recordings=['fans','sweep','roll','wonder'] as const
 type Sample=typeof recordings[number]
-export type Sound=SignalKind|'join'|'select'|'reveal'|'go'|'tick'|'cut'|'champion'|'defeat'|'rival'|'test'
+export type Sound=SignalKind|'join'|'select'|'reveal'|'go'|'tick'|'cut'|'champion'|'defeat'|'rival'|'test'|'press'
 type AudioWindow=Window & {webkitAudioContext?: typeof AudioContext}
 
 // Les sons brefs sont calculés sur l'horloge audio. On ne programme jamais
@@ -110,6 +110,12 @@ export class ShowSound {
   play(sound:Sound){
     if(!this.enabled||document.hidden||this.ctx?.state!=='running')return
     switch(sound){
+      case 'press':
+        // Impact plastique puis le cran du poussoir.
+        this.tone(173,57,.091,.224,0,'triangle')
+        this.tone(1380,375,.039,.081,0,'triangle')
+        this.tone(621,206,.043,.071,.028,'triangle')
+        break
       case 'tick':
         this.tone(173,82,.139,.24)
         this.tone(698,686,.181,.14,0,'triangle')

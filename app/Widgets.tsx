@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react'
-import { Check, X, Trophy, Clock, Target, Flag, Zap, Swords, Search, Shuffle, ChevronDown, Crown, UsersRound, ListChecks, Award, Copy, Link2, BarChart3, Timer, LayoutGrid, Gem } from 'lucide-react'
+import { Check, X, Trophy, Clock, Target, Flag, Zap, Swords, Search, Shuffle, ChevronDown, Crown, UsersRound, ListChecks, Award, Copy, Link2, Timer, LayoutGrid, Gem } from 'lucide-react'
 import { Alien, DisplayName } from './Characters'
-import {playPose,resultPose,time} from '../game/show.ts'
+import {resultPose,time} from '../game/show.ts'
 import type {Show} from './useShow'
 import {Verdict} from './Show'
 import { groups, theme, themes, randomLabel, rarities, valueOf } from '../game/themes.ts'
@@ -27,7 +27,8 @@ export function Modal({title,children,close,wide=false}:{title:string,children:R
 export function Rules(){
  return <div className="rules">
   <article><UsersRound/><div><b>Monte sur le plateau</b><p>Choisis ton pseudo et invite jusqu’à 7 amis par lien ou par code. Choisis ton alien parmi les 12 candidats. Tu peux en changer dans le salon ou entre deux manches. Tu peux aussi t’entraîner en solo.</p></div></article>
-  <article><Target/><div><b>Un thème, dix réponses</b><p>L’hôte choisit le thème ou laisse faire le hasard. Valide chaque réponse avec Entrée. Les autres voient ton alien réagir, mais tes mots restent secrets jusqu’au bilan. Ils peuvent trouver les mêmes réponses.</p></div></article>
+  <article><Target/><div><b>Un thème, dix réponses</b><p>L’hôte choisit le thème ou laisse faire le hasard. Valide chaque réponse avec Entrée ou la coche. Les autres voient ton alien buzzer. Tes mots restent secrets jusqu’au bilan, et chacun peut trouver les mêmes réponses.</p></div></article>
+  <article><Check/><div><b>Regarde ton pupitre</b><p>Une coche verte ajoute le mot à ta liste. Une croix rouge indique un refus. Si tu as déjà donné ce mot ou si tu dois préciser ta réponse, tu gardes ta série et ton taux de réussite.</p></div></article>
   <article><ListChecks/><div><b>Les petites fautes passent</b><p>Les listes du jeu vérifient les réponses. Accents et tirets sont facultatifs. Pour les personnalités, donne le nom complet en cas de doute. Les listes ne sont pas exhaustives.</p></div></article>
   <article><Gem/><div><b>Les réponses rares rapportent plus</b>
     <div className="scale">{rarities.map((text,i)=><span data-tier={i} key={text}>{text} <b>{10+i} pts</b></span>)}</div>
@@ -110,19 +111,6 @@ export function Lobby({room,pick,send,busy,pickCharacter}:{room:View,pick:()=>vo
    <button className="lobbyChange" onClick={pickCharacter} disabled={busy} aria-haspopup="dialog"><LayoutGrid size={18}/>Changer d’alien</button>
    <Setup room={room} pick={pick} send={send} busy={busy}/>
  </section>
-}
-export function Scoreboard({room,me,show}:{room:View,me:Participant,show:Show}){
- const sorted=[...room.players].sort((a,b)=>b.points-a.points)
- return <aside className="panel scores">
-   <div className="eyebrow"><BarChart3 size={18}/> En direct</div>
-   {sorted.map(p=>{
-     const cue=show.live.find(c=>c.playerId===p.id)
-     return <div key={p.id} data-kind={cue?.kind} className={'player'+(me.id===p.id?' self':'')}>
-     <Alien index={p.avatar} pose={playPose(p,cue)} stamp={p.rank===1?undefined:cue?.at}/><div className="who"><b><DisplayName name={p.name}/>{me.id===p.id&&<span className="you">Toi</span>}</b>
-      {p.status==='playing'?<div className="ticks">{Array.from({length:10},(_,i)=><i key={i} className={i<p.count?'on':''}/>)}</div>:<small>{status(p)}</small>}
-     </div><div className="num" key={p.points}><b>{p.count}/10</b><small>{p.points} pts</small></div>
-   </div>})}
- </aside>
 }
 function AnswerList({room,answers}:{room:View,answers:Rating[]}){
  return <ul className="breakdown">{answers.map(a=>{
