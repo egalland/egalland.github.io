@@ -12,7 +12,8 @@ import {finale,focusMoment,moments,queueMoments,playPose,remaining,resultPose,si
 import {closingMs,contactMs,holdMs,releaseMs,lampMs,lastPresses,movement,press,verdict} from '../game/buzzer.ts'
 import {attention,bearing,directions,observerFrame,observes,response} from '../game/attention.ts'
 import {ShowSound} from '../app/showAudio.ts'
-import {admit,create,apply,view,refresh} from '../game/engine.ts'
+import {admit,create,apply,view,refresh,openGame,publicListing,presenceMs} from '../game/engine.ts'
+import {listRooms,directorySQL} from '../game/directory.ts'
 import {themes} from '../game/themes.ts'
 import {lookup,distance} from '../game/validation.ts'
 import lexique from '../game/data/lexique.json' with {type:'json'}
@@ -784,4 +785,123 @@ test('un seul bruitage de groupe pendant une rafale, silence en sourdine ou hors
     if(original===undefined)delete globalThis.document
     else globalThis.document=original
   }
+})
+
+const host={action:'create',name:'Orbite',character:cast[0].id}
+const guest={action:'join',fromList:true,name:'Cosmo',character:cast[1].id}
+test('solo immédiat, 10 réponses, bilan, seconde manche et passage sans attendre',()=>{
+ const {room:r,player:p}=openGame('SOLOAB',{...host,mode:'solo',value:'femmes'},100)
+ const act=(action,value,ms)=>apply(r,p,{action,value,round:r.round},r.start+ms)
+ const first=view(r,p,100,1)
+ assert.equal(first.mode,'solo')
+ assert.equal(first.phase,'playing')
+ assert.equal(first.topic,'femmes')
+ assert.equal(first.round,1)
+ assert.equal(first.start,3600)
+ assert.equal(first.players.length,1)
+ assert.equal(first.needed,1)
+ assert.equal(publicListing(r,100),undefined)
+ assert.throws(()=>act('answer',ten[0],-1),/décompte/)
+ ten.forEach((value,i)=>assert.equal(act('answer',value,(i+1)*700).kind,'ok'))
+ assert.equal(r.phase,'results')
+ assert.equal(p.total.valid,10)
+ assert.equal(p.total.wins,1)
+ assert.equal(p.total.ms/p.total.valid,700)
+ assert.equal(p.total.score,50+r.ratings.reduce((s,a)=>s+valueOf(a),0))
+ act('start','',8000)
+ assert.equal(r.round,2)
+ assert.notEqual(r.topic,'femmes')
+ act('vote','yes',300)
+ assert.equal(r.phase,'results')
+ assert.equal(r.passed,true)
+ assert.equal(p.total.rounds,2)
+ assert.equal(publicListing(r,r.stop),undefined)
+})
+test('solo sur thème aléatoire, identité obligatoire et aucun invité, même par code',()=>{
+ for(const mode of ['solo','private','open']){
+   assert.throws(()=>openGame('ESSAIA',{...host,name:'  ',mode},100),/pseudo/)
+ }
+ assert.throws(()=>openGame('ESSAIA',{...host,mode:'inconnu'},100),/inconnu/)
+ assert.throws(()=>openGame('ESSAIA',{...host,mode:'solo',value:'inconnu'},100),/inconnu/)
+ const {room,player}=openGame('ESSAIA',{...host,mode:'solo'},100)
+ assert.ok(themes.some(t=>t.id===room.topic))
+ for(const fromList of [true,false]){
+   assert.throws(()=>admit(room,{...guest,fromList},120),/solo/)
+ }
+ apply(room,player,{action:'leave'},room.start+300)
+ assert.throws(()=>admit(room,{...guest,fromList:false},room.stop+10),/solo/)
+})
+test('les salons privés et les anciens salons restent accessibles uniquement sur invitation',()=>{
+ for(const legacy of [false,true]){
+   const {room:r,player}=openGame('ABCDEF',host,100)
+   if(legacy)delete r.mode
+   assert.equal(view(r,player,110,1).mode,'private')
+   assert.equal(publicListing(r,110),undefined)
+   assert.throws(()=>admit(r,guest,110),/disponible/)
+   assert.equal(admit(r,{...guest,fromList:false},110).name,'Cosmo')
+ }
+})
+test('salon libre, liste minimale, collision de personnages, transfert puis retrait du dernier joueur',()=>{
+ const {room:r,player:p}=openGame('ABCDEF',{...host,mode:'open'},100)
+ apply(r,p,{action:'choose',value:'femmes',round:0},120)
+ assert.deepEqual(publicListing(r,130),{code:'ABCDEF',name:'Orbite',avatar:0,count:1,phase:'lobby',topic:'femmes'})
+ assert.throws(()=>admit(r,{...guest,character:host.character},130),e=>e.taken?.[0]===0)
+ const other=admit(r,guest,135)
+ assert.equal(publicListing(r,140).count,2)
+ apply(r,p,{action:'leave'},145)
+ assert.equal(r.host,other.id)
+ assert.equal(publicListing(r,146).name,other.name)
+ apply(r,other,{action:'leave'},150)
+ assert.equal(publicListing(r,151),undefined)
+ assert.throws(()=>admit(r,guest,152),/disponible/)
+})
+test('un salon libre plein ou sans joueur actif ne peut plus être rejoint depuis la liste',()=>{
+ const {room:r}=openGame('ABCDEF',{...host,mode:'open'},100)
+ assert.ok(publicListing(r,100+presenceMs-1))
+ assert.equal(publicListing(r,100+presenceMs),undefined)
+ assert.throws(()=>admit(r,guest,100+presenceMs),/disponible/)
+ for(let i=1;i<8;i++)admit(r,{...guest,name:'A'+i,character:cast[i].id},120)
+ assert.equal(publicListing(r,140),undefined)
+ assert.throws(()=>admit(r,{...guest,character:cast[9].id},140),/complet/)
+ apply(r,r.players[7],{action:'leave'},150)
+ assert.equal(publicListing(r,160).count,7)
+})
+test('salon libre en cours, observation sans réponse visible puis entrée en jeu à la manche suivante',()=>{
+ const {room:r,player:p}=openGame('ABCDEF',{...host,mode:'open'},100)
+ apply(r,p,{action:'choose',value:'femmes',round:0},110)
+ apply(r,p,{action:'start',round:0},120)
+ apply(r,p,{action:'answer',value:ten[0],round:1},r.start+50)
+ const q=admit(r,guest,r.start+80)
+ assert.deepEqual(publicListing(r,r.start+90),{code:'ABCDEF',name:'Orbite',avatar:0,count:2,phase:'playing',topic:'femmes'})
+ const v=view(r,q,r.start+90,4)
+ assert.equal(q.status,'waiting')
+ assert.deepEqual(v.players[0].answers,[])
+ assert.deepEqual(v.ratings,[])
+ assert.throws(()=>apply(r,q,{action:'answer',value:ten[1],round:1},r.start+110),/prochaine/)
+ apply(r,p,{action:'quit',round:1},r.start+150)
+ assert.equal(publicListing(r,r.stop).phase,'results')
+ assert.equal(q.total.rounds,0)
+ apply(r,p,{action:'start',round:1},r.stop+100)
+ assert.equal(q.status,'playing')
+ assert.equal(r.round,2)
+})
+test('annuaire SQLite partagé, seuls les salons libres actifs et disponibles sont proposés',async()=>{
+ const sql=new DatabaseSync(':memory:')
+ try{
+   sql.exec(readFileSync(new URL('../drizzle/0000_lonely_mandrill.sql',import.meta.url),'utf8'))
+   const put=sql.prepare('INSERT INTO rooms(code, version, updated, state) VALUES (?,1,?,?)')
+   const now=presenceMs+1000
+   for(const [code,mode] of [['SINGLE','solo'],['SECRET','private'],['LEGACY','private'],['EXPIRE','open'],['CLOSED','open'],['ACTIVE','open'],['ATTENT','open']]){
+     const created=code==='EXPIRE'?100:now-100
+     const {room:r,player:p}=openGame(code,{...host,mode},created)
+     if(code==='LEGACY')delete r.mode
+     if(code==='CLOSED')apply(r,p,{action:'leave'},now-50)
+     if(code==='ACTIVE')apply(r,p,{action:'start',round:0},now-90)
+     put.run(code,created,JSON.stringify(r))
+   }
+   const db={prepare:query=>({bind:after=>({all:()=>({results:sql.prepare(query).all(after)})})})}
+   assert.equal(sql.prepare(directorySQL).all(now-presenceMs).length,2)
+   assert.deepEqual((await listRooms(db,now)).map(r=>r.code),['ATTENT','ACTIVE'])
+   assert.deepEqual(await listRooms(db,now+presenceMs),[])
+ }finally{sql.close()}
 })

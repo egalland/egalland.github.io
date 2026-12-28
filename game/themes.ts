@@ -49,11 +49,16 @@ export type Participant = {
   id:string, name:string, avatar:number, status:Status, rank:number, count:number, answers:string[], attempts:number,
   elapsed:number, vote:boolean, connected:boolean, total: Totals, points:number, speed:number, signal?:Signal, trail?:Signal[]
 }
+export type RoomMode = 'private'|'open'|'solo'
 export type View = {
+  mode:RoomMode,
   code:string, version:number, me:string, host:string, phase:'lobby'|'playing'|'results',
   selection:string, topic:string, round:number, start:number, stop:number, players:Participant[],
   votes:number, needed:number, samples:string[], passed:boolean, taken:number[], ratings:Rating[]
 }
 export type Action = 'create'|'join'|'poll'|'choose'|'start'|'answer'|'quit'|'vote'|'leave'|'character'
+export type OpenRoom = {
+  code:string, name:string, avatar:number, count:number, phase:View['phase'], topic:string
+}
 export type Feedback = { kind:'ok'|'wrong'|'twice'|'ambiguous', message:string }
-export type Reply = { token?:string, room?:View, feedback?:Feedback, now:number, error?:string, gone?:boolean, taken?:number[] }
+export type Reply = { token?:string, room?:View, rooms?:OpenRoom[], feedback?:Feedback, now:number, error?:string, gone?:boolean, taken?:number[] }

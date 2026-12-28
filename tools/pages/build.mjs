@@ -27,7 +27,7 @@ const result=await build({
 // Le code de validation, les listes et les accès D1 restent sur le serveur.
 const parts=result.output.filter(p=>p.type==='chunk')
 for(const part of parts)for(const path of Object.keys(part.modules)){
-  if(/\/(?:app\/api|worker|db|game\/data)\/|\/game\/(?:engine|history|validation|rarity|roomAccess)\./.test(path.replaceAll('\\','/')))
+  if(/\/(?:app\/api|worker|db|game\/data)\/|\/game\/(?:directory|engine|history|validation|rarity|roomAccess)\./.test(path.replaceAll('\\','/')))
     throw Error('Module serveur dans le client : '+relative(root,path))
 }
 const js=parts.map(p=>p.code).join('\n')

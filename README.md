@@ -1,6 +1,6 @@
 # Green Room
 
-Jeu de culture générale en français, sur un plateau télé extraterrestre. Un salon accueille de deux à huit amis. Une personne seule peut lancer une manche d’entraînement.
+Jeu de culture générale en français sur un plateau télé extraterrestre. Joue en solo ou à plusieurs dans un salon libre ou privé, jusqu’à huit joueurs.
 
 [Jouer sur GitHub Pages](https://egalland.github.io/games/greenroom/) · [Jouer sur le site d’origine](https://green-room.emmanuel-galland117.chatgpt.site/)
 
@@ -8,14 +8,18 @@ Les deux adresses partagent les mêmes salons, le classement des manches et les 
 
 ## Jouer
 
-1. Saisis ton pseudo, ouvre « Changer » pour choisir parmi douze aliens et crée ou rejoins un salon. Ton pseudo apparaît sur le pupitre. Chaque joueur a son propre pseudo et son propre personnage.
-2. Partage le lien d’invitation ou le code à six caractères. Les salons ne sont pas répertoriés.
+1. Saisis ton pseudo et ouvre « Changer » pour choisir parmi douze aliens. Chaque joueur a son propre pseudo et son propre personnage.
+2. Choisis comment jouer.
+   - **Jouer en solo** lance la manche dès que tu choisis un thème. Tu peux passer sans attendre, consulter ton bilan et enchaîner les manches. Les autres joueurs ne peuvent pas entrer dans ta partie.
+   - **Salons libres** affiche les salons actifs avec des places disponibles. Rejoins-en un sans code. Si une manche est en cours, tu regardes la fin et tu joues dès la suivante.
+   - **Créer un salon** permet de choisir entre un salon libre et un salon privé. Les salons libres affichent le pseudo et l’alien de l’hôte, le thème, le nombre de joueurs et l’état de la partie. Les salons privés et les anciens salons restent accessibles uniquement par lien ou par code à six caractères.
+   - **Entrer un code** permet de rejoindre directement un salon sur invitation.
 3. Choisis l’un des 28 thèmes ou laisse le hasard décider. Le tirage écarte les thèmes déjà joués avant de reprendre un cycle.
 4. Trouve dix réponses différentes et valide-les une par une. Deux joueurs peuvent donner la même réponse. Vous voyez la progression et les réactions des autres. Leurs mots restent secrets jusqu’au bilan.
 5. Une bonne réponse rapporte entre 10 et 13 points selon sa rareté. Le premier à en trouver dix gagne 50 points de plus, le deuxième 15, puis le bonus baisse de 2 points par place. Même avec dix réponses courantes, le premier à finir remporte la manche.
 6. Tu peux abandonner sans perdre tes points. Chaque participant, même après avoir terminé ou abandonné, peut demander à passer. La majorité stricte des participants connectés suffit. Quand tout le monde a terminé ou abandonné, le bilan apparaît automatiquement.
 
-Le temps individuel s’arrête à la dixième réponse, à l’abandon ou à la fin de manche. Le bilan le divise par le nombre de bonnes réponses. Avec zéro bonne réponse, il affiche un tiret. Les doublons et propositions ambiguës sont exclus du calcul du taux de réussite. Déplie la ligne d’un joueur pour voir ses réponses. Le classement général cumule les points dans le salon.
+Le temps individuel s’arrête à la dixième réponse, à l’abandon ou à la fin de manche. Le bilan le divise par le nombre de bonnes réponses. Avec zéro bonne réponse, il affiche un tiret. Les doublons et propositions ambiguës sont exclus du calcul du taux de réussite. Déplie la ligne d’un joueur pour voir ses réponses. Les points se cumulent sur toutes les manches de la partie, solo compris.
 
 ## Le direct
 

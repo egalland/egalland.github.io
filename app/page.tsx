@@ -1,25 +1,27 @@
 "use client"
 import { useState, useRef, useEffect, useCallback, type FormEvent } from "react"
-import { CircleHelp, BarChart3, UsersRound, Plus, Ticket, Check, Flag, SkipForward, X, LogOut, Trophy, DoorOpen, ScanFace, LayoutGrid } from "lucide-react"
+import { CircleHelp, BarChart3, Globe2, Plus, Ticket, Check, Flag, SkipForward, X, LogOut, Trophy, DoorOpen, ScanFace, LayoutGrid, UserRound, UsersRound } from "lucide-react"
 import { Stage } from './Stage'
 import { Brand } from './Art'
 import { Podium, CharacterButton, Gallery, PrepareCast } from './Characters'
 import { cast, castIndex } from '../game/cast.ts'
 import { NAME_LIMIT, nickname } from '../game/nickname.ts'
-import { gameLink, roomEndpoint } from '../game/addresses.ts'
+import { gameLink } from '../game/addresses.ts'
+import { RoomChoice, RoomBrowser, roomRequest } from './Rooms'
 import './characters.css'
 import './rarity.css'
 import './show.css'
 import './studio.css'
 import './buzzer.css'
+import './rooms.css'
 import type {Attempt} from '../game/buzzer.ts'
 import {useShow,type Show} from './useShow'
 import {SoundButton,ShowLayer,RoundIntro,GameStage,GameMarquee,ReactionLine,Rehearsal} from './Show'
 import { Lobby, Modal, Results, Rules, Statistics, Topics, time, mean, type Send } from './Widgets'
-import { emptyTotals, GOAL, valueOf, rarities, type Action, type Feedback, type Participant, type View, type Reply, type Totals } from '../game/themes.ts'
+import { emptyTotals, GOAL, valueOf, rarities, type Action, type Feedback, type Participant, type View, type Totals, type RoomMode } from '../game/themes.ts'
 
-type Session={code:string,token:string}
-type Dialog='rules'|'stats'|'quit'|'leave'|'topics'|'gallery'|null
+type Session={code:string,token:string,solo?:boolean}
+type Dialog='rules'|'stats'|'quit'|'leave'|'topics'|'gallery'|'solo'|'create'|'rooms'|null
 type StorageStats={stats:Totals,rounds:string[]}
 function getStats():StorageStats{
   try{const x=JSON.parse(localStorage.getItem('gr-stats')||'null');if(x?.stats&&x.rounds)return x}catch{}
@@ -49,7 +51,7 @@ export default function Game(){
  const [name,setName]=useState('')
  const [avatar,setAvatar]=useState(0)
  const [taken,setTaken]=useState<number[]>([])
- const [retryJoin,setRetryJoin]=useState(false)
+ const [retryJoin,setRetryJoin]=useState<{code:string,fromList:boolean}|null>(null)
  const [code,setCode]=useState('')
  const [joining,setJoining]=useState(false)
  const [room,setRoom]=useState<View|null>(null)
@@ -78,7 +80,7 @@ export default function Game(){
     setJoining(false)
     setCode('')
     setError('')
-    setTaken([]);setRetryJoin(false)
+    setTaken([]);setRetryJoin(null)
     try{sessionStorage.removeItem('gr-seat')}catch{}
     try{history.replaceState(null,'',gameLink(location.href))}catch{}
  },[receive])
@@ -91,19 +93,17 @@ export default function Game(){
    else {locked.current=true;setBusy(true);setError('')}
    const t=Date.now()
    try{
-    const res=await fetch(roomEndpoint(location.origin),{
-      method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',redirect:'error',
-      cache:'no-store',body:JSON.stringify({...seat,round:latest.current?.round,action,...data}),
-      signal:AbortSignal.timeout(10500)
-    })
-    const result:Reply=await res.json()
+    const result=await roomRequest({...seat,round:latest.current?.round,action,...data})
     if(seat!==session.current)return false
-    if(!res.ok||result.error){
+    if(result.error){
       if(result.gone&&!entering)home()
       if(result.taken&&action==='join'){
         setTaken(result.taken)
-        setRetryJoin(true)
+        setRetryJoin({code:String(data.code),fromList:data.fromList===true})
         setModal('gallery')
+      }else if(action==='join'&&data.fromList){
+        setTaken([]);setRetryJoin(null)
+        setModal('rooms')
       }
       setError(result.error??'Réessaie dans un instant.')
       return false
@@ -115,16 +115,16 @@ export default function Game(){
     if(current&&cast[current.avatar]&&(entering||action==='character'||!latest.current)){
       setAvatar(current.avatar)
       setTaken([])
-      setRetryJoin(false)
+      setRetryJoin(null)
       try{localStorage.setItem('gr-character',cast[current.avatar].id)}catch{}
     }
     if(entering&&result.token){
-      session.current={code:r.code,token:result.token}
+      session.current={code:r.code,token:result.token,solo:r.mode==='solo'}
       try{
         sessionStorage.setItem('gr-seat',JSON.stringify(session.current))
         localStorage.setItem('gr-name',r.players.find(p=>p.id===r.me)!.name)
       }catch{}
-      try{history.replaceState(null,'',gameLink(location.href,r.code))}catch{}
+      try{history.replaceState(null,'',gameLink(location.href,r.code,r.mode==='solo'))}catch{}
     }
     if(!latest.current||r.version>=latest.current.version){
       const same=r.round===latest.current?.round&&r.phase===latest.current.phase
@@ -161,18 +161,21 @@ export default function Game(){
      if(!mounted)return
      try{setAvatar(Math.max(0,castIndex(localStorage.getItem('gr-character'))))}catch{}
      setStats(getStats().stats)
-     const invite=new URLSearchParams(location.search).get('salon')?.toUpperCase().slice(0,6)
+     const params=new URLSearchParams(location.search)
+     const invite=params.get('salon')?.toUpperCase().slice(0,6)
      if(invite){setCode(invite);setJoining(true)}
      try{
        setName(localStorage.getItem('gr-name')??'')
        const seat=JSON.parse(sessionStorage.getItem('gr-seat')||'null')
-       if(seat?.code&&seat?.token&&seat.code===invite&&!session.current){session.current=seat;void transmit('poll')}
+       const resume=seat?.solo?!invite&&params.get('solo')==='1':seat?.code===invite
+       if(seat?.code&&seat?.token&&resume&&!session.current){session.current=seat;void transmit('poll')}
      }catch{}
    })
    const update=()=>{if(session.current&&!document.hidden)void transmit('poll')}
    let lastPoll=0
    const id=setInterval(()=>{
-     if(session.current&&(!document.hidden||Date.now()-lastPoll>=10000)){
+     // En solo il suffit de maintenir la session, sans surveiller d’autres joueurs.
+     if(session.current&&((!session.current.solo&&!document.hidden)||Date.now()-lastPoll>=10000)){
        lastPoll=Date.now()
        void transmit('poll')
      }
@@ -187,7 +190,12 @@ export default function Game(){
  },[room?.phase])
  const send:Send=(action,value)=>transmit(action,{value,requestId:crypto.randomUUID()})
  const open=(what:Dialog)=>{setModal(what);setError('')}
- const close=()=>{setModal(null);setError('');setRetryJoin(false);setTaken([])}
+ const close=()=>{setModal(null);setError('');setRetryJoin(null);setTaken([])}
+ const dismiss=()=>{
+   if(busy)return
+   close()
+   if(modal==='gallery'&&retryJoin?.fromList)setModal('rooms')
+ }
  const pickCharacter=()=>open('gallery')
  async function selectCharacter(index:number){
     const character=cast[index]
@@ -198,7 +206,7 @@ export default function Game(){
        setAvatar(index)
        try{localStorage.setItem('gr-character',character.id)}catch{}
        if(retryJoin){
-         const ok=await transmit('join',{name,character:character.id,code})
+         const ok=await transmit('join',{name,character:character.id,...retryJoin})
          if(!ok)return
        }
     }
@@ -207,13 +215,22 @@ export default function Game(){
  }
  const profile=nickname(name)
  const available=NAME_LIMIT-name.length
+ const editName=(text:string)=>{setName(text);setError('')}
+ const create=(mode:RoomMode,value?:string)=>void transmit('create',{mode,name,character:cast[avatar].id,value})
+ const join=(selected:string,fromList=false)=>void transmit('join',{name,character:cast[avatar].id,code:selected,fromList})
+ function identify(intent:'solo'|'create'|'join'){
+    if(profile.error){setError(profile.error);nameInput.current?.focus();return}
+    if(intent!=='join'){open(intent);return}
+    if(code.length!==6){setError('Le code du salon contient six caractères.');codeInput.current?.focus();return}
+    join(code)
+ }
  function enter(e:FormEvent){
     e.preventDefault()
-    if(profile.error){setError(profile.error);nameInput.current?.focus();return}
-    if(joining&&code.length!==6){setError('Le code du salon contient six caractères.');codeInput.current?.focus();return}
-    void transmit(joining?'join':'create',{name,character:cast[avatar].id,code})
+    identify(joining?'join':'solo')
  }
  const me=room?.players.find(p=>p.id===room.me)
+ const solo=room?.mode==='solo'
+ const leaveLabel=solo?'Quitter la partie':'Quitter le salon'
  const pick=()=>open('topics')
  const askLeave=()=>open('leave')
  const results=room?.phase==='results'&&!show.ending
@@ -222,18 +239,18 @@ export default function Game(){
   <Stage show={!room}/>
   {room&&me&&<><PrepareCast index={me.avatar}/><ShowLayer room={room} show={show}/></>}
   <header className="top">
-   {!room?<div className="live"><i/> EN DIRECT</div>:<div className="roomId"><Brand small/><span>{room.code}</span></div>}
+   {!room?<div className="live"><i/> EN DIRECT</div>:<div className="roomId"><Brand small/><span>{solo?'SOLO':room.code}</span></div>}
    <nav>
     <SoundButton show={show}/>
     {results&&<button className="circle guide" aria-label="Changer d’alien" onClick={pickCharacter}><LayoutGrid/><span>Changer d’alien</span></button>}
     <button className="circle" aria-label="Mes statistiques" title="Mes statistiques" onClick={()=>open('stats')}><BarChart3/></button>
     <button className="circle guide" aria-label="Règles du jeu" onClick={()=>open('rules')}><CircleHelp/><span>Règles du jeu</span></button>
-    {room&&<button className="circle leave" aria-label="Quitter le salon" title="Quitter le salon" onClick={askLeave}><LogOut/></button>}
+    {room&&<button className="circle leave" aria-label={leaveLabel} title={leaveLabel} onClick={askLeave}><LogOut/></button>}
    </nav>
   </header>
   {!room&&<div className="home">
     <h1><Brand/></h1>
-    <div className="tagline"><span>1 thème</span><b>✦</b><span>10 réponses</span><b>✦</b><span>2 à 8 joueurs</span></div>
+    <div className="tagline"><span>1 thème</span><b>✦</b><span>10 réponses</span><b>✦</b><span>1 à 8 joueurs</span></div>
     <div className="cast" aria-hidden="true">
      <Podium index={avatar} nickname={profile.name}/>
      <div className="duel"><span>VS</span></div>
@@ -250,29 +267,37 @@ export default function Game(){
        <ScanFace className="userIcon" size={25} strokeWidth={2.1}/>
        <input ref={nameInput} id="nickname" autoComplete="nickname" spellCheck={false} required maxLength={NAME_LIMIT}
         aria-invalid={!!error&&error===profile.error} aria-describedby={error&&!modal&&error===profile.error?'entry-error':undefined}
-        placeholder="Entre ton pseudo" value={name} onChange={e=>{setName(e.target.value);setError('')}}/>
+        placeholder="Entre ton pseudo" value={name} onChange={e=>editName(e.target.value)}/>
       </div>
       {joining&&<><label htmlFor="room-code">Code du salon</label><div className="nameBox codeBox"><Ticket/><input id="room-code" ref={codeInput} placeholder="ABC123" spellCheck={false} required autoComplete="off" maxLength={6} value={code} onChange={e=>{setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));setError('')}}/></div></>}
       <CharacterButton index={avatar} open={pickCharacter} disabled={busy}/>
       {error&&!modal&&<div className="err" role="alert" id="entry-error">{error}</div>}
-      <button className="btn green" disabled={busy} type="submit">{joining?<DoorOpen/>:<Plus strokeWidth={3.5}/>} {busy?'Connexion…':joining?'Rejoindre le salon':'Créer un salon'}</button>
-      {joining?<button className="back" type="button" disabled={busy} onClick={home}>Retour à l’accueil</button>:
-      <button className="btn violet" type="button" disabled={busy} onClick={()=>{setJoining(true);setError('');setTimeout(()=>(name.trim()?codeInput:nameInput).current?.focus(),20)}}><UsersRound/> Rejoindre un salon</button>}
+      <button className="btn green" disabled={busy} type="submit" aria-haspopup={joining?undefined:'dialog'}>{joining?<DoorOpen/>:<UserRound/>} {busy?'Connexion…':joining?'Rejoindre le salon':'Jouer en solo'}</button>
+      {joining?<button className="back" type="button" disabled={busy} onClick={home}>Retour à l’accueil</button>:<>
+        <button className="btn violet" type="button" disabled={busy} aria-haspopup="dialog" onClick={()=>open('rooms')}><Globe2/>Salons libres</button>
+        <div className="inviteActions">
+         <button type="button" disabled={busy} aria-haspopup="dialog" onClick={()=>identify('create')}><Plus/>Créer un salon</button>
+         <button type="button" disabled={busy} onClick={()=>{setJoining(true);setError('');setTimeout(()=>(name.trim()?codeInput:nameInput).current?.focus(),20)}}><Ticket/>Entrer un code</button>
+        </div>
+      </>}
     </form>
   </div>}
   {room&&me&&<div className="content">
      {room.phase==='lobby'?<Lobby {...{room,pick,send,busy,pickCharacter}}/>:results?<Results {...{room,pick,send,busy,show}}/>:show.count?<RoundIntro room={room} count={show.count}/>:<Play key={room.round} {...{room,me,send,busy,feedback,clock,show}} quit={()=>open('quit')}/>}
      {error&&!modal&&<button className="toast err" onClick={()=>setError('')} role="alert">{error}<X size={18}/></button>}
   </div>}
-  {modal&&<Modal close={close} title={({rules:'Règles du jeu',stats:'Mes statistiques',quit:'Abandonner la manche ?',leave:'Quitter le salon ?',topics:'Choisis un thème',gallery:'Choisis ton alien'})[modal]} wide={modal==='topics'||modal==='gallery'}>
-   {modal==='gallery'?<Gallery index={me?.avatar??avatar} busy={busy} select={selectCharacter} error={error}
-      taken={room?.taken??taken}/>:modal==='rules'?<><Rehearsal index={me?.avatar??avatar} show={show}/><Rules/></>:modal==='stats'?<Statistics room={room} totals={stats}/>:modal==='topics'&&room?<Topics selected={room.selection} choose={async id=>{if(await send('choose',id))close()}}/>:
+  {modal&&<Modal close={dismiss} title={({rules:'Règles du jeu',stats:'Mes statistiques',quit:'Abandonner la manche ?',leave:leaveLabel+' ?',topics:'Choisis un thème',gallery:'Choisis ton alien',solo:'Solo · Choisis un thème',create:'Créer un salon',rooms:'Salons libres'})[modal]} wide={modal==='topics'||modal==='solo'||modal==='gallery'}>
+   {modal==='solo'?<Topics selected="" busy={busy} choose={id=>create('solo',id)}/>:
+    modal==='create'?<RoomChoice create={create} busy={busy}/>:
+    modal==='rooms'?<RoomBrowser {...{name,busy,error,create}} edit={editName} join={id=>join(id,true)}/>:
+    modal==='gallery'?<Gallery index={me?.avatar??avatar} busy={busy} select={selectCharacter} error={error}
+      taken={room?.taken??taken}/>:modal==='rules'?<><Rehearsal index={me?.avatar??avatar} show={show}/><Rules/></>:modal==='stats'?<Statistics room={room} totals={stats}/>:modal==='topics'&&room?<Topics selected={room.selection} busy={busy} choose={async id=>{if(await send('choose',id))close()}}/>:
     <div className="confirm">
-     <p>{modal==='quit'?'Tu gardes tes points et tu pourras toujours demander à passer au thème suivant.':'Tu perdras ta place. Pour revenir, tu devras rejoindre à nouveau le salon avec son code.'}</p>
-     <button className="btn red" disabled={busy} onClick={async()=>{if(await send(modal==='quit'?'quit':'leave'))close()}}>{modal==='quit'?'Abandonner':'Quitter le salon'}</button>
+     <p>{modal==='quit'?solo?'Tes points sont conservés. Tu passes au bilan de cette manche.':'Tu gardes tes points et tu pourras toujours demander à passer au thème suivant.':solo?'Tu retourneras à l’accueil. Les manches terminées restent dans tes statistiques.':room?.mode==='open'?'Tu libères ta place. Si tu es le dernier à partir, le salon disparaîtra de la liste.':'Tu perdras ta place. Pour revenir, tu devras rejoindre à nouveau le salon avec son code.'}</p>
+     <button className="btn red" disabled={busy} onClick={async()=>{if(await send(modal==='quit'?'quit':'leave'))close()}}>{modal==='quit'?'Abandonner':leaveLabel}</button>
      <button className="back" onClick={close}>Annuler</button>
     </div>}
-   {error&&modal!=='gallery'&&<p className="err" role="alert">{error}</p>}
+   {error&&modal!=='gallery'&&modal!=='rooms'&&<p className="err" role="alert">{error}</p>}
   </Modal>}
  </main>
 }
@@ -348,7 +373,7 @@ function Play({room,me,send,busy,feedback,clock,show,quit}:{room:View,me:Partici
     {room.votes>0&&<div className="voteNotice">{room.players.filter(p=>p.vote&&p.connected).map(p=>p.name).join(', ')} {room.votes===1?'veut':'veulent'} passer. {room.needed-room.votes} vote{room.needed-room.votes>1?'s':''} de plus pour finir.</div>}
     {watchers.length>0&&<div className="watchers"><UsersRound size={15}/> En attente · {watchers.map(p=>p.name).join(', ')}</div>}
     {!spectator&&!show.ending&&<div className="playActions">{active&&<button className="textBtn" onClick={quit}><Flag size={17}/>Abandonner</button>}
-     <button className={'textBtn pass'+(me.vote?' chosen':'')} disabled={busy} onClick={()=>send('vote',me.vote?'no':'yes')}><SkipForward size={19}/>{me.vote?'Retirer mon vote':'Passer le thème'} · {room.votes}/{room.needed}</button></div>}
+     <button className={'textBtn pass'+(me.vote?' chosen':'')} disabled={busy} onClick={()=>send('vote',me.vote?'no':'yes')}><SkipForward size={19}/>{me.vote?'Retirer mon vote':'Passer le thème'}{room.mode!=='solo'&&' · '+room.votes+'/'+room.needed}</button></div>}
    </div>
  </div>
 }

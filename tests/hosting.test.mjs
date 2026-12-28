@@ -21,6 +21,10 @@ test('Partage et retour conservent le chemin du jeu, sans recopier de paramètre
       const invite=gameLink(current,code)
       assert.equal(invite,root+'?salon='+code)
       assert.equal(gameLink(invite),root)
+      const solo=gameLink(current,code,true)
+      assert.equal(solo,root+'?solo=1')
+      assert.equal(gameLink(solo),root)
+      assert.equal(gameLink(solo,code),invite)
       assert.equal(gameLink(current),root)
     }
   }

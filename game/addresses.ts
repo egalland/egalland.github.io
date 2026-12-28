@@ -8,9 +8,10 @@ export function roomEndpoint(origin:string){
   return origin===pagesOrigin?siteOrigin+'/api/room':'/api/room'
 }
 
-export function gameLink(current:string,code?:string){
+export function gameLink(current:string,code?:string,solo=false){
   const base=new URL(current)
   const url=new URL(base.pathname===pagesPath.slice(0,-1)?pagesPath:'./',base)
-  if(code)url.searchParams.set('salon',code)
+  if(solo)url.searchParams.set('solo','1')
+  else if(code)url.searchParams.set('salon',code)
   return url.href
 }

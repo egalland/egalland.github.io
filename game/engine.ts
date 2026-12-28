@@ -1,5 +1,5 @@
 import { emptyTotals, GOAL, MAX, bonus, valueOf, rarities, theme, themes } from './themes.ts'
-import type { Action, Feedback, Participant, Rating, View } from './themes.ts'
+import type { Action, Feedback, Participant, Rating, View, OpenRoom, RoomMode } from './themes.ts'
 import { rate, type Prepared } from './rarity.ts'
 import { lookup, examples } from './validation.ts'
 import { cast, castIndex } from './cast.ts'
@@ -13,10 +13,11 @@ export class RuleError extends Error {
 }
 type Player = Omit<Participant,'connected'|'points'|'count'|'speed'> & { secret:string, seen:number, left:boolean, last:string, streak?:number }
 export type Room = Pick<View,'code'|'host'|'phase'|'selection'|'topic'|'round'|'start'|'stop'|'passed'> & {
-  used:string[], players:Player[], samples:string[], roster?:boolean, ratings?:Rating[]
+  used:string[], players:Player[], samples:string[], roster?:boolean, ratings?:Rating[], mode?:RoomMode
 }
-export type Command = {action:Action, name?:string, value?:string, round?:number, requestId?:string, avatar?:number, character?:string}
-const isHere = (p:Player,now:number) => !p.left && now-p.seen<45000
+export type Command = {action:Action, name?:string, value?:string, round?:number, requestId?:string, avatar?:number, character?:string, mode?:RoomMode, fromList?:boolean}
+export const presenceMs=45000
+const isHere = (p:Player,now:number) => !p.left && now-p.seen<presenceMs
 const fresh = () => ({ status:'waiting' as const, rank:0, answers:[] as string[], elapsed:0, attempts:0, vote:false, last:'', signal:undefined, trail:undefined, streak:0 })
 function react(p:Player,now:number,kind:SignalKind,tier?:Rating['tier']){
   // Limite stricte pour les réponses arrivées entre deux sondages.
@@ -26,8 +27,39 @@ function react(p:Player,now:number,kind:SignalKind,tier?:Rating['tier']){
   p.trail=trail.filter(s=>now-s.at<signalLife).slice(-3)
   p.signal={kind,at:Math.max(now,(p.signal?.at??0)+1),tier}
 }
-export function create(code:string):Room {
-  return {code,players:[],host:'',phase:'lobby',round:0,topic:'',selection:'random',start:0,stop:0,passed:false,used:[],samples:[],roster:true}
+export function create(code:string,mode:RoomMode='private'):Room {
+  if(mode!=='open'&&mode!=='private'&&mode!=='solo')throw new RuleError('Mode de jeu inconnu.')
+  return {code,mode,players:[],host:'',phase:'lobby',round:0,topic:'',selection:'random',start:0,stop:0,passed:false,used:[],samples:[],roster:true}
+}
+
+// Une partie solo commence dès le choix du thème, sans passage par le salon.
+// L'hôte et le décompte sont enregistrés en une seule création.
+export function openGame(code:string,cmd:Command,now:number){
+  const room=create(code,cmd.mode)
+  const player=admit(room,cmd,now)
+  if(room.mode==='solo'){
+    apply(room,player,{action:'choose',value:cmd.value??'random',round:0},now)
+    apply(room,player,{action:'start',round:0},now)
+  }
+  return {room,player}
+}
+
+function availability(r:Room,now:number){
+  const present=r.players.filter(p=>isHere(p,now))
+  const seats=r.players.filter(p=>!p.left)
+  const full=present.length>=MAX||seats.length>=cast.length||r.players.length>=24
+  return {present,seats,full}
+}
+
+// La liste publique est une projection explicite. Aucun état de joueur,
+// mot, identifiant de session ou jeton ne sort du serveur avec cette liste.
+export function publicListing(r:Room,now:number):OpenRoom|undefined{
+  if(r.mode!=='open')return
+  const {present,full}=availability(r,now)
+  if(full||!present.length)return
+  const host=present.find(p=>p.id===r.host)??present[0]
+  return {code:r.code,name:host.name,avatar:host.avatar,count:present.length,phase:r.phase,
+    topic:r.phase==='playing'?r.topic:r.selection}
 }
 function reserve(id:unknown, others:Player[]) {
   const index=castIndex(id)
@@ -39,10 +71,14 @@ function reserve(id:unknown, others:Player[]) {
 export function admit(r:Room,cmd:Command,now:number){
   const {name,error}=nickname(cmd.name)
   if(error)throw new RuleError(error)
-  const present = r.players.filter(p=>isHere(p,now))
-  // Comme le pseudo, le personnage reste réservé pendant une brève déconnexion.
-  const seats = r.players.filter(p=>!p.left)
-  if(present.length>=MAX || seats.length>=cast.length || r.players.length>=24) throw new RuleError('Ce salon est complet.')
+  const {present,seats,full}=availability(r,now)
+  const creating=cmd.action==='create'&&!r.host&&!r.players.length
+  if(!creating){
+    if(r.mode==='solo')throw new RuleError('Cette partie se joue en solo.')
+    if((cmd.fromList&&r.mode!=='open')||(r.mode==='open'&&!present.length))
+      throw new RuleError('Ce salon n’est plus disponible.')
+  }
+  if(full)throw new RuleError('Ce salon est complet.')
   if(seats.some(p=>!name.localeCompare(p.name,'fr',{sensitivity:'base'})))
     throw new RuleError('Ce pseudo est déjà pris dans le salon.')
   // Les anciens onglets envoyaient une graine numérique au lieu d’un identifiant.
@@ -104,7 +140,7 @@ export function refresh(r:Room,now:number){
   }
   const here=r.players.filter(p=>isHere(p,now))
   if(here.length&&!here.some(p=>p.id===r.host))r.host=here[0].id
-  for(const p of r.players) if(p.status==='playing'&&!isHere(p,now))stop(p,r,Math.min(now,p.seen+45000),'left')
+  for(const p of r.players) if(p.status==='playing'&&!isHere(p,now))stop(p,r,Math.min(now,p.seen+presenceMs),'left')
   r.players=r.players.filter(p=>p.status!=='waiting'||(!p.left&&now-p.seen<120000))
   end(r,now)
 }
@@ -202,7 +238,7 @@ export function apply(r:Room, p:Player, cmd:Command, now:number, prepared?:Prepa
 }
 export function view(r:Room,p:Player,now:number,version:number):View {
   const {code,host,phase,selection,topic,round,start,stop,samples,passed}=r
-  return {code,host,phase,selection,topic,round,start,stop,samples,passed,version,me:p.id,...votes(r,now),
+  return {code,mode:r.mode??'private',host,phase,selection,topic,round,start,stop,samples,passed,version,me:p.id,...votes(r,now),
     taken:r.players.filter(m=>!m.left&&m.id!==p.id).map(m=>m.avatar),
     ratings:(r.ratings??[]).filter(a=>phase==='results'||p.answers.includes(a.answer)),
     players:r.players.map(m=>({

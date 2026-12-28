@@ -73,7 +73,7 @@ export function RoundIntro({room,count}:{room:View,count:number}){
       {cast.map((p,i)=><div className="entrant" key={p.id} style={{animationDelay:i*48+'ms'}}>
         <Alien index={p.avatar} portrait/><b><DisplayName name={p.name}/></b></div>)}
     </div>}
-    <div className="readyBanner">{room.players.find(p=>p.id===room.me)?.status==='waiting'?'En spectateur':'À vos claviers !'}</div>
+    <div className="readyBanner">{room.players.find(p=>p.id===room.me)?.status==='waiting'?'En spectateur':room.mode==='solo'?'À toi de jouer !':'À vos claviers !'}</div>
   </section>
 }
 
@@ -218,6 +218,7 @@ export function Verdict({room,show}:{room:View,show:Show}){
       <h1>{winner?<><DisplayName name={winner.name}/> {solo?'a trouvé les 10 !':'remporte la manche !'}</>:room.passed?'Manche passée':'Fin de la manche'}</h1>
       {winner?<div className="prizeLine"><strong>{winner.points} pts</strong>
         <span><Timer/>{time(winner.elapsed,true)}</span></div>:
+        room.mode==='solo'&&me?<p>{me.count} / {GOAL} réponses · {me.points} pts</p>:
         <p>Personne n’a trouvé les {GOAL} réponses.</p>}
     </div>
     {runner&&<div className="runner"><Alien portrait index={runner.avatar} pose="sad"/><b><DisplayName name={runner.name}/></b></div>}

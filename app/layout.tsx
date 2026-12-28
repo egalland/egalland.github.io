@@ -3,7 +3,7 @@ import "./globals.css"
 
 export const metadata: Metadata = {
   title: "Green Room • Le jeu des 10 réponses",
-  description: "Un thème, dix réponses à trouver avant tes amis. Rejoins le plateau de Green Room pour une course aux mots entre aliens.",
+  description: "Un thème, dix réponses à trouver. Joue en solo, rejoins un salon libre ou invite tes amis sur le plateau de Green Room.",
   icons: { icon: "/favicon.svg" }
 }
 export default function Layout({ children }: { children: React.ReactNode }) {

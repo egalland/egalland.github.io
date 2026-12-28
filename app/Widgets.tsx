@@ -27,7 +27,7 @@ export function Modal({title,children,close,wide=false}:{title:string,children:R
 }
 export function Rules(){
  return <div className="rules">
-  <article><UsersRound/><div><b>Monte sur le plateau</b><p>Choisis ton pseudo et invite jusqu’à 7 amis par lien ou par code. Choisis ton alien parmi les 12 candidats. Tu peux en changer dans le salon ou entre deux manches. Tu peux aussi t’entraîner en solo.</p></div></article>
+  <article><UsersRound/><div><b>Monte sur le plateau</b><p>Entre ton pseudo et choisis ton alien parmi les 12 candidats. En solo, choisis un thème pour démarrer tout de suite. À plusieurs, rejoins un salon libre sans code ou crée ton propre salon. Les salons privés sont accessibles par code ou par lien.</p><p>Le plateau accueille jusqu’à 8 joueurs. Si tu arrives en pleine manche, tu joues dès la suivante.</p></div></article>
   <article><Target/><div><b>Un thème, dix réponses</b><p>L’hôte choisit le thème ou laisse faire le hasard. Valide chaque réponse avec Entrée ou la coche. Les autres aliens se tournent vers toi. Ils rient si tu te trompes et sursautent pour un mot très rare. Tes mots restent secrets jusqu’au bilan, et chacun peut trouver les mêmes réponses.</p></div></article>
   <article><Check/><div><b>Regarde ton pupitre</b><p>Une coche verte ajoute le mot à ta liste. Une croix rouge indique un refus. Si tu as déjà donné ce mot ou si tu dois préciser ta réponse, tu gardes ta série et ton taux de réussite.</p></div></article>
   <article><ListChecks/><div><b>Les petites fautes passent</b><p>Les listes du jeu vérifient les réponses. Accents et tirets sont facultatifs. Pour les personnalités, donne le nom complet en cas de doute. Les listes ne sont pas exhaustives.</p></div></article>
@@ -37,7 +37,7 @@ export function Rules(){
     <p>Au premier essai validé pour un mot, sa rareté est estimée. Les parties suivantes affinent cette estimation. Un même mot vaut autant de points pour tout le monde pendant la manche.</p>
   </div></article>
   <article><Trophy/><div><b>La vitesse rapporte</b><p>Le premier à trouver dix réponses gagne 50 points de bonus et remporte la manche. Le deuxième gagne 15 points de bonus, puis le bonus baisse de 2 points par place. Les scores se cumulent dans le salon.</p></div></article>
-  <article><Flag/><div><b>Changer de thème</b><p>Tu peux abandonner en gardant tes points ou voter pour passer, même après avoir fini. La majorité stricte arrête la manche. À deux, il faut vos deux votes.</p></div></article>
+  <article><Flag/><div><b>Changer de thème</b><p>En solo, tu peux passer immédiatement en gardant tes points. À plusieurs, tu peux abandonner ou voter pour passer, même après avoir fini. La majorité stricte arrête la manche. À deux, il faut vos deux votes.</p></div></article>
   <article><Timer/><div><b>Le chrono</b><p>Pas de limite de temps. Le chrono s’arrête à ta dixième bonne réponse, à l’abandon ou à la fin de la manche. Pour ta moyenne, on divise ce temps par le nombre de bonnes réponses.</p></div></article>
  </div>
 }
@@ -45,25 +45,25 @@ export function Statistics({totals,room}:{totals:Totals,room:View|null}){
  const [local,setLocal]=useState(false)
  const t=(room&&!local?room.players.find(p=>p.id===room.me)?.total:null)??totals
  return <>
-  {room&&<div className="tabs"><button className={!local?'chosen':''} onClick={()=>setLocal(false)}>Ce salon</button><button className={local?'chosen':''} onClick={()=>setLocal(true)}>Cet appareil</button></div>}
+  {room&&<div className="tabs"><button className={!local?'chosen':''} onClick={()=>setLocal(false)}>{room.mode==='solo'?'Ma partie':'Ce salon'}</button><button className={local?'chosen':''} onClick={()=>setLocal(true)}>Cet appareil</button></div>}
   <div className="statGrid">{([
    [Swords,t.rounds,'Manches jouées'],[Trophy,t.wins,'Premières places'],[Award,t.score,'Points gagnés'],
    [Check,t.valid,'Bonnes réponses'],[Clock,mean(t.ms,t.valid),'Par bonne réponse'],[Target,pct(t.valid,t.attempts),'Réussite'],
    [Zap,t.best?time(t.best,true):'—','Meilleur 10/10'],[ListChecks,t.finished,'Manches à 10/10']
   ] as const).map(([Icon,value,title])=><div key={title}><Icon/><strong>{value}</strong><span>{title}</span></div>)}</div>
   <p className="extraPoints"><Gem size={18}/>Bonus de rareté · {t.rarityPoints??0} pt{t.rarityPoints===1?'':'s'} inclus dans le score</p>
-  <p className="subtle">{room&&!local?'Les statistiques du salon se mettent à jour à chaque bilan.':'Les bilans vus sur ce navigateur sont enregistrés automatiquement, entraînements compris.'} Les doublons et les réponses ambiguës ne comptent pas comme des erreurs.</p>
+  <p className="subtle">{room&&!local?'Les statistiques se mettent à jour à chaque bilan.':'Les bilans vus sur ce navigateur sont enregistrés automatiquement, parties solo comprises.'} Les doublons et les réponses ambiguës ne comptent pas comme des erreurs.</p>
  </>
 }
 const norm=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
-export function Topics({selected,choose}:{selected:string,choose:(key:string)=>void}){
+export function Topics({selected,choose,busy=false}:{selected:string,choose:(key:string)=>void,busy?:boolean}){
  const [filter,setFilter]=useState('')
  const show=themes.filter(t=>norm(t.label+' '+groups[t.group]).includes(norm(filter)))
  return <>
    <label className="search"><Search size={20}/><input aria-label="Rechercher un thème" placeholder="Rechercher un thème…" value={filter} onChange={e=>setFilter(e.target.value)}/></label>
    <div className="choices">
-    <button className={'tile random '+(selected==='random'?'chosen':'')} onClick={()=>choose('random')}><Shuffle/>{randomLabel}{selected==='random'&&<Check/>}</button>
-    {groups.map((name,i)=>{const items=show.filter(t=>t.group===i);return items.length?<section key={i}><h3>{name}</h3><div className="catgrid">{items.map(t=><button key={t.id} className={'tile '+(selected===t.id?'chosen':'')} onClick={()=>choose(t.id)}>{t.label}{selected===t.id&&<Check size={18}/>}</button>)}</div></section>:null})}
+    <button disabled={busy} className={'tile random '+(selected==='random'?'chosen':'')} onClick={()=>choose('random')}><Shuffle/>{randomLabel}{selected==='random'&&<Check/>}</button>
+    {groups.map((name,i)=>{const items=show.filter(t=>t.group===i);return items.length?<section key={i}><h3>{name}</h3><div className="catgrid">{items.map(t=><button key={t.id} disabled={busy} className={'tile '+(selected===t.id?'chosen':'')} onClick={()=>choose(t.id)}>{t.label}{selected===t.id&&<Check size={18}/>}</button>)}</div></section>:null})}
     {!show.length&&<p>Aucun thème trouvé. Essaie un autre mot.</p>}
    </div>
  </>
@@ -71,15 +71,14 @@ export function Topics({selected,choose}:{selected:string,choose:(key:string)=>v
 export function Setup({room,pick,send,busy}:{room:View,pick:()=>void,send:Send,busy:boolean}){
  const choice=theme(room.selection)
  const isHost=room.host===room.me
- const count=room.players.filter(p=>p.connected).length
- const solo=count===1
+ const solo=room.mode==='solo'
  const first=room.phase==='lobby'
  const label=choice?.label??randomLabel
  return <div className="setup">
    <div className="eyebrow">{first?'Thème de la manche':'Manche suivante'}</div>
    {isHost?<button disabled={busy} className="picker" onClick={pick}>{choice?<ListChecks/>:<Shuffle/>}<span>{label}</span><ChevronDown/></button>:<h3>{label}</h3>}
    {first&&<p>{choice?.hint??'Un tirage parmi '+themes.length+' thèmes, sans répétition.'}</p>}
-   {isHost?<button className="btn green" disabled={busy} onClick={()=>send('start')}><Swords/>{solo?first?'S’entraîner en solo':'Rejouer en solo':first?'Lancer la partie':'Lancer la manche'}</button>:<div className="waiting">En attente de {room.players.find(p=>p.id===room.host)?.name}…</div>}
+   {isHost?<button className="btn green" disabled={busy} onClick={()=>send('start')}><Swords/>{solo?'Rejouer en solo':first?'Lancer la partie':'Lancer la manche'}</button>:<div className="waiting">En attente de {room.players.find(p=>p.id===room.host)?.name}…</div>}
  </div>
 }
 export function Lobby({room,pick,send,busy,pickCharacter}:{room:View,pick:()=>void,send:Send,busy:boolean,pickCharacter:()=>void}){
@@ -92,7 +91,7 @@ export function Lobby({room,pick,send,busy,pickCharacter}:{room:View,pick:()=>vo
  }
  const players=room.players.filter(p=>p.connected)
  return <section className="lobby panel">
-   <h1>Salon de jeu</h1>
+   <h1>{room.mode==='open'?'Salon libre':'Salon privé'}</h1>
    <div className="invite">
     <button className="code" onClick={()=>copy('code')} title="Copier le code"><span>Code du salon</span><strong>{room.code}</strong>{copied==='code'?<Check/>:<Copy size={20}/>}</button>
     <button className="btn violet compact" onClick={()=>copy('link')}>{copied==='link'?<Check/>:<Link2/>}{copied==='link'?'Lien copié !':'Copier le lien'}</button>
@@ -108,7 +107,7 @@ export function Lobby({room,pick,send,busy,pickCharacter}:{room:View,pick:()=>vo
         {p.id===room.me&&<span className="you">Toi</span>}
        </span>
      </div>)}
-   {players.length<2&&<div className="contestant extra"><span><UsersRound size={32}/>En attente d’amis</span></div>}</div></div>
+   {players.length<2&&<div className="contestant extra"><span><UsersRound size={32}/>{room.mode==='open'?'Place libre':'En attente d’amis'}</span></div>}</div></div>
    <button className="lobbyChange" onClick={pickCharacter} disabled={busy} aria-haspopup="dialog"><LayoutGrid size={18}/>Changer d’alien</button>
    <Setup room={room} pick={pick} send={send} busy={busy}/>
  </section>
@@ -152,16 +151,16 @@ export function Results({room,pick,send,busy,show}:{room:View,pick:()=>void,send
   <Verdict room={room} show={show}/>
   <div className="tabs"><button className={tab==='round'?'chosen':''} onClick={()=>setTab('round')}>Cette manche</button>
     {awards.length>0&&<button className={tab==='rarity'?'chosen':''} onClick={()=>setTab('rarity')}>Raretés</button>}
-    <button className={overall?'chosen':''} onClick={()=>setTab('overall')}>Classement général</button></div>
+    <button className={overall?'chosen':''} onClick={()=>setTab('overall')}>{room.mode==='solo'?'Mon total':'Classement général'}</button></div>
   {tab==='rarity'&&awards.length>0?<section className="roundWords">
     <div className="eyebrow"><Gem size={17}/>{awards.length} réponse{awards.length>1?'s':''} distincte{awards.length>1?'s':''}</div>
     <p className="note">Le total inclut tous les salons sur ce thème. « Estimée » signifie que personne n’avait encore donné cette réponse.</p>
     <AnswerList room={room} answers={awards}/>
   </section>:<>
     <div className="details">{sorted.map(p=><Detail key={p.id+String(overall)} room={room} player={p} me={p.id===room.me} overall={overall}/>)}</div>
-    <p className="note">{overall?'Points cumulés depuis le début du salon.':'Déplie une ligne pour voir les réponses et leurs points. Le temps moyen est calculé par bonne réponse.'}</p>
+    <p className="note">{overall?'Points cumulés depuis le début de la partie.':'Déplie une ligne pour voir les réponses et leurs points. Le temps moyen est calculé par bonne réponse.'}</p>
   </>}
-  {tab==='round'&&room.samples.length>0&&<div className="examples"><b>Vous pouviez aussi dire…</b><div className="tags">{room.samples.map(s=><span key={s}>{s}</span>)}</div></div>}
+  {tab==='round'&&room.samples.length>0&&<div className="examples"><b>{room.mode==='solo'?'Tu pouvais aussi dire…':'Vous pouviez aussi dire…'}</b><div className="tags">{room.samples.map(s=><span key={s}>{s}</span>)}</div></div>}
   <Setup room={room} pick={pick} send={send} busy={busy}/>
  </section>
 }

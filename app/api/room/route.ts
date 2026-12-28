@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
-import { admit, apply, create, refresh, RuleError, view } from '../../../game/engine.ts'
+import { admit, apply, openGame, refresh, RuleError, view } from '../../../game/engine.ts'
+import { listRooms } from '../../../game/directory.ts'
 import { prepareAnswer, closeCounts, commitRoom } from '../../../game/history.ts'
 import type { Command, Room } from '../../../game/engine.ts'
 import type { Reply } from '../../../game/themes.ts'
@@ -20,15 +21,15 @@ export async function POST(req:Request){
     if(!acceptsRoomPost(req))return reply({error:'Requête invalide.'},400)
     const raw=await req.text()
     if(raw.length>1300) return reply({error:'Message trop long.'},413)
-    const cmd:Command & {code?:string,token?:string}=JSON.parse(raw)
+    const cmd:Command & {code?:string,token?:string}|{action:'list',requestId?:string}=JSON.parse(raw)
     if(!cmd||typeof cmd.action!=='string'||(cmd.requestId&&typeof cmd.requestId!=='string'))throw new RuleError('Commande invalide.')
     const db=env.DB!
+    if(cmd.action==='list')return reply({rooms:await listRooms(db,Date.now())})
     if(cmd.action==='create'){
       const now=Date.now()
       await db.prepare('DELETE FROM rooms WHERE code IN (SELECT code FROM rooms WHERE updated < ? LIMIT 100)').bind(now-ttl).run()
       for(let i=0;i<5;i++){
-        const room=create(randomCode())
-        const player=admit(room,cmd,now)
+        const {room,player}=openGame(randomCode(),cmd,now)
         const insert=await db.prepare('INSERT OR IGNORE INTO rooms(code, version, updated, state) VALUES (?,1,?,?)')
           .bind(room.code,now,JSON.stringify(room)).run()
         if(insert.meta.changes)return reply({token:player.secret,room:view(room,player,now,1)})
