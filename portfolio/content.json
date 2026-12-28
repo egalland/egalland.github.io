@@ -14,8 +14,8 @@
     "titleHtml": "Emmanuel<br><span class=\"muted\">Galland.</span>",
     "actions": [
       {
-        "label": "Voir les projets",
-        "href": "#work",
+        "label": "Voir les 32 projets",
+        "href": "?projets=tous",
         "external": false
       },
       {
@@ -82,7 +82,7 @@
       "links": [
         {
           "label": "Jouer à Kikalmo",
-          "href": "https://kikalmo.emmanuel-galland117.chatgpt.site",
+          "href": "https://kikalmo.fr/",
           "external": true
         }
       ],
@@ -93,7 +93,7 @@
       "category": "CONCEPTION 3D",
       "status": "● INTERACTIF",
       "title": "Maison",
-      "description": "Tracer les murs d’une cuisine, déplacer les meubles et composer un tableau électrique en 3D.",
+      "description": "Dessiner une pièce dans Atelier Rénovation, étudier les volumes avec Atelier Habitat et composer un tableau électrique en 3D.",
       "tags": [
         "Plans à l’échelle",
         "Volumes",
@@ -101,13 +101,13 @@
       ],
       "links": [
         {
-          "label": "Plan cuisine",
+          "label": "Atelier Rénovation",
           "href": "https://configurateur-cuisine-emmanuel.emmanuel-galland117.chatgpt.site",
           "external": true
         },
         {
           "label": "Tableau 3D",
-          "href": "https://atelier-tableau-siemens-3d.emmanuel-galland117.chatgpt.site",
+          "href": "/elec/",
           "external": true
         }
       ],

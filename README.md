@@ -2,6 +2,16 @@
 
 Le [portfolio d’Emmanuel](https://egalland.github.io/) s’ouvre sur Curseur. Le sélecteur donne aussi accès à Points, [Chrome](https://egalland.github.io/?theme=chrome) et [Tour](https://egalland.github.io/?theme=dossier), le CV interactif présenté dans sept décors d’étage. La cabine ouvre le panorama horizontal de chaque rubrique, avec des points interactifs qui donnent accès à son contenu. Les quatre vues partagent la sélection de projets et les liens. Le [calendrier Inktober 2026](https://egalland.github.io/inktober-2026/) donne accès aux applications, statistiques et dépôts sources.
 
+## Galerie commune
+
+Le bouton **32 projets** ouvre [la sélection complète](https://egalland.github.io/?projets=tous) depuis Curseur, Points, Chrome et Tour. Le champ de recherche accepte les mots sans accents. Le filtre **Avec 3D** inclut les projets qui associent code et 3D. Fermer la galerie permet de reprendre la visite en cours.
+
+Les familles ont chacune une adresse partageable. Elles regroupent les [jeux](https://egalland.github.io/?projets=jeux), le [cinéma](https://egalland.github.io/?projets=cinema), la [maison et la fabrication 3D](https://egalland.github.io/?projets=maison), les [outils tarifaires](https://egalland.github.io/?projets=metier), les [automatisations Excel](https://egalland.github.io/?projets=automatisation), les [cartes](https://egalland.github.io/?projets=cartes), le [suivi et les simulations](https://egalland.github.io/?projets=donnees) et les [créations de l’atelier](https://egalland.github.io/?projets=atelier).
+
+`portfolio/selection.json` contient uniquement les textes et liens destinés aux visiteurs. Les applications internes sont présentées par leur usage. Les schémas sont illustratifs. Les démos et dépôts accessibles sont indiqués séparément. La liste est éditoriale et indépendante des favoris du navigateur.
+
+Modifier cette source, puis exécuter `node scripts/build-portfolio.mjs` pour reconstruire les quatre pages et `node --test tests/portfolio-selection.test.mjs` pour contrôler leur cohérence.
+
 ## Organisation
 
 - `index.html` : présentation Curseur et mini-démo Kikalmo.

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {PROJECT_GROUPS} from '../points/motion-core.mjs';
+import {selectionLinkHtml, selectionHtml} from './selection.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const data=JSON.parse(fs.readFileSync(path.join(root,'portfolio/content.json'),'utf8'));
@@ -58,7 +59,7 @@ function themeSwitchHtml(current) {
 function headerFields(theme) {
  const home = theme === 'chrome' ? '#chrome' : '#home';
  const brandHtml = `<a class="bar-brand" href="${home}" aria-label="Emmanuel Galland, accueil"><b aria-hidden="true">eg.</b><span>Emmanuel Galland</span></a>`;
- return {brandHtml, themeSwitchHtml:themeSwitchHtml(theme)};
+ return {brandHtml, themeSwitchHtml:themeSwitchHtml(theme),selectionLinkHtml,selectionHtml};
 }
 save('chrome/index.html',render(fs.readFileSync(path.join(root,'portfolio/chrome.template.html'),'utf8'),headerFields('chrome')));
 save('points/index.html',render(fs.readFileSync(path.join(root,'portfolio/points.template.html'),'utf8'),{...headerFields('points'),chaptersHtml:chapters.join('\n'),dockHtml,menuHtml,maxScene:chapters.length-1,metaDescription:data.metaDescription}));

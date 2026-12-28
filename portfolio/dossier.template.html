@@ -14,10 +14,11 @@
  <link rel="stylesheet" href="/dossier/scenes.css?v=panorama2">
  <script type="module" src="/dossier/dossier.mjs?v=tour12"></script>
  <title>Tour — Emmanuel Galland</title>
+<link rel="stylesheet" href="/portfolio-assets/selection.css">
 </head>
 <body>
  <a class="skip" href="#home">Aller au contenu</a>
- <header class="portfolio-bar dossier-bar">{{brandHtml}}{{themeSwitchHtml}}<div class="bar-actions"><a href="{{profile.github}}" aria-label="Profil GitHub d’Emmanuel Galland">GitHub ↗</a></div></header>
+ <header class="portfolio-bar dossier-bar">{{brandHtml}}{{themeSwitchHtml}}<div class="bar-actions"><a href="{{profile.github}}" aria-label="Profil GitHub d’Emmanuel Galland">GitHub ↗</a></div>{{selectionLinkHtml}}</header>
  <div class="dossier-layout">
   <div class="lift">
    <button class="console-backdrop" type="button" hidden aria-label="Quitter les commandes"></button>
@@ -115,5 +116,6 @@
  </div>
  <template id="room-stop-template"><button class="room-hotspot" type="button"><span class="room-hotspot-marker" aria-hidden="true">+</span><span class="room-hotspot-label"></span></button></template>
  <p class="lift-announcement" role="status"></p>
+{{selectionHtml}}
 </body>
 </html>
