@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {selectionHtml} from '../scripts/selection.mjs';
+import {catalogue,selectionHtml} from '../scripts/selection.mjs';
+import data from '../portfolio-assets/selection-data.mjs';
+import {chapters,chapterFromHash} from '../chrome/chapters.js';
+import {advances} from '../chrome/lettering/metrics.js';
 const root=new URL('../',import.meta.url);
 const read=name=>readFileSync(new URL(name,root),'utf8');
 const groups=JSON.parse(read('portfolio/selection.json'));
@@ -26,14 +29,39 @@ test('Les huit familles présentent les projets une seule fois',()=>{
  const publicFields=['id','title','summary','tags','cover','icon','source','href','action','restricted'];
  for(const p of records)assert.ok(Object.keys(p).every(field=>publicFields.includes(field)));
 });
+test('La recherche partage le catalogue publié et les noms de ses ancres',()=>{
+ assert.deepEqual(data,catalogue);
+ assert.equal(new Set(data.map(p=>p.anchor)).size,32);
+});
 for (const file of ['index.html','points/index.html','chrome/index.html','dossier/index.html']){
- test(file+' propose la même galerie et conserve le sélecteur de vues',()=>{
+ test(file+' intègre les 32 réalisations dans le parcours du thème',()=>{
   const html=read(file).replace(/\r\n/g,'\n');
   assert.ok(html.includes(selectionHtml));
-  assert.equal((html.match(/data-piece="/g)||[]).length,records.length);
   assert.equal((html.match(/data-theme-choice=/g)||[]).length,4);
-  assert.match(html,/class="work-launch" href="\?projets=tous"/);
-  assert.match(html,/href="\/portfolio-assets\/selection.css"/);
-  assert.equal((html.match(/id="work-index"/g)||[]).length,1);
+  assert.match(html,/class="project-finder" role="search"/);
+  assert.match(html,/href="\/portfolio-assets\/selection.css\?v=/);
+  assert.doesNotMatch(html,/work-index|work-launch|\{\{|\&lt;article class=/);
+  if(file==='chrome/index.html'){
+   assert.equal(chapters.length,38);
+   assert.equal(chapters.filter(c=>c.inline).length,32);
+   for(const p of catalogue){
+    const c=chapters[chapterFromHash('#'+p.anchor)];
+    assert.equal(c.id,p.anchor);
+    assert.deepEqual(c.links,p.links);
+    assert.ok(advances[c.id].length);
+    for(const i of advances[c.id].keys())assert.ok(existsSync(new URL('chrome/lettering/'+c.id+'-'+i+'.webp',root)));
+   }
+   return;
+  }
+  for(const p of catalogue){
+   const id=file==='points/index.html'&&p.id==='tableau'?'maison-reseaux':p.anchor;
+   assert.equal(html.split(' id="'+id+'"').length,2,p.title);
+   for(const {href} of p.links)assert.ok(html.includes('href="'+href+'"'),p.title+' · '+href);
+  }
+  if(file==='points/index.html')assert.equal((html.match(/class="chapter piece-chapter"/g)||[]).length,25);
+  else{
+   assert.equal((html.match(/data-piece="/g)||[]).length,26);
+   assert.equal((html.match(/class="related-works"/g)||[]).length,8);
+  }
  });
 }

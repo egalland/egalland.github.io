@@ -1,7 +1,8 @@
-import {setChromeType} from './chrome-type.js?v=theme-url1';
-import data from '../portfolio-assets/content.mjs';
+import {setChromeType} from './chrome-type.js?v=inline1';
+import data from '../portfolio-assets/content.mjs?v=inline1';
+import catalogue from '../portfolio-assets/selection-data.mjs';
 
-export const chapters=[
+const originals=[
  {id:'chrome',group:'Accueil',title:data.profile.name,short:'Chrome',type:'Portfolio · Chrome',copy:'Jeux de mots · Images en mouvement · Outils sur mesure',features:data.hero.metrics.map(item=>item.label.toLowerCase()+' — '+item.value),action:'Voir les projets'},
  ...data.projects.map(project=>{
   const details=project.id==='market-plus'?data.details.market:data.details[project.id];
@@ -15,10 +16,20 @@ export const chapters=[
  {id:'about',group:'Pratiques',short:'Pratiques',title:'Savoir-faire',type:'Pratiques',copy:data.about.practices.map(p=>p.verb).join(' · '),practices:data.about.practices,action:'Explorer les pratiques'},
  {id:'contact',group:'Code',short:'Code',title:'Code source',type:data.profile.name,copy:'Retrouver les dépôts sur GitHub.',links:data.contact.links}
 ];
+// Chaque réalisation possède son propre maillon. Le maillon principal ouvre sa famille.
+export const chapters=originals.flatMap(chapter=>{
+ const featured=catalogue.find(p=>p.anchor===chapter.id);
+ const others=catalogue.filter(p=>p.parent===chapter.id&&p.anchor!==chapter.id);
+ const first=featured?{...chapter,inline:true,type:chapter.type+' · '+featured.tags.join(' + '),links:featured.links,tags:featured.tags}:chapter;
+ return [first,...others.map(p=>({
+  id:p.id,title:p.short,full:p.title,short:p.short,group:chapter.group,inline:true,added:true,
+  type:p.family+' · '+p.tags.join(' + '),copy:p.summary,tags:p.tags,links:p.links
+ }))];
+});
 export const groups=[...new Set(chapters.map(c=>c.group))];
 export function chapterFromHash(hash){
  const id=decodeSafe(hash.replace(/^#/,''));
- const aliases={home:'chrome',work:'market-plus',atelier:'livre',parcours:'about'};
+ const aliases={'maison-reseaux':'tableau',home:'chrome',work:'market-plus',atelier:'livre',parcours:'about'};
  return chapters.findIndex(item=>item.id===(aliases[id]||id));
 }
 function decodeSafe(value){try{return decodeURIComponent(value)}catch{return value}}
@@ -40,7 +51,18 @@ export function renderChapters(strip,nav){
    for(const metric of data.hero.metrics){const li=document.createElement('li');li.textContent=metric.value;axes.append(li)}
    copy.append(axes);
   }
-  if(item.id==='contact'){
+  if(item.inline){
+   section.classList.add('in-chain');
+   if(item.added)section.classList.add('added-link');
+   if(item.full&&item.full!==item.title){
+    const full=document.createElement('p');full.className='chain-full';full.textContent=item.full;copy.insertBefore(full,summary);
+   }
+   const links=document.createElement('div');links.className='chain-links';
+   for(const action of item.links){
+    const a=document.createElement('a');a.textContent=action.label+' ↗';a.href=action.href;a.rel='noopener noreferrer';a.target='_blank';links.append(a);
+   }
+   if(links.childElementCount)copy.append(links);
+  }else if(item.id==='contact'){
    const link=document.createElement('a');link.className='visit';link.href=item.links[0].href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.links[0].label;link.append(icon);copy.append(link);
   }else{if(i)action.setAttribute('aria-label',(item.action||'Ouvrir la fiche')+' · '+item.title);copy.append(action)}
   if(!i){const practices=document.createElement('a');practices.href='#about';practices.className='inline-practices';practices.textContent='Pratiques';copy.append(practices)}

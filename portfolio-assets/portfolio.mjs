@@ -1,5 +1,5 @@
 import {themeSwitch,themeUrl} from './theme-switch.mjs?v=dossier2';
-import './portfolio-content.mjs?v=pratiques1';
+import './portfolio-content.mjs?v=inline1';
 import {THEMES,normalizeTheme,createThemeManager} from './theme-manager.mjs?v=crew2';
 import {createPortfolioMenu} from './context-menu.mjs?v=tour1';
 
@@ -8,9 +8,14 @@ const preference=matchMedia('(prefers-reduced-motion: reduce)');
 let started=false,selected='curseurs',userPaused=false,projectMenu=null;
 try{userPaused=localStorage.getItem('redline-lab-motion')==='paused';}catch{}
 function readingPosition(){
- const elements=[...document.querySelectorAll('#home,.project,.lab-card,#inktober,#about,#contact')];
- const visible=elements.filter(el=>{const r=el.getBoundingClientRect();return r.bottom>innerHeight*.3&&r.top<innerHeight*.7;});
- const el=visible.sort((a,b)=>Math.abs(a.getBoundingClientRect().top-100)-Math.abs(b.getBoundingClientRect().top-100))[0];
+ const elements=[...document.querySelectorAll('#home,.project,.lab-card,.related-piece,#inktober,#about,#contact')];
+ const visible=elements.filter(el=>{
+  const r=(el.querySelector('.inktober-layout')||el).getBoundingClientRect();
+  // Garder la cible tant qu’elle reste visible quand le clavier mobile se replie.
+  if(el.id===location.hash.slice(1))return r.bottom>105&&r.top<innerHeight-60;
+  return r.bottom>innerHeight*.3&&r.top<innerHeight*.7;
+ });
+ const el=visible.find(node=>node.id===location.hash.slice(1))||visible.sort((a,b)=>Math.abs(a.getBoundingClientRect().top-100)-Math.abs(b.getBoundingClientRect().top-100))[0];
  if(!el)return null;const r=el.getBoundingClientRect();return {el,ratio:(100-r.top)/Math.max(1,r.height)};
 }
 function setAppearance(theme){
@@ -56,6 +61,17 @@ addEventListener('scroll', () => {
  pending = true;
  requestAnimationFrame(() => { pending = false; syncSwitch(); });
 }, {passive:true});
+addEventListener('findproject',event=>{
+ const id=event.detail,project=document.getElementById(id);
+ if(!project)return;
+ event.preventDefault();
+ if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
+ updateLinks(id);
+ const target=project.querySelector('.inktober-layout')||project;
+ const block=target.getBoundingClientRect().height>innerHeight-120?'start':'center';
+ target.scrollIntoView({block,behavior:preference.matches?'instant':'smooth'});
+});
+addEventListener('hashchange',syncSwitch);
 addEventListener('pageshow',syncSwitch);
 syncSwitch();
 projectMenu=createPortfolioMenu({

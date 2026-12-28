@@ -104,7 +104,9 @@ function renderStops(floor, target) {
   const stop = stopTemplate.content.firstElementChild.cloneNode(true);
   stop.dataset.target = id;
   stop.setAttribute('aria-label', name);
-  stop.querySelector('.room-hotspot-label').textContent = name.split(' · ')[1];
+  const count = document.getElementById(stop.dataset.target)?.querySelectorAll('.related-piece').length;
+  if (count) stop.setAttribute('aria-label', name + ' et ' + count + ' projets associés');
+  stop.querySelector('.room-hotspot-label').textContent = name.split(' · ')[1] + (count ? '  +' + count : '');
   stop.style.left = x + '%';
   stop.style.top = y + '%';
   stop.style.width = width + '%';
@@ -151,11 +153,13 @@ async function openStop(stop) {
 function targetFor(hash) {
  let id = hash.slice(1);
  try { id = decodeURIComponent(id); } catch {}
- id = ({chrome: 'home', 'market-interface': 'market-plus', 'kikalmo-personnage': 'kikalmo', 'kikalmo-interface': 'kikalmo', 'maison-reseaux': 'maison', 'bodyos-tendance': 'bodyos'})[id] || id;
- const target = document.getElementById(id);
+ id = ({chrome: 'home', 'market-interface': 'market-plus', 'kikalmo-personnage': 'kikalmo', 'kikalmo-interface': 'kikalmo', 'maison-reseaux': 'tableau', renovation: 'maison', 'bodyos-tendance': 'bodyos'})[id] || id;
+ const node = document.getElementById(id);
+ const piece = node?.closest('.related-piece');
+ const target = piece?.closest('.reel-entry') || node;
  const section = target?.closest('.dossier-section');
  const index = floors.findIndex(floor => floor.section === section);
- return index >= 0 ? {index, target} : {index: entrance, target: floors[entrance].section};
+ return index >= 0 ? {index, target, piece} : {index: entrance, target: floors[entrance].section};
 }
 
 function showObject(floor, target) {
@@ -244,7 +248,7 @@ function setConsole(open) {
  cabin.inert = open;
 }
 
-function showFloor({index, target}, {moveFocus, announce, reveal}) {
+function showFloor({index, target, piece}, {moveFocus, announce, reveal}) {
  current = index;
  const floor = floors[index];
  passingLevel = floor.level;
@@ -276,9 +280,10 @@ function showFloor({index, target}, {moveFocus, announce, reveal}) {
  if (details && !separate && target !== floor.section && !target.matches('.reel-entry')) {
   viewport.scrollTop = target.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
  }
- updateLinks(details && target.matches('.reel-entry') ? target.id : floor.id);
+ if (piece) viewport.scrollTop = piece.getBoundingClientRect().top - viewport.getBoundingClientRect().top - 16;
+ updateLinks(piece?.id || (details && target.matches('.reel-entry') ? target.id : floor.id));
  if (moveFocus) {
-  if (details) focusContent(separate ? objectDetail : target);
+  if (details) focusContent(separate ? objectDetail : piece || target);
   else roomView.focus({preventScroll: true});
  }
  if (announce) announcement.textContent = floor.roomName + ' · ' + (floor.level === 0 ? 'Rez-de-chaussée' : 'Niveau ' + floor.number);
@@ -388,6 +393,11 @@ function select(hash, options = {}) {
  }
  void go(hash, options);
 }
+
+addEventListener('findproject', event => {
+ event.preventDefault();
+ select('#' + event.detail, {reveal: true});
+});
 
 function stepFloor(step, moveFocus = false) {
  const index = serviced.indexOf(floors[destination].level);

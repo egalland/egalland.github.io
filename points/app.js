@@ -1,6 +1,7 @@
 import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=dossier2';
-import {magneticDestination,formationProgress,cursorForce,springStep,projectFor,nextProjectFor,PROJECT_STARTS,LAST_SCENE} from './motion-core.mjs?v=pratiques1';
+import {magneticDestination,formationProgress,cursorForce,springStep,projectFor,nextProjectFor,PROJECT_STARTS,LAST_SCENE} from './motion-core.mjs?v=inline1';
 import {resamplePoints,particlePosition} from './point-motion.mjs';
+import catalogue from '../portfolio-assets/selection-data.mjs';
 import imageAssets from './assets/images.mjs';
 const $ = (s) => document.querySelector(s);
 const updateLinks=themeSwitch();
@@ -68,6 +69,19 @@ function sampleImage(image,scale){
 }
 function ellipse(g,x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
 function finish(){forms.push(resamplePoints(points.splice(0),N,random,SITE_FORMS.has(forms.length)));}
+function projectForm(section){
+ const project=catalogue.find(p=>p.id===section.dataset.formation);
+ if(!project)return null;
+ const [,ink,accent]=sourcePalettes[project.theme];
+ const mark=new Path2D(project.mark);
+ sampleDrawing(g=>{
+  g.translate(60,60);g.scale(580/24,580/24);
+  g.lineCap='round';g.lineJoin='round';
+  g.save();g.translate(.48,.62);g.lineWidth=1.65;g.strokeStyle=accent;g.stroke(mark);g.restore();
+  g.lineWidth=1.24;g.strokeStyle=ink;g.stroke(mark);
+ },2.1);
+ return resamplePoints(points.splice(0),N,random,false);
+}
 async function buildForms(){
  await document.fonts.ready;
  [logoImage,puppetImage]=await Promise.all([loadImage(imageAssets.logo),loadImage(imageAssets.puppet)]);
@@ -274,7 +288,7 @@ function updateTheme(t){
 function frameComposition(index){
  let cx=mobile()?width*.5:width*.735,cy=height*(mobile()?.285:.48),scale=mobile()?Math.min(width*.205,height*.12):Math.min(width*.118,height*.205);
  if(index===0){cx=width*(mobile()?.72:.77);cy=height*(mobile()?.43:.56);scale*=mobile()?.65:1.17;}
- if(index===6||index===7)scale*=.83;
+ if(['6','7'].includes(sections[index].dataset.formation))scale*=.83;
  if(index===LAST_SCENE)scale*=.9;
  return {cx,cy,scale};
 }
@@ -355,7 +369,7 @@ $('#motionButton').addEventListener('click',()=>{if(mq.matches)return;paused=!pa
 mq.addEventListener('change',e=>{reduced=e.matches;if(userPause===null)paused=reduced;updateMotion()});
 $('#nextFrame').addEventListener('click',()=>goScene(activeScene+1));$('#previousFrame').addEventListener('click',()=>goScene(activeScene-1));$('#nextProject').addEventListener('click',()=>goScene(nextProjectFor(activeScene)));
 function sceneForHash(hash){
- const id=hash==='#parcours'?'about':hash.slice(1);
+ const id=({parcours:'about',tableau:'maison-reseaux',work:'market-plus',renovation:'maison'})[hash.slice(1)]||hash.slice(1);
  return sections.findIndex(section=>section.id===id);
 }
 addEventListener('hashchange',()=>{
@@ -395,7 +409,7 @@ document.addEventListener('keydown',e=>{
 // The real page remains scrollable; its anchors select tableaux while the camera stays fixed.
 const track=document.createElement('div');track.className='scene-track';track.setAttribute('aria-hidden','true');sections.forEach((s,i)=>{const a=document.createElement('div');a.className='scene-anchor';a.dataset.scene=String(i);track.append(a)});document.querySelector('main').append(track);
 try{
- await buildForms();const sourceForms=forms.splice(0);for(const section of sections){const form=sourceForms[Number(section.dataset.formation)];if(!form)throw new Error("Formation inconnue");forms.push(form);}startRenderer();ready=true;
+ await buildForms();const sourceForms=forms.splice(0);for(const section of sections){const form=sourceForms[Number(section.dataset.formation)]||projectForm(section);if(!form)throw new Error("Formation inconnue");forms.push(form);}startRenderer();ready=true;
  const linked=sceneForHash(location.hash);const index=linked>=0?linked:sceneAtScroll();goScene(index,true);updateMotion();
  root.dataset.formations=String(forms.length);root.dataset.points=String(N);root.dataset.geometryValid=String(forms.every(f=>f.length===N&&f.every(p=>[p.x,p.y,p.z,...p.c].every(Number.isFinite))));
 }catch(error){

@@ -1,4 +1,4 @@
-import content from './content.mjs?v=pratiques1';
+import content from './content.mjs?v=inline1';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let toastTimer;function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500)}
 $('#menu').addEventListener('click',()=>{const on=$('.nav').classList.toggle('mobile-open');$('#menu').setAttribute('aria-expanded',String(on));$('#menu').textContent=on?'×':'☰'});
@@ -42,16 +42,4 @@ $('#word-next').addEventListener('click',()=>{
   $('#word-answer').value='';$('#word-feedback').textContent='À toi de trouver.';$('#word-feedback').classList.remove('success');$('#word-next').hidden=true;
 });
 $('#copy-profile').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(content.profile.github);toast('Lien GitHub copié.')}catch{toast('Copie indisponible. Le lien GitHub est accessible juste à côté.')}});
-const projectDetails=content.details;
-const projectDialog=$('#project-dialog');
-$$('[data-project]').forEach(button=>button.addEventListener('click',()=>{
-  const detail=projectDetails[button.dataset.project];
-  $('#project-dialog-category').textContent=detail.category;$('#project-dialog-title').textContent=detail.title;$('#project-dialog-description').textContent=detail.description;
-  $('#project-dialog-features').replaceChildren(...detail.features.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
-  const link=$('#project-dialog-link');link.hidden=!detail.url;if(detail.url)link.href=detail.url;else link.removeAttribute('href');
-  projectDialog.showModal();
-}));
-$('.dialog-close').addEventListener('click',()=>projectDialog.close());
-projectDialog.addEventListener('click',event=>{if(event.target===projectDialog){const r=projectDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)projectDialog.close()}});
-
 addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;$('.progress').style.width=(max>0?scrollY/max*100:0)+'%'},{passive:true});

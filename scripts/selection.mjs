@@ -4,6 +4,12 @@ const families=JSON.parse(fs.readFileSync(new URL('../portfolio/selection.json',
 const size=families.reduce((n,f)=>n+f.projects.length,0);
 const esc=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const paths={
+ coin:"M12 2a10 10 0 1 1-10 10A10 10 0 0 1 12 2zM12 6l5 6-5 6-5-6z",
+ alien:"M3 11Q3 3 12 3T21 11Q21 17 12 22Q3 17 3 11zM6 10l4 4Q6 14 6 10zM18 10l-4 4Q18 14 18 10zM11 17h2",
+ city:"M2 21H22M4 20V9h6V3h7v10h4v8M7 13v1m0 3v1m6-11h1m-1 4h1m-1 4h1",
+ seats:"M3 12V6q0-2 2-2h4q2 0 2 2v6m2 0V6q0-2 2-2h4q2 0 2 2v6M1 11v7h22v-7M6 18v3m12-3v3M5 14h4m6 0h4M12 12v6",
+ printer:"M4 19V3h16v16M4 6h16M9 6v5l3 2 3-2V6M2 21h20M7 18h10M9 15h6",
+ label:"M3 3h10l9 9-10 10-9-9zM8 6a2 2 0 1 0 0 4 2 2 0 1 0 0-4z",
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0zM16 16l5 5',
  close:'M5 5l14 14M19 5L5 19',
@@ -39,30 +45,49 @@ function icon(id){
  if(!Object.hasOwn(paths,id))throw Error('Missing icon '+id);
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[id]+'"/></svg>';
 }
-export const selectionLinkHtml='<a class="work-launch" href="?projets=tous" aria-haspopup="dialog" aria-controls="work-index" aria-label="Explorer les '+size+' projets">'+icon('grid')+'<span>'+size+' <span>projets</span></span></a>';
-const itemLink=(url,label,name)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(label+' · '+name)+'">'+esc(label)+icon('arrow')+'</a>';
-function project(p){
- const visual=p.cover?'<img loading="lazy" decoding="async" alt="" src="'+esc(p.cover)+'">':icon(p.icon);
- const links=(p.href?itemLink(p.href,p.action,p.title):'')+(p.source?itemLink(p.source,'Code source',p.title):'');
- return '<article class="work-item" data-piece="'+p.id+'" data-space="'+p.tags.includes('3D')+'">'+
-  '<div class="work-visual">'+visual+'</div><div class="work-body">'+
-  '<div class="work-name"><h4>'+esc(p.title)+'</h4><small>'+p.tags.join(' + ')+'</small></div>'+
-  '<p>'+esc(p.summary)+'</p>'+(links?'<div class="work-links">'+links+'</div>':'')+'</div></article>';
+const anchors={
+ metier:'market-plus',automatisation:'market-plus',jeux:'kikalmo',maison:'maison',
+ donnees:'bodyos',cinema:'pills',cartes:'atlas',atelier:'inktober'
+};
+const symbols={koban:'coin','green-room':'alien',kikalmo:'game','maille-city':'city','plan-large':'film',
+ 'double-programme':'seats','strate-3d':'printer','market-plus':'layers',fusion:'sheet',atlas:'map',bodyos:'pulse',
+ inktober:'spark',etiquette:'label'};
+const themes={metier:4,automatisation:11,jeux:1,maison:6,donnees:8,cinema:13,cartes:10,atelier:0};
+const shortNames={promesses:'Promesses',trame:'Fournisseurs','controle-sap':'Tarifs SAP',recap:'Équipe Tarif',fusion:'Fusion Excel',
+ 'macros-sap':'Macros SAP',simulations:'Simulations',courriels:'Courriels',habitat:'Habitat',tableau:'Tableau 3D',reliquaire:'Le Reliquaire',
+ kline:'Kline',bilans:'Bilans de code',portfolio:'Portfolio'};
+export const catalogue=families.flatMap(f=>f.projects.map(p=>{
+ const links=[];
+ if(p.href)links.push({href:p.href,label:p.action,external:true});
+ if(p.source)links.push({href:p.source,label:'Code source',external:true});
+ const parent=anchors[f.id],symbol=symbols[p.id]||p.icon;
+ if(!paths[symbol])throw Error('Missing drawing for '+p.id);
+ return {...p,links,parent,section:f.id,family:f.title,theme:themes[f.id],mark:paths[symbol],
+  short:shortNames[p.id]||p.title,anchor:p.id==='renovation'?'maison':p.id};
+}));
+export const related=(parent,points=false)=>catalogue.filter(p=>p.parent===parent&&p.anchor!==parent&&(!points||p.id!=='tableau'));
+export const selectionLinkHtml='<form class="project-finder" role="search" aria-label="Parcourir les projets">'+
+ '<label>'+icon('search')+'<input type="search" placeholder="'+size+' projets" aria-label="Rechercher parmi les '+size+' projets" autocomplete="off" maxlength="80"></label>'+
+ '<button type="button" class="find-space" aria-pressed="false" title="Limiter la recherche aux projets avec 3D">3D</button>'+
+ '<span class="find-matches" role="status"></span><button type="button" class="find-prev" aria-label="Résultat précédent">↑</button>'+
+ '<button type="submit" class="find-next" aria-label="Aller au projet suivant">↓</button></form>';
+export const selectionHtml='<script type="module" src="/portfolio-assets/selection.mjs?v=inline1"></script>';
+
+function card(p){
+ const picture=p.cover?'<img loading="lazy" decoding="async" alt="" src="'+esc(p.cover)+'">':icon(p.icon);
+ const links=p.links.map(l=>'<a href="'+esc(l.href)+'" aria-label="'+esc(l.label+' · '+p.title)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+icon('arrow')+'</a>').join('');
+ return '<article class="related-piece" id="'+p.id+'" data-piece="'+p.id+'" tabindex="-1">'+
+  '<div class="piece-art">'+picture+'</div><div class="piece-text">'+
+  '<div class="piece-label">'+p.tags.join(' + ')+'</div><h4>'+esc(p.title)+'</h4><p>'+esc(p.summary)+'</p>'+
+  (links?'<div class="piece-links">'+links+'</div>':'')+'</div></article>';
 }
-function familyButton(key,title,symbol,n){
- return '<button type="button" data-family="'+key+'" aria-pressed="'+(key==='tous')+'">'+icon(symbol)+'<span>'+esc(title)+'</span><b>'+n+'</b></button>';
+export function cluster(parent){
+ return families.filter(f=>anchors[f.id]===parent).map(f=>{
+  const cards=related(parent).filter(p=>p.section===f.id);
+  return '<div class="related-works" data-subject="'+f.id+'"><h3>'+esc(f.title)+'</h3>'+
+   '<div class="piece-grid cols-'+cards.length+'">'+cards.map(card).join('\n')+'</div></div>';
+ }).join('\n');
 }
-const buttons=familyButton('tous','Tous les projets','grid',size)+families.map(f=>familyButton(f.id,f.title,f.icon,f.projects.length)).join('');
-const body=families.map(f=>'<section class="work-group" data-group="'+f.id+'"><h3>'+esc(f.title)+'</h3><div class="work-grid">'+f.projects.map(project).join('')+'</div></section>').join('\n');
-export const selectionHtml=[
- '<dialog id="work-index" aria-labelledby="work-heading">',
- '<div class="work-top"><h2 id="work-heading">Projets<span role="status" id="work-count">'+size+'</span></h2>',
- '<label class="work-search">'+icon('search')+'<input type="search" placeholder="Rechercher un projet" aria-label="Rechercher un projet" maxlength="120" autocomplete="off"></label>',
- '<button type="button" class="work-close" aria-label="Fermer les projets" autofocus>'+icon('close')+'</button></div>',
- '<div class="work-layout"><div class="work-side"><div class="work-families" role="group" aria-label="Familles de projets">'+buttons+'</div>',
- '<div class="work-options"><button type="button" aria-pressed="false" data-spatial>'+icon('box')+'Avec 3D</button></div></div>',
- '<div class="work-scroll" tabindex="0" role="region" aria-label="Liste des projets">'+body,
- '<div class="work-empty" hidden><p>Aucun projet ne correspond à ces critères.</p><button type="button">Tout afficher</button></div>',
- '</div></div></dialog>',
- '<script type="module" src="/portfolio-assets/selection.mjs"></script>'
-].join('\n');
+export const relatedHtml=Object.fromEntries([...new Set(Object.values(anchors))].map(id=>[id,cluster(id)]));
+export const subjectsHtml='<div class="work-subjects" aria-label="Familles de projets">'+
+ families.map(f=>'<a href="#'+f.projects[0].id+'">'+esc(f.title)+' '+icon('arrow')+'</a>').join('')+'</div>';

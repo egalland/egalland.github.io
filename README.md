@@ -2,15 +2,17 @@
 
 Le [portfolio d’Emmanuel](https://egalland.github.io/) s’ouvre sur Curseur. Le sélecteur donne aussi accès à Points, [Chrome](https://egalland.github.io/?theme=chrome) et [Tour](https://egalland.github.io/?theme=dossier), le CV interactif présenté dans sept décors d’étage. La cabine ouvre le panorama horizontal de chaque rubrique, avec des points interactifs qui donnent accès à son contenu. Les quatre vues partagent la sélection de projets et les liens. Le [calendrier Inktober 2026](https://egalland.github.io/inktober-2026/) donne accès aux applications, statistiques et dépôts sources.
 
-## Galerie commune
+## Les 32 projets dans les quatre parcours
 
-Le bouton **32 projets** ouvre [la sélection complète](https://egalland.github.io/?projets=tous) depuis Curseur, Points, Chrome et Tour. Le champ de recherche accepte les mots sans accents. Le filtre **Avec 3D** inclut les projets qui associent code et 3D. Fermer la galerie permet de reprendre la visite en cours.
+[Voir les réalisations](https://egalland.github.io/#work). Curseur réunit les projets voisins dans la page. Points les fait défiler sous forme de tableaux. Chrome leur donne à chacun un maillon. Dans Tour, les projets associés apparaissent à la suite de la réalisation principale, au même étage.
 
-Les familles ont chacune une adresse partageable. Elles regroupent les [jeux](https://egalland.github.io/?projets=jeux), le [cinéma](https://egalland.github.io/?projets=cinema), la [maison et la fabrication 3D](https://egalland.github.io/?projets=maison), les [outils tarifaires](https://egalland.github.io/?projets=metier), les [automatisations Excel](https://egalland.github.io/?projets=automatisation), les [cartes](https://egalland.github.io/?projets=cartes), le [suivi et les simulations](https://egalland.github.io/?projets=donnees) et les [créations de l’atelier](https://egalland.github.io/?projets=atelier).
+La loupe de la barre de navigation cherche par nom ou par sujet, avec ou sans accents. Entrée et les flèches permettent de rejoindre les résultats. Le filtre **3D** inclut les projets mixtes. Les liens directs, par exemple [Strate 3D](https://egalland.github.io/#strate-3d), permettent de changer de thème en gardant le projet courant. Les anciennes adresses par famille restent utilisables.
+
+Les huit familles réunissent les [jeux](https://egalland.github.io/#koban), le [cinéma](https://egalland.github.io/#plan-large), la [maison et la fabrication 3D](https://egalland.github.io/#strate-3d), les [outils tarifaires](https://egalland.github.io/#market-plus), les [automatisations](https://egalland.github.io/#fusion), les [cartes](https://egalland.github.io/#atlas), le [suivi et la simulation](https://egalland.github.io/#bodyos) et la [création](https://egalland.github.io/#inktober).
 
 `portfolio/selection.json` contient uniquement les textes et liens destinés aux visiteurs. Les applications internes sont présentées par leur usage. Les schémas sont illustratifs. Les démos et dépôts accessibles sont indiqués séparément. La liste est éditoriale et indépendante des favoris du navigateur.
 
-Modifier cette source, puis exécuter `node scripts/build-portfolio.mjs` pour reconstruire les quatre pages et `node --test tests/portfolio-selection.test.mjs` pour contrôler leur cohérence.
+Après modification de la sélection, exécuter `node scripts/build-portfolio.mjs` pour reconstruire les pages et le catalogue. Si les titres de Chrome ont changé, relancer `python scripts/render-chrome-titles.py`. Vérifier ensuite les quatre parcours avec `node --test tests/portfolio-selection.test.mjs`.
 
 ## Organisation
 
@@ -18,7 +20,7 @@ Modifier cette source, puis exécuter `node scripts/build-portfolio.mjs` pour re
 - `portfolio-assets/themes/construction.mjs` : curseurs animés, tracé des cadres droits, écriture puis transport avec inertie. Les éléments terminés restent stables.
 - `portfolio-assets/themes/choreography.mjs` : placement et durée tirés au hasard, inclinaison issue du mouvement, contournements ponctuels et deux incidents au maximum (chute et retournement 3D).
 - `portfolio-assets/portfolio.mjs` : ouverture de Curseur par défaut et passage vers les autres vues au projet en cours.
-- `points/index.html`, `points/app.js`, `points/style.css` : scène fixe et 17 tableaux restaurés depuis le commit pré-fusion `48359f0`, avec morphing 3D des points au défilement et au clavier.
+- `points/index.html`, `points/app.js`, `points/style.css` : scène fixe et 42 tableaux, dont les 17 tableaux d’origine, avec morphing 3D des points au défilement et au clavier.
 - `points/assets/` : ressources et polices originales conservées sans altération.
 - `portfolio/content.json` : source commune des projets et liens. `portfolio/cv.json` contient le parcours, les compétences et la formation affichés dans Tour. `scripts/build-portfolio.mjs` génère les quatre vues depuis leurs gabarits.
 - `inktober-2026/` : calendrier, registre des projets, statistiques et leurs sources ; `/inktober/` reste aussi une adresse d’accès.
@@ -110,4 +112,4 @@ Validation : tests de contenu partagé, routes, géométries, continuité des tr
 
 L’accueil présente quatre domaines de pratique. La rubrique Savoir-faire relie chaque geste à un projet. Pills, plateforme de critique culturelle, figure dans les deux vues avec [son dépôt public](https://github.com/egalland/Pills).
 
-L’Atelier contient uniquement Atelier du livre, Redim et Atlas. Four en route et Biscuit du jour sont retirés de la sélection, sans suppression de leurs sous-sites. Inktober dispose d’une section dédiée et de sa propre entrée dans les navigations Curseurs et Points. Les constantes de navigation Points correspondent aux 17 tableaux générés.
+L’Atelier présente Atelier du livre, Redim et Atlas, puis les projets de cartographie associés. Four en route et Biscuit du jour sont retirés de la sélection, sans suppression de leurs sous-sites. Inktober dispose d’une section dédiée et de sa propre entrée dans les navigations Curseurs et Points. Les constantes de navigation Points correspondent aux 42 tableaux générés.

@@ -15,7 +15,7 @@
     "actions": [
       {
         "label": "Voir les 32 projets",
-        "href": "?projets=tous",
+        "href": "#work",
         "external": false
       },
       {

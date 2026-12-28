@@ -54,7 +54,8 @@ test('les dossiers des applications restent hors du périmètre des modification
 });
 
 test('Points retrouve ses tableaux indépendants avec les mêmes contenus et liens',()=>{
- const points=read('points/index.html');assert.ok(points.includes('id="particles"'));assert.equal([...points.matchAll(/data-scene=/g)].length,17);
+ const points=read('points/index.html');assert.ok(points.includes('id="particles"'));assert.equal([...points.matchAll(/data-scene=/g)].length,42);
+ assert.deepEqual([...points.matchAll(/data-formation="(\d+)"/g)].map(m=>Number(m[1])).sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i));
  for(const p of [...data.projects,...data.atelier.projects,data.inktober]){assert.ok(text(points).includes(p.description),p.id);assert.ok(points.includes('id="'+p.id+'"'));}
  assert.ok(!points.includes('portfolio.mjs'));assert.match(points,/<script type="module" src="\/points\/app\.js(?:\?[^"]*)?"/);
 });

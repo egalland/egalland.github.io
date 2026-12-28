@@ -2,7 +2,7 @@
 // A signed distance field follows the original lettering and badge outlines.
 import {metalGPU} from './metal-gpu.js';
 import {atlasGlobe,filmReel,openBook} from './project-objects.js';
-import {drawEmblem} from './glyph.js';
+import {drawEmblem} from './glyph.js?v=inline1';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const emblemCache=new Map();
 function distance(alpha,w,h,inside){

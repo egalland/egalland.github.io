@@ -1,7 +1,12 @@
 // Emboss the original eg. silhouette and the project emblems. The normals are cached;
 // pointer input only repaints the reflected studio lights, never the lettering itself.
+import catalogue from '../portfolio-assets/selection-data.mjs';
+const marks=new Map(catalogue.filter(p=>p.id!==p.parent).map(p=>[p.id,p.mark]));
 export function drawEmblem(p,index){
  p.lineCap='round';p.lineJoin='round';p.fillStyle=p.strokeStyle='#fff';
+ if(marks.has(index)){
+  p.translate(111,31);p.scale(10.75,10.75);p.lineWidth=2.1;p.stroke(new Path2D(marks.get(index)));return;
+ }
  if(index==='chrome'){
   p.translate(-39,23);p.transform(1,-.058,-.15,1,0,24);p.lineWidth=32;
   p.beginPath();p.moveTo(173,111);p.bezierCurveTo(205,114,238,107,239,87);p.bezierCurveTo(242,48,181,49,162,88);p.bezierCurveTo(139,145,194,166,235,137);p.stroke();

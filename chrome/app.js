@@ -1,11 +1,11 @@
 import {enableStripScroll} from './strip-scroll.mjs';
 import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=dossier2';
-import {setChromeType,lightType} from './chrome-type.js?v=theme-url1';
-import {chapters as entries,chapterFromHash,renderChapters} from './chapters.js?v=theme-url1';
-import {makeChainMenu} from './chain-menu.js?v=header1';
+import {setChromeType,lightType} from './chrome-type.js?v=inline1';
+import {chapters as entries,chapterFromHash,renderChapters} from './chapters.js?v=inline1';
+import {makeChainMenu} from './chain-menu.js?v=inline1';
 import {makeFlecks} from './chrome-flecks.js';
 import {makeChain} from './chain.js';
-import {drawCast,emblem} from './sculpture.js';
+import {drawCast,emblem} from './sculpture.js?v=inline1';
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),strip=$('#strip'),rail=$('#rail'),dialog=$('#sheet');
 renderChapters(strip,document.querySelector('footer nav'));
@@ -285,5 +285,6 @@ strip.addEventListener('click',e=>{
  if(e.target.closest('a,button'))return;
  const hit=hitBadge(e);if(hit<0)return;
  if(hit!==index){goto(hit);return}
+ if(entries[hit].inline){sections[hit].querySelector('a')?.focus({preventScroll:true});return}
  openSheet(entries[hit]);
 });
