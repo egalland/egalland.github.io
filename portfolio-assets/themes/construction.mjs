@@ -33,13 +33,14 @@ export class ScrollConstruction {
     const pick=items=>items[Math.floor(Math.random()*items.length)];
     const flip=pick(this.units.filter(u=>u.el.matches('.project-window,.lab-card')));
     const drop=pick(this.units.filter(u=>u.el.matches('.section-marker,.skill-line')));
-    if(flip)flip.incident='flip';if(drop)drop.incident='drop';
+    // Une rotation de 180° déborderait sur les liens quand la fiche est étroite.
+    if(flip&&window.innerWidth>760)flip.incident='flip';if(drop)drop.incident='drop';
     this.reset();
     delete document.documentElement.dataset.buildBoot;
     document.addEventListener('focusin',event=>{
       // Fragment navigation can focus an entire project card. It must still be built.
       // Only an explicit form/control interaction bypasses the choreography.
-      if(!event.target.matches('input,textarea,select,button,[contenteditable]'))return;
+      if(!event.target.matches('a[href],summary,input,textarea,select,button,[contenteditable]'))return;
       this.units.filter(unit=>unit.el===event.target||unit.el.contains(event.target)).forEach(unit=>this.reveal(unit,true));
     },{signal:this.abort.signal});
     for(const unit of this.units)if(completed.has(unit.el))this.reveal(unit);
@@ -134,7 +135,7 @@ export class ScrollConstruction {
     return {left,top,width,height,right:left+width,bottom:top+height};
   }
   measure({width,height}) {
-    const nav=width<=700?65:74;
+    const nav=width<=720?54:64;
     for(const unit of this.units){
       const r=this.layoutRect(unit);unit.rect=r;
       unit.eligible=unit.state!=='done'&&!unit.owner&&r.bottom>nav&&r.top<height*.96;
@@ -170,6 +171,7 @@ export class ScrollConstruction {
     if(task==='create'){
       this.prepareText(unit);
       const pose=scatteredPose(unit.index,width);
+      if(width<=760&&unit.incident==='flip')delete unit.incident;
       pose.kind=unit.incident||'normal';pose.flip=0;pose.angle=pose.kind==='flip'?180:0;
       const spread=.25+.75*Math.min(1,(this.scrollVelocity||0)/2400);
       pose.x*=spread;pose.y*=spread;
@@ -181,10 +183,10 @@ export class ScrollConstruction {
       const near=this.units.find(other=>other!==unit&&other.state!=='waiting'&&other.rect&&unit.rect&&Math.abs(other.rect.top-unit.rect.top)<Math.max(other.rect.height,unit.rect.height)+32);
       unit.scatter.obstacle=near&&Math.random()<.32*Math.min(1,(this.scrollVelocity||0)/2400)?(unit.scatter.x>=0?1:-1):0;
     }
-    const writingDuration=Math.min(1.65,Math.max(.56,unit.letters.length/(unit.category==='TITRE'?40:125)));
+    const writingDuration=Math.min(1.1,Math.max(.34,unit.letters.length/(unit.category==='TITRE'?54:160)));
     const r=unit.rect||this.layoutRect(unit);
     const reach=Math.hypot(worker.cursor.x-r.left,worker.cursor.y-r.top);
-    worker.job={unit,task,phase:'approach',elapsed:0,approachDuration:.17+Math.min(.31,reach/1900),from:{x:worker.cursor.x,y:worker.cursor.y},source:{...unit.scatter,x:unit.dx,y:unit.dy,angle:unit.angle,flip:unit.flip||0},duration:task==='adjust'?1.05:task==='write'?writingDuration:task==='create'?(.66*(unit.scatter?.duration||.8)):(unit.incident?2.05:.96+(unit.scatter?.duration||1)*.26)};
+    worker.job={unit,task,phase:'approach',elapsed:0,approachDuration:.11+Math.min(.21,reach/2200),from:{x:worker.cursor.x,y:worker.cursor.y},source:{...unit.scatter,x:unit.dx,y:unit.dy,angle:unit.angle,flip:unit.flip||0},duration:task==='adjust'?1.05:task==='write'?writingDuration:task==='create'?(.43*(unit.scatter?.duration||.8)):(unit.incident?1.5:.65+(unit.scatter?.duration||1)*.16)};
     unit.owner=worker;worker.node.hidden=false;
     if(task!=='adjust'){unit.state='approach';unit.el.dataset.construction='approach';}
   }
@@ -208,7 +210,7 @@ export class ScrollConstruction {
   }
   update(dt,{width,height,count,resizing=false,showOutlines,enabled}) {
     if(this.reduced||!enabled)return;
-    const realDt=Math.max(0,Math.min(dt,.05));
+    const realDt=Math.max(0,Math.min(dt,.085));
     const delta=window.scrollY-this.scrollY;
     // Smooth real scroll velocity; advance the existing timeline, never skip its phases.
     const velocity=Math.min(6000,Math.abs(delta)/Math.max(realDt,1/120));
@@ -259,7 +261,7 @@ export class ScrollConstruction {
     for(const worker of available){
       if(!worker.job)continue;
       const job=worker.job,unit=job.unit,r=this.layoutRect(unit);
-      if(r.bottom<65||r.top>height+50){this.suspend(worker);continue}
+      if(r.bottom<(width<=720?54:64)||r.top>height+50){this.suspend(worker);continue}
       const intensity=Math.min(1,this.scrollVelocity/2400);
       job.inertia??=intensity;
       job.inertia+=(intensity-job.inertia)*(1-Math.exp(-realDt/(intensity>job.inertia ? .07 : .65)));

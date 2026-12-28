@@ -1,28 +1,17 @@
-import catalogue from './selection-data.mjs';
+import {searchProjects} from './project-search.mjs?v=nav2';
 
 // La recherche déplace la lecture dans le parcours en cours.
 const form=document.querySelector('.project-finder');
 const input=form.querySelector('input'),space=form.querySelector('.find-space');
 const count=form.querySelector('.find-matches');
 const previous=form.querySelector('.find-prev'),next=form.querySelector('.find-next');
-const clean=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const index=catalogue.map(item=>({
- item,
- titles:[item.title,item.short,item.id].map(clean),
- all:clean([item.title,item.short,item.id,item.family,item.summary,...item.tags].join(' '))
-}));
 let matches=[],at=-1;
 function status(){
  count.textContent=matches.length?(at<0?String(matches.length):(at+1)+'/'+matches.length):'Aucun';
  previous.disabled=next.disabled=!matches.length;
 }
 function find(){
- const query=clean(input.value),tokens=query.split(' ');
- const three=space.getAttribute('aria-pressed')==='true';
- const rank=entry=>!query?0:entry.titles.includes(query)?0:entry.titles.some(title=>title.startsWith(query))?1:
-  entry.titles.some(title=>title.includes(query))?2:3;
- matches=index.filter(({item,all})=>(!three||item.tags.includes('3D'))&&tokens.every(token=>all.includes(token)))
-  .sort((a,b)=>rank(a)-rank(b)).map(e=>e.item);
+ matches=searchProjects(input.value,space.getAttribute('aria-pressed')==='true');
  at=-1;
  status();
 }
@@ -37,16 +26,28 @@ function jump(step){
   else window.dispatchEvent(new HashChangeEvent('hashchange'));
  }
 }
+function close(){
+ input.value='';space.setAttribute('aria-pressed','false');find();
+ document.activeElement?.blur();
+}
+form.querySelector('.find-close').addEventListener('click',close);
+// Dans Safari, toucher un bouton retire le focus du champ avant le clic.
+// Garder le formulaire déployé jusqu'à la fin de l'interaction.
+function keepSearchOpen(event){
+ if(event.target.closest('button')&&form.matches(':focus-within'))event.preventDefault();
+}
+form.addEventListener('mousedown',keepSearchOpen);
 form.addEventListener('keydown',e=>{
  e.stopPropagation();
- if(e.key==='Escape'){e.preventDefault();input.value='';space.setAttribute('aria-pressed','false');find();e.target.blur()}
+ if(e.key==='Escape'){e.preventDefault();close()}
  if(e.target===input&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();jump(e.key==='ArrowDown'?1:-1)}
 });
 input.addEventListener('input',find);
 form.addEventListener('submit',e=>{e.preventDefault();jump(1)});
 space.addEventListener('click',()=>{
  space.setAttribute('aria-pressed',String(space.getAttribute('aria-pressed')!=='true'));
- find();jump(1);
+ find();
+ if(space.getAttribute('aria-pressed')==='true')jump(1);
 });
 previous.addEventListener('click',()=>jump(-1));
 find();

@@ -1,7 +1,7 @@
 import {enableTouchIndex} from './touch-index.js';
-import {emblem,drawCast} from './sculpture.js?v=inline1';
-import {makeLinkRenderer} from './chain.js';
-import {chapters} from './chapters.js?v=inline1';
+import {emblem,drawCast} from './sculpture.js?v=nav2';
+import {makeLinkRenderer} from './chain.js?v=nav2';
+import {chapters} from './chapters.js?v=nav2';
 
 export function makeChainMenu({go,current,blocked,animated}){
  const panel=document.querySelector('#chain-index'),trigger=document.querySelector('#index-trigger');
@@ -85,8 +85,9 @@ export function makeChainMenu({go,current,blocked,animated}){
   }
   for(let j=0;j<per;j++){
    const i=page*per+j,item=items[i];if(!item)continue;
-   const x=pitch*(j+.5),y=line(x),susp=h*(.17+.12*((j*3+page)%4)/3);
-   const objectW=Math.min(pitch*.94,h*.68),objectH=objectW*.77;
+   // Garder sous chaque pendentif la place de deux lignes et des flèches.
+   const x=pitch*(j+.5),y=line(x),susp=h*(.115+.07*((j*3+page)%4)/3);
+   const objectW=Math.min(pitch*.94,h*.64),objectH=objectW*.77;
    const dx=(px-x)/(pitch*.6),dy=(py-y-susp-objectH*.45)/(objectH*.79);
    const near=pointer?Math.exp(-1.65*(dx*dx+dy*dy)):0,focus=i===focusIndex;
    const sway=moving?Math.sin(clock*.9+item.phase)*2.9+near*bound(dx*35,-27,27):0;

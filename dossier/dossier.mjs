@@ -1,4 +1,5 @@
-import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=dossier2';
+import {motion as preference} from '/portfolio-assets/motion.mjs?v=nav2';
+import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=nav2';
 
 const root = document.documentElement;
 const cabin = document.querySelector('.lift-opening');
@@ -7,12 +8,14 @@ const room = document.querySelector('.lift-room');
 const shaftTrack = cabin.querySelector('.shaft-track');
 const roomView = room.querySelector('.room-view');
 const scenery = roomView.querySelector('.room-scenery');
-const panHint = room.querySelector('.room-pan-hint');
+const panControls = room.querySelector('.room-pan');
+const panLeft = panControls.querySelector('.room-pan-left');
+const panRight = panControls.querySelector('.room-pan-right');
 const stopTemplate = document.querySelector('#room-stop-template');
 const detailBar = document.querySelector('.lift-details-bar');
 const roomBack = detailBar.querySelector('.room-back');
 const viewport = document.querySelector('.lift-viewport');
-const main = viewport.querySelector('main');
+const main = viewport.querySelector('.lift-content');
 const objectDetail = viewport.querySelector('.object-detail');
 const objectTitle = objectDetail.querySelector('h2');
 const objectContent = objectDetail.querySelector('.object-content');
@@ -36,7 +39,7 @@ const controls = document.querySelector('.lift-controls');
 const down = controls.querySelector('[data-step="-1"]');
 const up = controls.querySelector('[data-step="1"]');
 const print = document.querySelector('#print-cv');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const trigger = document.querySelector('#tour-trigger');
 const updateLinks = themeSwitch();
 const floors = [...panel.querySelectorAll('a')].map(link => ({
  link,
@@ -115,14 +118,27 @@ function renderStops(floor, target) {
  });
  scenery.replaceChildren(...stops);
  roomView.scrollLeft = floorPanOffset(floor, target);
+ centre = maxPan() ? (roomView.scrollLeft + roomView.clientWidth / 2) / scenery.clientWidth : undefined;
  updatePanHint();
 }
 
 function updatePanHint() {
  const range = maxPan();
- panHint.hidden = range <= 1;
- panHint.toggleAttribute('data-left', roomView.scrollLeft > 1);
- panHint.toggleAttribute('data-right', roomView.scrollLeft < range - 1);
+ const left = Math.max(0, Math.min(range, roomView.scrollLeft));
+ panControls.hidden = range <= 1;
+ panLeft.disabled = left <= 1;
+ panRight.disabled = left >= range - 1;
+ panControls.style.setProperty('--pan-progress', (range ? 100 * left / range : 0) + '%');
+}
+
+// Les flèches cadrent l’objet voisin, quel que soit le format du téléphone.
+function explore(direction) {
+ if (roomBlocked()) return;
+ const currentX = roomView.scrollLeft;
+ const offsets = stops.map(stop => floorPanOffset(floors[current], {id: stop.dataset.target}));
+ const candidates = offsets.filter(x => (x - currentX) * direction > 2);
+ const left = direction > 0 ? Math.min(maxPan(), ...candidates) : Math.max(0, ...candidates);
+ roomView.scrollTo({left, behavior: preference.paused ? 'instant' : 'smooth'});
 }
 
 function stopZoom() {
@@ -134,7 +150,7 @@ function stopZoom() {
 
 async function openStop(stop) {
  if (roomBlocked()) return;
- if (!reducedMotion.matches) {
+ if (!preference.paused) {
   const backgroundPosition = stop.style.left + ' ' + stop.style.top;
   roomView.dataset.zoom = '';
   const animation = scenery.animate([
@@ -228,8 +244,10 @@ function focusContent(target) {
  heading.focus({preventScroll: true});
 }
 
-function setConsole(open) {
+let opener = display;
+function setConsole(open, source = display) {
  if (open) {
+  opener = source;
   stopZoom();
   shell.dataset.console = 'expanded';
   (panel.querySelector('[aria-current]') || display).focus({preventScroll: true});
@@ -237,10 +255,11 @@ function setConsole(open) {
   delete shell.dataset.console;
   if (panel.contains(document.activeElement) ||
       consoleClose === document.activeElement || consoleBackdrop === document.activeElement) {
-   display.focus({preventScroll: true});
+   opener.focus({preventScroll: true});
   }
  }
  display.setAttribute('aria-expanded', String(open));
+ trigger.setAttribute('aria-expanded', String(open));
  display.setAttribute('aria-label', open ? 'Fermer le plan de la tour' : 'Ouvrir le plan de la tour');
  display.title = open ? 'Revenir à la cabine' : 'Ouvrir le plan de la tour';
  consoleClose.hidden = !open;
@@ -327,7 +346,7 @@ async function go(hash, {animate = true, moveFocus = false, announce = true, rev
  const distance = Math.abs(floor.level - from);
  shaftMotion?.cancel();
  shaftMotion = undefined;
- if (!distance || !animate || reducedMotion.matches) {
+ if (!distance || !animate || preference.paused) {
   showFloor(target, options);
   return;
  }
@@ -396,6 +415,7 @@ function select(hash, options = {}) {
 
 addEventListener('findproject', event => {
  event.preventDefault();
+ if (shell.dataset.console) setConsole(false);
  select('#' + event.detail, {reveal: true});
 });
 
@@ -411,7 +431,7 @@ document.addEventListener('click', event => {
  const link = event.target.closest('a[href^="#"]');
  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
  event.preventDefault();
- if (panel.contains(link)) {
+ if (panel.contains(link) || link.matches('.bar-brand,.bar-work,.lift-projects')) {
   setConsole(false);
   select(link.hash);
  } else if (link.classList.contains('skip')) {
@@ -435,6 +455,15 @@ roomBack.addEventListener('click', () => {
 });
 
 display.addEventListener('click', () => setConsole(!shell.dataset.console));
+trigger.addEventListener('click', () => setConsole(!shell.dataset.console, trigger));
+preference.subscribe(paused=>{
+ if(!paused)return;
+ if(objectZoom){
+  const stop=objectZoom.stop;
+  stopZoom();
+  select('#'+stop.dataset.target,{reveal:true});
+ }else if(cabin.dataset.travel)void go(location.hash,{animate:false,reveal:history.state?.reveal});
+});
 consoleClose.addEventListener('click', () => setConsole(false));
 consoleBackdrop.addEventListener('click', () => setConsole(false));
 
@@ -446,14 +475,23 @@ document.addEventListener('keydown', event => {
   active.focus({preventScroll: true});
  } else if (shell.dataset.console) {
   setConsole(false);
-  display.focus({preventScroll: true});
+  opener.focus({preventScroll: true});
  } else if (cabin.hasAttribute('data-details')) {
   roomBack.click();
  }
 });
 
-roomView.addEventListener('scroll', updatePanHint, {passive: true});
-new ResizeObserver(updatePanHint).observe(roomView);
+panLeft.addEventListener('click', () => explore(-1));
+panRight.addEventListener('click', () => explore(1));
+let centre;
+roomView.addEventListener('scroll', () => {
+ if (maxPan()) centre = (roomView.scrollLeft + roomView.clientWidth / 2) / scenery.clientWidth;
+ updatePanHint();
+}, {passive: true});
+new ResizeObserver(() => {
+ if (centre !== undefined && maxPan()) roomView.scrollLeft = centre * scenery.clientWidth - roomView.clientWidth / 2;
+ updatePanHint();
+}).observe(roomView);
 
 roomView.addEventListener('pointerdown', event => {
  if (!event.isPrimary || event.button !== 0 || roomBlocked()) return;
@@ -524,12 +562,15 @@ roomView.addEventListener('keydown', event => {
   if (!event.repeat) stepFloor(floorStep, true);
   return;
  }
- const step = roomView.clientWidth * .6;
- const left = {ArrowLeft: roomView.scrollLeft - step, ArrowRight: roomView.scrollLeft + step,
-  Home: 0, End: roomView.scrollWidth}[event.key];
+ if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+  event.preventDefault();
+  explore(event.key === 'ArrowRight' ? 1 : -1);
+  return;
+ }
+ const left = {Home: 0, End: roomView.scrollWidth}[event.key];
  if (left === undefined) return;
  event.preventDefault();
- roomView.scrollTo({left, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
+ roomView.scrollTo({left, behavior: preference.paused ? 'instant' : 'smooth'});
 });
 
 panel.addEventListener('keydown', event => {
@@ -552,6 +593,10 @@ addEventListener('popstate', () => {
 });
 print.addEventListener('click', () => window.print());
 for (const floor of floors) floor.link.title = floor.name;
+// La fiche remplace la vue de l’étage, dont le titre de section est masqué.
+for (const entry of main.querySelectorAll('.reel-entry')) {
+ entry.querySelector('h3')?.setAttribute('aria-level', '2');
+}
 print.hidden = false;
 controls.hidden = false;
 room.hidden = false;

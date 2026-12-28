@@ -1,5 +1,5 @@
 import {advances} from './lettering/metrics.js?v=inline1';
-import {cast,drawCast} from './sculpture.js?v=inline1';
+import {cast,drawCast} from './sculpture.js?v=nav2';
 const forms=new Map(),models=new WeakMap(),pointers=new WeakMap(),reveals=new WeakMap();
 function wordModel(url){
  if(!forms.has(url)){

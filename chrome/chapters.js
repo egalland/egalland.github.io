@@ -1,9 +1,9 @@
-import {setChromeType} from './chrome-type.js?v=inline1';
-import data from '../portfolio-assets/content.mjs?v=inline1';
+import {setChromeType} from './chrome-type.js?v=nav2';
+import data from '../portfolio-assets/content.mjs?v=nav2';
 import catalogue from '../portfolio-assets/selection-data.mjs';
 
 const originals=[
- {id:'chrome',group:'Accueil',title:data.profile.name,short:'Chrome',type:'Portfolio · Chrome',copy:'Jeux de mots · Images en mouvement · Outils sur mesure',features:data.hero.metrics.map(item=>item.label.toLowerCase()+' — '+item.value),action:'Voir les projets'},
+ {id:'chrome',group:'Accueil',title:data.profile.name,short:'Chrome',type:'Portfolio · Chrome',copy:'Jeux de mots · Images en mouvement · Outils sur mesure',features:data.hero.metrics.map(item=>item.label.toLowerCase()+' — '+item.value),action:data.hero.actions[0].label},
  ...data.projects.map(project=>{
   const details=project.id==='market-plus'?data.details.market:data.details[project.id];
   return {id:project.id,group:'Projets',title:project.title,type:project.category,copy:project.description,status:project.status.replace('● ',''),
@@ -39,6 +39,7 @@ export function renderChapters(strip,nav){
   const copy=document.createElement('div');copy.className='copy';section.append(copy);
   const category=document.createElement('p');category.className='meta';category.textContent=item.type;
   const heading=document.createElement(i?'h2':'h1');heading.textContent=item.title;
+  if(i)heading.setAttribute('aria-level','1');
   if(item.title.length>10)heading.className='long-title';
   setChromeType(heading,item.id,item.title);
   const summary=document.createElement('p');summary.className='summary';summary.textContent=item.copy;

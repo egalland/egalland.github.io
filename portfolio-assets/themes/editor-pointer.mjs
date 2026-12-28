@@ -17,11 +17,11 @@ export function startEditorPointer({signal, reduced}) {
     if (element === hit) return;
     hit?.removeAttribute('data-editor-hit');
     hit = element;
-    const native = !hit || hit.closest('input, textarea, select, :disabled, [aria-disabled="true"]') || hit.isContentEditable;
+    const native = !hit || hit.closest('.portfolio-bar, [popover], dialog, input, textarea, select, :disabled, [aria-disabled="true"]') || hit.isContentEditable;
     const action = !native && hit.closest(actions);
     const kind = native ? null : action ? 'action' : hit.closest(text) ? null : 'draw';
     if (kind) hit.setAttribute('data-editor-hit', kind);
-    const show = !reduced && kind && !hit.closest('[popover], dialog');
+    const show = !reduced && kind;
     if (show && marks.hidden) {
       followX = position.x;
       followY = position.y;

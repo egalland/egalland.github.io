@@ -1,8 +1,6 @@
-import content from './content.mjs?v=inline1';
+import content from './content.mjs?v=nav2';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let toastTimer;function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500)}
-$('#menu').addEventListener('click',()=>{const on=$('.nav').classList.toggle('mobile-open');$('#menu').setAttribute('aria-expanded',String(on));$('#menu').textContent=on?'×':'☰'});
-$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{$('.nav').classList.remove('mobile-open');$('#menu').setAttribute('aria-expanded','false');$('#menu').textContent='☰'}));
 const marketViews={
   jira:{label:'Activité des tickets',labels:['À faire','En cours','Terminés'],bars:[36,58,46,74,63,88]},
   simulations:{label:'Suivi des simulations',labels:['Préparation','Contrôle','Intégration'],bars:[78,54,65,43,80,69]},

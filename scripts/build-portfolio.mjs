@@ -44,7 +44,7 @@ function chapter({id,formation,label,title,description='',category='',links=[],e
  }
  chapters.push(`<section class="chapter ${className}" id="${id}" data-scene="${i}" data-formation="${formation}" data-theme="${theme}" data-label="${escape(label)}" data-cursor="${cursor}"${sharp?' data-sharp="true"':''} aria-labelledby="${id}-title"><div class="panel"><article class="copy">${category?`<p class="eyebrow">${escape(category)}</p>`:''}<h2 id="${id}-title">${title}</h2>${description?`<p class="description">${escape(description)}</p>`:''}${extra}<div class="point-links">${links.map(l=>link(l)).join('')}</div></article></div></section>`);
 }
-chapters.push(`<section class="chapter intro current" id="home" data-scene="0" data-formation="0" data-theme="0" data-label="${escape(data.profile.name)}" data-cursor="home" aria-labelledby="intro-title"><div class="panel"><div class="intro-kicker mono">${data.hero.eyebrowHtml}</div><h1 id="intro-title">${data.hero.titleHtml.replace('class="muted"','class="elastic-word"')}</h1><div class="intro-bottom">${tags(data.hero.metrics.map(m=>m.value))}<a class="text-link" href="#market-plus">Explorer mes projets <span>↘</span></a></div><div class="scroll-cue mono"><span class="wheel"></span>DÉFILER POUR EXPLORER ↓</div></div></section>`);
+chapters.push(`<section class="chapter intro current" id="home" data-scene="0" data-formation="0" data-theme="0" data-label="${escape(data.profile.name)}" data-cursor="home" aria-labelledby="intro-title"><div class="panel"><div class="intro-kicker mono">${data.hero.eyebrowHtml}</div><h1 id="intro-title">${data.hero.titleHtml.replace('class="muted"','class="elastic-word"')}</h1><div class="intro-bottom">${tags(data.hero.metrics.map(m=>m.value))}<a class="text-link" href="#market-plus">${escape(data.hero.actions[0].label)} <span>↘</span></a></div><div class="scroll-cue mono"><span class="wheel"></span>DÉFILER POUR EXPLORER ↓</div></div></section>`);
 chapter({id:market.id,formation:4,label:market.title,title:'Market<br><em>Plus.</em>',category:market.category+' · '+market.status,description:market.description,links:market.links,extra:tags(market.tags)});
 chapter({id:'market-interface',formation:5,label:'Market Plus / Point marché',title:'Point<br><em>marché.</em>',category:market.title,extra:`<p class="demo-note">${escape(market.preview.caption)}</p>`,links:market.links,cursor:market.id,sharp:true});
 addProjects('market-plus');
@@ -77,7 +77,7 @@ groupLabels.set('livre','L’atelier').set('inktober','Inktober').set('about','P
 const dockHtml=`<nav class="project-dock" aria-label="Accès direct aux projets">${PROJECT_GROUPS.map(({id,count},i)=>`<a href="#${id}" data-project="${i}"><span class="dock-name">${escape(groupLabels.get(id))}</span><i>${'<b></b>'.repeat(count)}</i></a>`).join('')}<button class="dock-next" id="nextProject" aria-label="Passer au projet suivant">↗</button></nav>`;
 const positions=[[18,18],[50,8],[82,18],[86,50],[82,82],[50,92],[18,82],[14,50]];
 const nodes=PROJECT_GROUPS.map(({id},i)=>`<a class="particle-destination" href="#${id}" style="--nx:${positions[i][0]}%;--ny:${positions[i][1]}%;--order:${i}"><span class="particle-cluster" aria-hidden="true">${Array.from({length:9},(_,n)=>`<i style="--dot:${n}"></i>`).join('')}</span><span>${escape(groupLabels.get(id))}</span></a>`).join('');
-const menuHtml=`<div id="projectMenu" popover="auto" aria-label="Constellation des projets"><div class="constellation-heading mono"><span>CHOISIR UNE ORBITE</span><button class="close-menu" aria-label="Fermer la navigation">×</button></div><nav class="constellation" aria-label="Projets et pratiques"><div class="constellation-orbit" aria-hidden="true"></div><div class="constellation-dust" aria-hidden="true">${Array.from({length:25},(_,i)=>`<i style="--x:${(i*37+13)%100}%;--y:${(i*53+7)%100}%;--delay:${-i*.37}s"></i>`).join('')}</div>${nodes}<a class="constellation-home" href="#home" aria-label="Retour à l’accueil"><span>eg.</span><small>ACCUEIL</small></a></nav><div class="constellation-tools"><button id="restartButton">↺ Recommencer</button><button id="motionButton" aria-pressed="false">Ⅱ Pause</button></div></div>`;
+const menuHtml=`<div id="projectMenu" popover="auto" role="region" aria-label="Constellation des projets"><div class="constellation-heading mono"><span>CHOISIR UNE RUBRIQUE</span><button class="close-menu" aria-label="Fermer la navigation">×</button></div><nav class="constellation" aria-label="Projets et pratiques"><div class="constellation-orbit" aria-hidden="true"></div><div class="constellation-dust" aria-hidden="true">${Array.from({length:25},(_,i)=>`<i style="--x:${(i*37+13)%100}%;--y:${(i*53+7)%100}%;--delay:${-i*.37}s"></i>`).join('')}</div>${nodes}<a class="constellation-home" href="#home" aria-label="Retour à l’accueil"><span>eg.</span><small>ACCUEIL</small></a></nav><div class="constellation-tools"><button id="restartButton">↺ Recommencer</button><button id="motionButton" aria-pressed="false">Ⅱ Pause</button></div></div>`;
 const themes = {curseurs:'Curseur', points:'Points', chrome:'Chrome', dossier:'Tour'};
 function themeSwitchHtml(current) {
  const items = Object.entries(themes).map(([id, label]) => id === current
@@ -85,13 +85,29 @@ function themeSwitchHtml(current) {
   : `<a data-theme-choice="${id}" href="${id === 'dossier' ? '/dossier/' : '/?theme=' + id}">${label}</a>`);
  return `<div class="theme-switch" role="navigation" aria-label="Thème visuel">${items.join('')}</div>`;
 }
+function barActions(theme){
+ const [id,target,hint]={
+  curseurs:['explore-trigger','portfolio-menu','Accès rapides'],
+  points:['projectsButton','projectMenu','Constellation des projets'],
+  chrome:['index-trigger','chain-index','Maillons de la chaîne'],
+  dossier:['tour-trigger','lift-panel','Plan de la tour']
+ }[theme];
+ const start=theme==='points'||theme==='chrome'?'market-plus':'work';
+ const popover=theme==='dossier'?'':' popovertarget="'+target+'"';
+ const svg=path=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+ return '<div class="bar-actions">'+
+  '<a class="bar-work" href="#'+start+'">Projets</a>'+
+  '<button class="bar-path" type="button" id="'+id+'"'+popover+' aria-controls="'+target+'" aria-expanded="false" title="'+hint+'" aria-label="Parcours · '+hint+'">'+svg('M4 6h16M4 12h16M4 18h16')+'<span>Parcours</span></button>'+
+  '<button class="bar-motion" data-motion-switch type="button" aria-label="Mettre les animations en pause" aria-pressed="false">'+svg('M8 5v14M16 5v14')+svg('M7 4l12 8-12 8z')+'</button>'+
+  '<a class="bar-github" href="'+escape(data.profile.github)+'" target="_blank" rel="noopener noreferrer" aria-label="GitHub d’Emmanuel Galland">GitHub '+svg('M6 18 18 6M7 6h11v11')+'</a></div>';
+}
 function headerFields(theme) {
  const home = theme === 'chrome' ? '#chrome' : '#home';
  const brandHtml = `<a class="bar-brand" href="${home}" aria-label="Emmanuel Galland, accueil"><b aria-hidden="true">eg.</b><span>Emmanuel Galland</span></a>`;
- return {brandHtml,highlights, themeSwitchHtml:themeSwitchHtml(theme),selectionLinkHtml,selectionHtml,relatedHtml,subjectsHtml};
+ return {brandHtml,barActionsHtml:barActions(theme),highlights, themeSwitchHtml:themeSwitchHtml(theme),selectionLinkHtml,selectionHtml,relatedHtml,subjectsHtml};
 }
 save('chrome/index.html',render(fs.readFileSync(path.join(root,'portfolio/chrome.template.html'),'utf8'),headerFields('chrome')));
-save('points/index.html',render(fs.readFileSync(path.join(root,'portfolio/points.template.html'),'utf8'),{...headerFields('points'),chaptersHtml:chapters.join('\n'),dockHtml,menuHtml,maxScene:chapters.length-1,metaDescription:data.metaDescription}));
+save('points/index.html',render(fs.readFileSync(path.join(root,'portfolio/points.template.html'),'utf8'),{...headerFields('points'),chaptersHtml:chapters.join('\n'),dockHtml,menuHtml,maxScene:chapters.length,metaDescription:data.metaDescription}));
 save('index.html',render(fs.readFileSync(path.join(root,'portfolio/page.template.html'),'utf8'),{...data,...headerFields('curseurs')}));
 save('portfolio-assets/content.js','window.PORTFOLIO_CONTENT='+JSON.stringify(data).replaceAll('<','\\u003c')+';\n');
 save('portfolio-assets/content.mjs','export default '+JSON.stringify(data).replaceAll('<','\\u003c')+';\n');

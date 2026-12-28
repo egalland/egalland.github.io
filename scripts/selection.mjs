@@ -67,11 +67,12 @@ export const catalogue=families.flatMap(f=>f.projects.map(p=>{
 }));
 export const related=(parent,points=false)=>catalogue.filter(p=>p.parent===parent&&p.anchor!==parent&&(!points||p.id!=='tableau'));
 export const selectionLinkHtml='<form class="project-finder" role="search" aria-label="Parcourir les projets">'+
- '<label>'+icon('search')+'<input type="search" placeholder="'+size+' projets" aria-label="Rechercher parmi les '+size+' projets" autocomplete="off" maxlength="80"></label>'+
- '<button type="button" class="find-space" aria-pressed="false" title="Limiter la recherche aux projets avec 3D">3D</button>'+
+ '<label>'+icon('search')+'<input type="search" enterkeyhint="search" spellcheck="false" placeholder="'+size+' projets" aria-label="Rechercher parmi les '+size+' projets" autocomplete="off" maxlength="80"></label>'+
+ '<button type="button" class="find-space" aria-label="Limiter aux projets 3D" aria-pressed="false" title="Limiter la recherche aux projets avec 3D">3D</button>'+
  '<span class="find-matches" role="status"></span><button type="button" class="find-prev" aria-label="Résultat précédent">↑</button>'+
- '<button type="submit" class="find-next" aria-label="Aller au projet suivant">↓</button></form>';
-export const selectionHtml='<script type="module" src="/portfolio-assets/selection.mjs?v=inline1"></script>';
+ '<button type="submit" class="find-next" aria-label="Aller au projet suivant">↓</button>'+
+  '<button type="button" class="find-close" aria-label="Fermer la recherche" title="Fermer la recherche">×</button></form>';
+export const selectionHtml='<script type="module" src="/portfolio-assets/selection.mjs?v=nav2"></script>';
 
 function card(p){
  const picture=p.cover?'<img loading="lazy" decoding="async" alt="" src="'+esc(p.cover)+'">':icon(p.icon);

@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import catalogue from '../portfolio-assets/selection-data.mjs';
+import {chapters} from '../chrome/chapters.js';
+import {searchProjects} from '../portfolio-assets/project-search.mjs';
+import {themeUrl} from '../portfolio-assets/theme-switch.mjs';
+
+const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
+const pages={curseurs:'index.html',points:'points/index.html',chrome:'chrome/index.html',dossier:'dossier/index.html'};
+
+test('Chaque parcours présente les mêmes commandes et un seul menu associé',()=>{
+ const menus={curseurs:'portfolio-menu',points:'projectMenu',chrome:'chain-index',dossier:'lift-panel'};
+ for(const [theme,file] of Object.entries(pages)){
+  const html=read(file),bar=html.match(/<header class="portfolio-bar[\s\S]+?<\/header>/)?.[0];
+  assert.ok(bar,theme);
+  for(const name of ['bar-brand','theme-switch','bar-work','bar-path','bar-motion','bar-github','project-finder','find-close']){
+   assert.equal(bar.split('class="'+name+'"').length,2,theme+' / '+name);
+  }
+  assert.ok(bar.includes('aria-controls="'+menus[theme]+'"'),theme);
+  assert.equal(bar.includes('popovertarget="'+menus[theme]+'"'),theme!=='dossier',theme);
+  assert.equal((bar.match(/data-theme-choice=/g)||[]).length,4);
+  assert.equal((bar.match(/aria-current="page"/g)||[]).length,1);
+  const action='Voir les '+catalogue.length+' projets';
+  if(theme==='chrome')assert.equal(chapters[0].action,action);
+  else assert.ok(html.includes(action),theme);
+ }
+});
+
+test('Les liens conservent le projet et les paramètres quand le thème change',()=>{
+ for(const theme of Object.keys(pages))for(const {anchor} of catalogue){
+  const next=themeUrl(theme,anchor,'https://example.test/points/?v=test&theme=points#home');
+  const url=new URL(next,'https://example.test/');
+  assert.equal(url.hash,'#'+anchor);
+  assert.equal(url.searchParams.get('theme'),theme);
+  assert.equal(url.searchParams.get('v'),'test');
+ }
+});
+
+test('Les titres, orthographes compactes, accents et tags donnent le bon projet',()=>{
+ for(const project of catalogue){
+  assert.equal(searchProjects(project.title)[0].id,project.id);
+ }
+ for(const query of ['Strate 3D','STRATE3D','strate-3d','  strate   3D  ']){
+  assert.equal(searchProjects(query,true)[0].anchor,'strate-3d');
+ }
+ assert.equal(searchProjects('GreenRoom')[0].id,'green-room');
+ assert.deepEqual(searchProjects('cinema'),searchProjects('cinéma'));
+ assert.deepEqual(searchProjects(''),catalogue);
+ assert.deepEqual(searchProjects('',true),catalogue.filter(p=>p.tags.includes('3D')));
+ assert.equal(searchProjects('kikalmo')[0].id,'kikalmo');
+ assert.deepEqual(searchProjects('kikalmo',true).map(p=>p.id),['maille-city']);
+ assert.deepEqual(searchProjects('XYZ-introuvable-678'),[]);
+});
+
+function preference(stored,legacy){
+ const events={},media={matches:false,addEventListener:(name,fn)=>{events[name]=fn}};
+ const attrs={},button={setAttribute:(key,value)=>{attrs[key]=value},addEventListener:media.addEventListener};
+ const root={dataset:{}};
+ const context=vm.createContext({
+  matchMedia:()=>media,document:{documentElement:root,querySelector:()=>button},
+  localStorage:{getItem:()=>stored,setItem:(key,value)=>{stored=value}},
+  sessionStorage:{getItem:()=>legacy},addEventListener:media.addEventListener
+ });
+ const source=read('portfolio-assets/motion.mjs').replace('export const motion','const motion');
+ const motion=vm.runInContext(source+'\nmotion;',context);
+ return {media,events,attrs,root,button,motion,stored:()=>stored};
+}
+
+test('La pause partagée respecte le réglage du système sans écraser le choix manuel',()=>{
+ const {media,events,attrs,root,button,motion,stored}=preference(null,null);
+ const changes=[],off=motion.subscribe(value=>changes.push(value));
+ assert.equal(root.dataset.motion,'active');
+ events.click();
+ assert.equal(stored(),'paused');
+ assert.equal(attrs['aria-pressed'],'true');
+ assert.equal(preference(stored()).motion.paused,true);
+ events.click();
+ assert.equal(stored(),'active');
+ media.matches=true;
+ events.change();
+ assert.ok(button.disabled&&motion.paused);
+ assert.equal(root.dataset.motion,'paused');
+ events.click();
+ assert.equal(stored(),'active');
+ media.matches=false;
+ events.change();
+ assert.ok(!button.disabled&&!motion.paused);
+ off();
+ events.click();
+ assert.deepEqual(changes,[true,false,true,false]);
+ assert.equal(preference(null,'off').motion.paused,true);
+ assert.equal(preference('active','off').motion.paused,false);
+});
+
+test('Les commandes du panorama sont accessibles hors du repère graphique',()=>{
+ const tour=read('dossier/index.html');
+ for(const side of ['left','right']){
+  assert.match(tour,new RegExp('<button class="room-pan-'+side+'"[^>]*aria-label="[^"]+"'));
+ }
+ assert.ok(tour.includes('class="room-pan-hint" aria-hidden="true"'));
+ assert.ok(tour.includes('<main class="dossier-layout">'));
+});

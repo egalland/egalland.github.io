@@ -6,13 +6,15 @@ Le [portfolio d’Emmanuel](https://egalland.github.io/) s’ouvre sur Curseur. 
 
 [Voir les réalisations](https://egalland.github.io/#work). Curseur réunit les projets voisins dans la page. Points les fait défiler sous forme de tableaux. Chrome leur donne à chacun un maillon. Dans Tour, les projets associés apparaissent à la suite de la réalisation principale, au même étage.
 
-La loupe de la barre de navigation cherche par nom ou par sujet, avec ou sans accents. Entrée et les flèches permettent de rejoindre les résultats. Le filtre **3D** inclut les projets mixtes. Les liens directs, par exemple [Strate 3D](https://egalland.github.io/#strate-3d), permettent de changer de thème en gardant le projet courant. Les anciennes adresses par famille restent utilisables.
+Les quatre vues partagent la barre de navigation. **eg.** ramène à l’accueil, **Projets** rejoint les réalisations et **Parcours** ouvre le sommaire de la vue. La pause reste active en changeant de vue et au prochain chargement. Le réglage de réduction des animations du système reste prioritaire.
+
+La loupe cherche par nom ou par sujet, avec ou sans accents. Elle reconnaît aussi bien « strate3d » que « Strate 3D ». Entrée et les flèches haut et bas parcourent les résultats. Échap ferme la recherche et réinitialise les filtres. Le filtre **3D** inclut les projets mixtes. Les liens directs, par exemple [Strate 3D](https://egalland.github.io/#strate-3d), permettent de changer de thème en gardant le projet courant. Les anciennes adresses par famille restent utilisables.
 
 Les huit familles réunissent les [jeux](https://egalland.github.io/#koban), le [cinéma](https://egalland.github.io/#plan-large), la [maison et la fabrication 3D](https://egalland.github.io/#strate-3d), les [outils tarifaires](https://egalland.github.io/#market-plus), les [automatisations](https://egalland.github.io/#fusion), les [cartes](https://egalland.github.io/#atlas), le [suivi et la simulation](https://egalland.github.io/#bodyos) et la [création](https://egalland.github.io/#inktober).
 
 `portfolio/selection.json` contient uniquement les textes et liens destinés aux visiteurs. Les applications internes sont présentées par leur usage. Les schémas sont illustratifs. Les démos et dépôts accessibles sont indiqués séparément. La liste est éditoriale et indépendante des favoris du navigateur.
 
-Après modification de la sélection, exécuter `node scripts/build-portfolio.mjs` pour reconstruire les pages et le catalogue. Si les titres de Chrome ont changé, relancer `python scripts/render-chrome-titles.py`. Vérifier ensuite les quatre parcours avec `node --test tests/portfolio-selection.test.mjs`.
+Après modification de la sélection, exécuter `node scripts/build-portfolio.mjs` pour reconstruire les pages et le catalogue. Si les titres de Chrome ont changé, relancer `python scripts/render-chrome-titles.py`. Vérifier ensuite les quatre parcours avec `node --test tests/portfolio-selection.test.mjs tests/portfolio-navigation.test.mjs`.
 
 ## Organisation
 
@@ -94,22 +96,26 @@ node scripts/build-portfolio.mjs
 node --test tests/portfolio-*.test.mjs
 ```
 
-Le switch mémorise le choix et retrouve le projet consulté. Les liens `?theme=points` ouvrent la scène Points. `/?theme=dossier` ouvre le CV et `/dossier/` donne accès au même document. `/curseurs/` conserve son rôle de raccourci. Les vues sont des documents distincts : elles partagent le contenu, pas la grille de mise en page.
+Le sélecteur conserve le projet consulté. Le paramètre `?theme=points` ouvre Points et `?theme=chrome` ouvre Chrome. Les adresses `/?theme=dossier` et `/dossier/` donnent accès au même CV. Le raccourci `/curseurs/` reste disponible.
 
-Curseurs commence par une zone vide. Les curseurs animés arrivent, tracent un cadre droit progressivement, écrivent le contenu, puis transportent le bloc. L’inclinaison apparaît pendant le transport et se résorbe après un dépassement amorti. Certains trajets contournent un panneau voisin pour donner l’impression d’un chantier encombré. Une ligne au maximum glisse et se fait rattraper ; un panneau au maximum est construit à l’envers puis retourné avec perspective. Le placement et le geste varient à chaque chargement. Le défilement active les prochaines zones sans reconstruire ni incliner les éléments terminés. Les travaux hors écran sont suspendus et repris à la même étape, sans révélation instantanée au retour ni à la remontée. Le focus sur un contrôle de saisie révèle immédiatement le contenu nécessaire ; une ancre vers une carte projet ne court-circuite pas sa construction.
+**Curseur** affiche d’emblée le nom, les textes et les commandes. Les curseurs construisent les illustrations à mesure qu’elles entrent dans le champ. Ils se déplacent ensuite le long des visuels et s’écartent du pointeur de la souris. Les huit familles de la rubrique « Mes projets » donnent un accès direct aux réalisations.
 
-Points reprend la scène fixe d’avant Glitch : la molette, le tactile ou les flèches sélectionnent un tableau ; les mêmes particules se réorganisent en temps réel en sphère, lettrage, personnage, interfaces et objets. Les descriptions et liens proviennent de la même source que Curseurs. Les navigations utilisent des popovers natifs sans fond de modale : menu contextuel compact ancré au clic et poignées de sélection au survol pour Curseurs ; constellation, orbites et poussière de points pour Points. Échap et le clic extérieur ferment les outils ; le reste de la page reste utilisable.
+**Points** propose 42 tableaux. La molette, le balayage et les flèches changent de tableau. La constellation permet de rejoindre une rubrique.
 
-La pause mémorisée et les mouvements réduits sont respectés. Les animations s’arrêtent quand l’onglet est masqué. Sans JavaScript, les contenus et liens restent lisibles.
+**Chrome** présente 38 chapitres. On peut les parcourir au clavier, faire défiler la chaîne, déplacer le curseur de la réglette ou choisir un maillon du sommaire.
+
+**Tour** permet de se déplacer d’un étage à l’autre à l’aide du plan ou des flèches verticales. Les chevrons, les flèches horizontales et le glissement explorent la fresque. Les objets marqués d’un « + » ouvrent leur contenu à l’étage en cours.
+
+La touche Échap ferme les menus. Le clic droit sur le fond ouvre le menu de la vue dans Curseur, Points et Chrome.
 
 Aucun sous-site n’est déplacé : `/inktober/`, `/inktober-2026/`, `/livre/`, `/redim/`, `/elec/`, `/map/` et les autres dossiers conservent leurs chemins. Market Plus ouvre uniquement la cartographie publique.
 
 Les huit commits du modèle Points sont conservés dans `source-history/portfolio-points.bundle.b64.*`, avec leurs auteurs, dates, identifiants et parents. Leur intégrité reste testée. La restauration ajoute un commit à l’historique existant.
 
-Validation : tests de contenu partagé, routes, géométries, continuité des trajectoires aléatoires et cycle complet arrivée → tracé → écriture → transport, suspension hors écran et retour au repos des incidents. Contrôle navigateur de la scène Points, des changements de tableau, des deux outils de navigation et de la bascule vers Curseurs. Aucun téléphone physique testé.
+Les contrôles couvrent le contenu partagé, les routes, les trajectoires des curseurs, les menus et le passage d’un thème à l’autre. Les essais mobiles utilisent des formats de téléphone simulés dans Chromium et WebKit.
 
 ### Sélection du portfolio
 
-L’accueil présente quatre domaines de pratique. La rubrique Savoir-faire relie chaque geste à un projet. Pills, plateforme de critique culturelle, figure dans les deux vues avec [son dépôt public](https://github.com/egalland/Pills).
+L’accueil présente quatre domaines de pratique. La rubrique Savoir-faire relie chaque geste à un projet. Pills, plateforme de critique culturelle, figure dans les quatre vues avec [son dépôt public](https://github.com/egalland/Pills).
 
 L’Atelier présente Atelier du livre, Redim et Atlas, puis les projets de cartographie associés. Four en route et Biscuit du jour sont retirés de la sélection, sans suppression de leurs sous-sites. Inktober dispose d’une section dédiée et de sa propre entrée dans les navigations Curseurs et Points. Les constantes de navigation Points correspondent aux 42 tableaux générés.

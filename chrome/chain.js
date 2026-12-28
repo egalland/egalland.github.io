@@ -173,7 +173,7 @@ export function makeChain(original,afterDraw){
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   // World coordinates persist across chapters. A badge travels with one link.
   const phase=motion.phase,force=motion.pull,offset=mobile?.65:.74;
-  const size=mobile?Math.max(32,width*.088):Math.min(84,Math.max(43,width*.055));
+  const size=mobile?Math.max(28,Math.min(width*.088,height*.084)):Math.min(84,Math.max(31,Math.min(width*.055,height*.128)));
   const stride=size*.79, travel=progress*width;
   const pass=motion.enabled?Math.sin(progress*Math.PI)**2:0;
   const zoom=1+pass*(mobile?.13:.27);
@@ -181,10 +181,15 @@ export function makeChain(original,afterDraw){
   function point(i){
    const world=i*stride,u=world/width-offset,angle=u*Math.PI*2;
    const x=width*.58+(world-travel+drift-width*.58)*zoom;
-   const sag=(mobile?.136:.245)+.088*Math.cos(angle+.44)-.05*Math.cos(angle*.5+1.0);
+   const sag=(mobile?.136:.222)+.076*Math.cos(angle+.44)-.038*Math.cos(angle*.5+1.0);
    const ripple=motion.enabled?.023*Math.sin(angle*1.1-phase*1.47)+.012*Math.sin(angle*2.4-phase*2.12)+.047*force*Math.sin(angle*1.3-phase*2.3):0;
-   const y=height*(sag+ripple+(mobile?-.065:0)+pass*(mobile?.065:.104));
-   const slope=height/width*2*Math.PI*(-.088*Math.sin(angle+.44)+.025*Math.sin(angle*.5+1.0)
+   // Garder le texte à gauche dégagé et conserver une courbe continue jusqu'au badge.
+   const fraction=Math.max(0,Math.min(1,(x/width-.32)/.4));
+   const span=fraction*fraction*(3-2*fraction);
+   const lift=mobile?0:(height<445?.167:.12);
+   const y=height*(sag+ripple+(mobile?-.065:0)-lift*(1-span)+pass*(mobile?.065:.104));
+   const slope=height/width*lift*6*fraction*(1-fraction)/.4+
+    height/width*2*Math.PI*(-.076*Math.sin(angle+.44)+.019*Math.sin(angle*.5+1.0)
     +(motion.enabled?.0253*Math.cos(angle*1.1-phase*1.47)+.0288*Math.cos(angle*2.4-phase*2.12)+.0611*force*Math.cos(angle*1.3-phase*2.3):0))/zoom;
    return {x,y,angle:Math.atan(slope),size:size*zoom*Math.hypot(1,slope),twist:(i%2===0?.40:1.97)+.12*Math.sin(angle+phase*.88)+force*.28};
   }

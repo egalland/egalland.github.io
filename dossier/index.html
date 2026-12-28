@@ -8,18 +8,18 @@
  <link rel="icon" href="/dossier/favicon.png" type="image/png" sizes="64x64">
  <meta name="description" content="Le CV interactif d’Emmanuel Galland, analyste Tarif & Référentiel et développeur web. Parcours, compétences et projets.">
  <link rel="canonical" href="https://egalland.github.io/?theme=dossier">
- <link rel="stylesheet" href="/portfolio-assets/theme-switch.css?v=dossier1">
- <link rel="stylesheet" href="/dossier/dossier.css?v=tour13">
+ <link rel="stylesheet" href="/portfolio-assets/theme-switch.css?v=nav2">
+ <link rel="stylesheet" href="/dossier/dossier.css?v=nav2">
  <link rel="stylesheet" href="/dossier/cover.css">
- <link rel="stylesheet" href="/dossier/scenes.css?v=panorama2">
- <script type="module" src="/dossier/dossier.mjs?v=inline1"></script>
+ <link rel="stylesheet" href="/dossier/scenes.css?v=nav2">
+ <script type="module" src="/dossier/dossier.mjs?v=nav2"></script>
  <title>Tour — Emmanuel Galland</title>
-<link rel="stylesheet" href="/portfolio-assets/selection.css?v=inline1">
+<link rel="stylesheet" href="/portfolio-assets/selection.css?v=nav2">
 </head>
 <body>
  <a class="skip" href="#home">Aller au contenu</a>
- <header class="portfolio-bar dossier-bar"><a class="bar-brand" href="#home" aria-label="Emmanuel Galland, accueil"><b aria-hidden="true">eg.</b><span>Emmanuel Galland</span></a><div class="theme-switch" role="navigation" aria-label="Thème visuel"><a data-theme-choice="curseurs" href="/?theme=curseurs">Curseur</a><a data-theme-choice="points" href="/?theme=points">Points</a><a data-theme-choice="chrome" href="/?theme=chrome">Chrome</a><span data-theme-choice="dossier" aria-current="page">Tour</span></div><div class="bar-actions"><a href="https://github.com/egalland" aria-label="Profil GitHub d’Emmanuel Galland">GitHub ↗</a></div><form class="project-finder" role="search" aria-label="Parcourir les projets"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0zM16 16l5 5"/></svg><input type="search" placeholder="32 projets" aria-label="Rechercher parmi les 32 projets" autocomplete="off" maxlength="80"></label><button type="button" class="find-space" aria-pressed="false" title="Limiter la recherche aux projets avec 3D">3D</button><span class="find-matches" role="status"></span><button type="button" class="find-prev" aria-label="Résultat précédent">↑</button><button type="submit" class="find-next" aria-label="Aller au projet suivant">↓</button></form></header>
- <div class="dossier-layout">
+ <header class="portfolio-bar dossier-bar"><a class="bar-brand" href="#home" aria-label="Emmanuel Galland, accueil"><b aria-hidden="true">eg.</b><span>Emmanuel Galland</span></a><div class="theme-switch" role="navigation" aria-label="Thème visuel"><a data-theme-choice="curseurs" href="/?theme=curseurs">Curseur</a><a data-theme-choice="points" href="/?theme=points">Points</a><a data-theme-choice="chrome" href="/?theme=chrome">Chrome</a><span data-theme-choice="dossier" aria-current="page">Tour</span></div><div class="bar-actions"><a class="bar-work" href="#work">Projets</a><button class="bar-path" type="button" id="tour-trigger" aria-controls="lift-panel" aria-expanded="false" title="Plan de la tour" aria-label="Parcours · Plan de la tour"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Parcours</span></button><button class="bar-motion" data-motion-switch type="button" aria-label="Mettre les animations en pause" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg></button><a class="bar-github" href="https://github.com/egalland" target="_blank" rel="noopener noreferrer" aria-label="GitHub d’Emmanuel Galland">GitHub <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div><form class="project-finder" role="search" aria-label="Parcourir les projets"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0zM16 16l5 5"/></svg><input type="search" enterkeyhint="search" spellcheck="false" placeholder="32 projets" aria-label="Rechercher parmi les 32 projets" autocomplete="off" maxlength="80"></label><button type="button" class="find-space" aria-label="Limiter aux projets 3D" aria-pressed="false" title="Limiter la recherche aux projets avec 3D">3D</button><span class="find-matches" role="status"></span><button type="button" class="find-prev" aria-label="Résultat précédent">↑</button><button type="submit" class="find-next" aria-label="Aller au projet suivant">↓</button><button type="button" class="find-close" aria-label="Fermer la recherche" title="Fermer la recherche">×</button></form></header>
+ <main class="dossier-layout">
   <div class="lift">
    <button class="console-backdrop" type="button" hidden aria-label="Quitter les commandes"></button>
    <div class="lift-controls" role="group" aria-label="Commandes rapides de l’ascenseur" hidden>
@@ -35,7 +35,7 @@
     <nav class="lift-buttons" aria-label="Choisir un étage">
      <a href="#contact" data-floor="5" data-level="5" data-room-name="Terrasse"><b>5</b><span>Terrasse · Contact</span></a>
      <a href="#about" data-floor="4" data-level="4" data-room-name="Studio"><b>4</b><span>Studio · Pratiques</span></a>
-     <a href="#work" data-floor="3" data-level="3" data-room-name="Galerie"><b>3</b><span>Projets</span></a>
+     <a href="#work" data-floor="3" data-level="3" data-room-name="Projets"><b>3</b><span>Projets</span></a>
      <a href="#atelier" data-floor="2" data-level="2" data-room-name="Atelier"><b>2</b><span>Atelier</span></a>
      <a href="#competences" data-floor="1" data-level="1" data-room-name="Salle des instruments"><b>1</b><span>Labo · Compétences</span></a>
      <a href="#home" data-floor="R" data-level="0" data-room-name="Atrium" aria-current="location"><b>R</b><span>Atrium · Profil</span></a>
@@ -44,16 +44,19 @@
    </aside>
    <div class="lift-opening">
     <div class="lift-header">
-     <span class="floor-label">Rez-de-chaussée · Atrium</span>
+     <h1 class="floor-label">Rez-de-chaussée · Atrium</h1>
      <span class="lift-brandplate">Emmanuel Galland</span>
+     <a class="lift-projects" href="#work">Voir les 32 projets <span aria-hidden="true">→</span></a>
     </div>
     <div class="lift-stage">
      <div class="lift-room" hidden>
       <div class="room-view" tabindex="0" role="region" aria-label="Fresque de l’étage. Balayez à gauche ou à droite pour explorer, vers le haut ou le bas pour changer d’étage. Les flèches du clavier fonctionnent aussi.">
        <div class="room-scenery"></div>
       </div>
-      <div class="room-pan-hint" aria-hidden="true" hidden>
-       <span class="room-pan-left">‹</span><span class="room-pan-track"></span><span class="room-pan-right">›</span>
+      <div class="room-pan" role="group" aria-label="Explorer le panorama" hidden>
+       <button class="room-pan-left" type="button" aria-label="Voir à gauche">‹</button>
+       <span class="room-pan-hint" aria-hidden="true"></span>
+       <button class="room-pan-right" type="button" aria-label="Voir à droite">›</button>
       </div>
      </div>
      <div class="lift-details-bar" hidden><button class="room-back" type="button"><span aria-hidden="true">←</span> Retour à la pièce</button></div>
@@ -62,7 +65,7 @@
        <div class="object-visual"></div>
        <div class="object-copy"><h2 id="object-title"></h2><div class="object-content"></div></div>
       </article>
-     <main>
+     <div class="lift-content">
    <section class="cover dossier-section" id="home" aria-labelledby="cover-title">
     <div class="cover-art" aria-hidden="true"></div>
     <div class="cover-copy" id="profile">
@@ -94,7 +97,7 @@
    </section>
 
    <section class="dossier-section screen-section" id="work" aria-labelledby="work-title">
-    <h2 id="work-title">Galerie des projets</h2>
+    <h2 id="work-title">Mes projets</h2>
     <div class="reel"><article class="reel-entry" id="market-plus" aria-labelledby="market-plus-title">
   <header class="project-screen" style="--screen-image:url('/dossier/scenes/work-panorama.webp');--screen-focus:23%">
    <div class="project-plaque">
@@ -272,7 +275,7 @@
     <div class="cover-actions"><a class="action primary" id="contact-github" href="https://github.com/egalland">GitHub ↗</a></div>
    </section>
    <footer class="dossier-footer"><a href="https://egalland.github.io/?theme=dossier">egalland.github.io/?theme=dossier</a></footer>
-     </main>
+     </div>
      </div>
      <div class="lift-shaft" aria-hidden="true"><div class="shaft-track"></div></div>
      <div class="lift-doors" aria-hidden="true"><i></i><i></i></div>
@@ -280,9 +283,9 @@
     <div class="lift-threshold" aria-hidden="true"></div>
    </div>
   </div>
- </div>
+ </main>
  <template id="room-stop-template"><button class="room-hotspot" type="button"><span class="room-hotspot-marker" aria-hidden="true">+</span><span class="room-hotspot-label"></span></button></template>
  <p class="lift-announcement" role="status"></p>
-<script type="module" src="/portfolio-assets/selection.mjs?v=inline1"></script>
+<script type="module" src="/portfolio-assets/selection.mjs?v=nav2"></script>
 </body>
 </html>

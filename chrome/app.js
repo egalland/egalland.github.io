@@ -1,11 +1,12 @@
+import {motion} from '/portfolio-assets/motion.mjs?v=nav2';
 import {enableStripScroll} from './strip-scroll.mjs';
-import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=dossier2';
-import {setChromeType,lightType} from './chrome-type.js?v=inline1';
-import {chapters as entries,chapterFromHash,renderChapters} from './chapters.js?v=inline1';
-import {makeChainMenu} from './chain-menu.js?v=inline1';
+import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=nav2';
+import {setChromeType,lightType} from './chrome-type.js?v=nav2';
+import {chapters as entries,chapterFromHash,renderChapters} from './chapters.js?v=nav2';
+import {makeChainMenu} from './chain-menu.js?v=nav2';
 import {makeFlecks} from './chrome-flecks.js';
-import {makeChain} from './chain.js';
-import {drawCast,emblem} from './sculpture.js?v=inline1';
+import {makeChain} from './chain.js?v=nav2';
+import {drawCast,emblem} from './sculpture.js?v=nav2';
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),strip=$('#strip'),rail=$('#rail'),dialog=$('#sheet');
 renderChapters(strip,document.querySelector('footer nav'));
@@ -18,7 +19,7 @@ for(const entry of entries)railNotches.append(document.createElement('i'));
 const sections=[...strip.querySelectorAll('section')],nav=[...document.querySelectorAll('footer nav a')];
 const tags=entries.map((entry,i)=>{
  const tag=$('#tag-template').content.firstElementChild.cloneNode(true);
- tag.querySelector('.badgenum').textContent='EG / '+String(i).padStart(2,'0');
+ tag.querySelector('.badgenum').textContent='EG / '+String(i+1).padStart(2,'0');
  tag.querySelector('.badgeTitle').textContent=entry.short||entry.title;
  tag.hidden=true;stage.append(tag);
  return {el:tag,sculpture:tag.querySelector('.glyph'),angle:0,velocity:0,turn:0,tilt:0};
@@ -27,17 +28,18 @@ const flecks=makeFlecks(stage,sections);
 const drawChain=makeChain($('#metal'),(links,first,p,motion)=>{
  flecks(links,first,p,motion.phase,motion.stageBox,motion.spot,motion.enabled);
 });
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+
 let index=-1,w=1,h=1,mobile=false,lightX=0,lightY=-.12,x=0,y=-.12,phase=0,pull=0;
 let raf=0,timestamp=0,lastPosition=0,lastSynced=NaN,wheelGoal=null,previousFocus=null;
 let travel=null,spot=null,lastTypeSpot,lastTypePosition;
-let paused=false;
-try{paused=sessionStorage.getItem('chrome-motion')==='off'}catch{}
+
 const menu=makeChainMenu({go:goto,current:()=>Math.max(index,0),blocked:()=>dialog.open,animated});
-function animated(){return !paused&&!reduced.matches}
+function animated(){return !motion.paused}
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 function queue(){if(!raf&&!document.hidden)raf=requestAnimationFrame(render)}
 function position(){return clamp(strip.scrollLeft/Math.max(1,strip.clientWidth),0,entries.length-1)}
+// Une deuxième commande peut arriver avant la prochaine image du navigateur.
+const destination=()=>travel?.end??Math.round(position());
 function goto(i,smooth=true){
  wheelGoal=null;
  i=clamp(i,0,entries.length-1);
@@ -139,9 +141,17 @@ function render(t){
 function resize(){
  const was=index<0?Math.max(0,chapterFromHash(location.hash)):index;
  w=stage.clientWidth;h=stage.clientHeight;mobile=matchMedia('(max-width:680px) and (orientation:portrait)').matches;
+ // Mesurer les copies à chaque changement de taille, jamais dans la boucle de rendu.
+ const stageTop=stage.getBoundingClientRect().top;
+ const available=sections.map(section=>section.querySelector('.copy').getBoundingClientRect().top-stageTop);
+ tags.forEach((tag,i)=>{
+  const limit=mobile?(available[i]-h*.20-12)/1.44:h*.436;
+  tag.el.style.setProperty('--pendant-max',Math.max(54,Math.floor(limit))+'px');
+ });
  goto(was,false);lastPosition=was;pull=0;lastSynced=lastTypePosition=NaN;queue();
 }
 new ResizeObserver(resize).observe(stage);resize();
+document.fonts.ready.then(resize);
 strip.addEventListener('scroll',queue,{passive:true});
 function advanceStrip(delta){
  travel=null;
@@ -175,21 +185,14 @@ document.documentElement.addEventListener('pointerleave',()=>{spot=null;lightX=0
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else queue()});
 function motionControl(){
  document.body.classList.toggle('still',!animated());lastTypePosition=NaN;
- const button=$('#motion'),label=animated()?'Mettre le mouvement en pause':'Reprendre le mouvement';
- menu.motionChanged();button.disabled=reduced.matches;
- button.textContent=animated()?'Ⅱ':'▷';
- button.title=reduced.matches?'Mouvement réduit':label;
- button.setAttribute('aria-label',button.title);
+ if(!animated()&&travel)goto(travel.end,false);
+ menu.motionChanged();
  timestamp=0;queue();
 }
-$('#motion').addEventListener('click',()=>{
- paused=!paused;try{sessionStorage.setItem('chrome-motion',paused?'off':'on')}catch{}
- motionControl();
-});
-reduced.addEventListener('change',motionControl);motionControl();
+motion.subscribe(motionControl);motionControl();
 function goLink(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();goto(chapterFromHash(this.hash))}
 nav.forEach(a=>a.addEventListener('click',goLink));$('.bar-brand').addEventListener('click',goLink);
-$('.inline-practices').addEventListener('click',goLink);$('#prev').addEventListener('click',()=>goto(index-1));$('#next').addEventListener('click',()=>goto(index+1));
+$('.inline-practices').addEventListener('click',goLink);$('.bar-work').addEventListener('click',goLink);$('#prev').addEventListener('click',()=>goto(destination()-1));$('#next').addEventListener('click',()=>goto(destination()+1));
 const tip=$('.rail-tip');
 let tipIndex=-1,draggingRail=false;
 function previewRail(at){
@@ -223,12 +226,12 @@ rail.addEventListener('keydown',e=>{
  const keys={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,Home:-entries.length,End:entries.length};
  if(!(e.key in keys))return;
  e.preventDefault();e.stopPropagation();
- const n=clamp((travel?.end??index)+keys[e.key],0,entries.length-1);
+ const n=clamp(destination()+keys[e.key],0,entries.length-1);
  goto(n);previewRail(n);
 });
 document.addEventListener('keydown',e=>{
- if(menu.isOpen()||dialog.open||e.ctrlKey||e.altKey||e.metaKey)return;
- const current=travel?.end??index;
+ if(menu.isOpen()||dialog.open||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||e.target.closest('input,textarea,select'))return;
+ const current=destination();
  const keys={ArrowRight:current+1,ArrowDown:current+1,PageDown:current+1,ArrowLeft:current-1,ArrowUp:current-1,PageUp:current-1,Home:0,End:entries.length-1};
  if(!(e.key in keys))return;e.preventDefault();goto(keys[e.key]);
 });
@@ -263,7 +266,7 @@ function openSheet(item){
  }
  travel=null;wheelGoal=null;dialog.showModal();dialog.scrollTop=0;$('#close').focus({preventScroll:true});
 }
-$('#guide').addEventListener('click',()=>openSheet({type:'Chrome',title:'Mode d’emploi',copy:'Fais défiler vers le bas ou vers la droite pour avancer le long de la chaîne. Sur téléphone, glisse vers le haut ou vers la gauche pour avancer. Un appui d’une demi-seconde sur la scène ouvre Maillons. Sur ordinateur, ouvre le même menu avec un clic droit. Les flèches et la réglette parcourent les chapitres.\n\nPasse sur un maillon pour soulever la chaîne. Effleure un badge pour le faire pivoter, ou clique dessus pour ouvrir sa fiche. Dans Maillons, choisis une sculpture suspendue pour rejoindre le projet.'}));
+$('#guide').addEventListener('click',()=>openSheet({type:'Chrome',title:'Mode d’emploi',copy:'Fais défiler vers le bas ou vers la droite pour avancer le long de la chaîne. Sur téléphone, glisse vers le haut ou vers la gauche pour avancer. Le bouton Parcours donne accès aux maillons. Un appui long sur la scène ou un clic droit ouvre aussi ce menu. Les flèches et la réglette permettent de changer de projet.\n\nPasse sur un maillon pour soulever la chaîne. Effleure un badge pour le faire pivoter. Les liens de chaque réalisation apparaissent sous sa description. Dans Parcours, choisis un maillon pour rejoindre le projet.'}));
 for(const btn of strip.querySelectorAll('[data-open]'))btn.addEventListener('click',()=>{const i=Number(btn.dataset.open);if(i===0)goto(1);else openSheet(entries[i])});
 $('#close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 dialog.addEventListener('close',()=>{timestamp=0;queue();previousFocus?.focus({preventScroll:true})});
@@ -275,7 +278,10 @@ function hitBadge(e){
   return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
  });
 }
-strip.addEventListener('pointermove',e=>strip.classList.toggle('stage-hit',e.pointerType==='mouse'&&hitBadge(e)>=0));
+strip.addEventListener('pointermove',e=>{
+ const hit=hitBadge(e);
+ strip.classList.toggle('stage-hit',e.pointerType==='mouse'&&hit>=0&&(hit!==index||!entries[hit].inline));
+});
 strip.addEventListener('pointerleave',()=>strip.classList.remove('stage-hit'));
 let press=null;
 strip.addEventListener('pointerdown',e=>{press={x:e.clientX,y:e.clientY}},{passive:true});
@@ -285,6 +291,7 @@ strip.addEventListener('click',e=>{
  if(e.target.closest('a,button'))return;
  const hit=hitBadge(e);if(hit<0)return;
  if(hit!==index){goto(hit);return}
- if(entries[hit].inline){sections[hit].querySelector('a')?.focus({preventScroll:true});return}
+ if(entries[hit].inline)return;
+ if(hit===0){goto(1);return}
  openSheet(entries[hit]);
 });
