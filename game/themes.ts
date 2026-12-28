@@ -34,19 +34,23 @@ export const theme = (id:string)=>themes.find(t=>t.id===id)
 export const randomLabel = 'Thème au hasard'
 export const GOAL = 10
 export const MAX = 8
-export const bonus = (rank:number) => rank ? 55 - 5*rank : 0
-export const points = (count:number,rank:number) => count * 10 + bonus(rank)
-export type Totals = { rounds:number, wins:number, score:number, valid:number, attempts:number, ms:number, best:number, finished:number }
-export const emptyTotals = ():Totals=>({ rounds:0,wins:0,score:0,valid:0,attempts:0,ms:0,best:0,finished:0 })
+export const rarities = ['Courante','Peu courante','Rare','Très rare'] as const
+export type Tier = 0|1|2|3
+export type Rating = {answer:string, tier:Tier, previous:number, total?:number}
+export const valueOf = (rating?:Rating) => 10+(rating?.tier??0)
+// Even 10 common answers by the winner beat 10 very rare answers in second place.
+export const bonus = (rank:number) => !rank?0:rank===1?50:Math.max(0,19-2*rank)
+export type Totals = { rounds:number, wins:number, score:number, rarityPoints?:number, valid:number, attempts:number, ms:number, best:number, finished:number }
+export const emptyTotals = ():Totals=>({ rounds:0,wins:0,score:0,rarityPoints:0,valid:0,attempts:0,ms:0,best:0,finished:0 })
 export type Status = 'waiting'|'playing'|'done'|'gaveup'|'passed'|'left'
 export type Participant = {
   id:string, name:string, avatar:number, status:Status, rank:number, count:number, answers:string[], attempts:number,
-  elapsed:number, vote:boolean, connected:boolean, total: Totals, points:number
+  elapsed:number, vote:boolean, connected:boolean, total: Totals, points:number, speed:number
 }
 export type View = {
   code:string, version:number, me:string, host:string, phase:'lobby'|'playing'|'results',
   selection:string, topic:string, round:number, start:number, stop:number, players:Participant[],
-  votes:number, needed:number, samples:string[], passed:boolean, taken:number[]
+  votes:number, needed:number, samples:string[], passed:boolean, taken:number[], ratings:Rating[]
 }
 export type Action = 'create'|'join'|'poll'|'choose'|'start'|'answer'|'quit'|'vote'|'leave'|'character'
 export type Feedback = { kind:'ok'|'wrong'|'twice'|'ambiguous', message:string }

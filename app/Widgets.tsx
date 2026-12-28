@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react'
-import { Check, X, Trophy, Clock, Target, Flag, Zap, Swords, Search, Shuffle, ChevronDown, Crown, UsersRound, ListChecks, Award, Copy, Link2, BarChart3, Timer, LayoutGrid } from 'lucide-react'
+import { Check, X, Trophy, Clock, Target, Flag, Zap, Swords, Search, Shuffle, ChevronDown, Crown, UsersRound, ListChecks, Award, Copy, Link2, BarChart3, Timer, LayoutGrid, Gem } from 'lucide-react'
 import { Alien } from './Characters'
-import { groups, theme, themes, randomLabel, bonus } from '../game/themes.ts'
-import type { Participant, Totals, View, Action } from '../game/themes.ts'
+import { groups, theme, themes, randomLabel, rarities, valueOf } from '../game/themes.ts'
+import type { Participant, Totals, View, Action, Rating } from '../game/themes.ts'
 
 export type Send=(action:Action,value?:string)=>Promise<boolean>
 export function time(ms:number,decimal=false){
@@ -29,7 +29,12 @@ export function Rules(){
   <article><UsersRound/><div><b>Monte sur le plateau</b><p>Choisis ton pseudo et invite jusqu’à 7 amis par lien ou par code. Choisis ton alien parmi les 12 candidats. Tu peux en changer dans le salon ou entre deux manches. Tu peux aussi t’entraîner en solo.</p></div></article>
   <article><Target/><div><b>Un thème, dix réponses</b><p>L’hôte choisit le thème ou laisse faire le hasard. Valide chaque réponse avec Entrée. Les autres peuvent trouver les mêmes mots que toi.</p></div></article>
   <article><ListChecks/><div><b>Les petites fautes passent</b><p>Les listes du jeu vérifient les réponses. Accents et tirets sont facultatifs. Pour les personnalités, donne le nom complet en cas de doute. Les listes ne sont pas exhaustives.</p></div></article>
-  <article><Trophy/><div><b>La vitesse rapporte</b><p>Chaque bonne réponse vaut 10 points. Le premier à en trouver dix gagne 50 points de bonus, le deuxième 45, puis 5 de moins par place. Les scores se cumulent dans le salon.</p></div></article>
+  <article><Gem/><div><b>Les réponses rares rapportent plus</b>
+    <div className="scale">{rarities.map((text,i)=><span data-tier={i} key={text}>{text} <b>{10+i} pts</b></span>)}</div>
+    <p>Chaque réponse compte une fois par joueur et par manche. Le jeu mesure la part des joueurs qui l’ont trouvée sur ce thème, tous salons confondus. Les variantes partagent le même compteur.</p>
+    <p>Au premier essai validé pour un mot, sa rareté est estimée. Les parties suivantes affinent cette estimation. Un même mot vaut autant de points pour tout le monde pendant la manche.</p>
+  </div></article>
+  <article><Trophy/><div><b>La vitesse rapporte</b><p>Le premier à trouver dix réponses gagne 50 points de bonus et remporte la manche. Le deuxième gagne 15 points de bonus, puis le bonus baisse de 2 points par place. Les scores se cumulent dans le salon.</p></div></article>
   <article><Flag/><div><b>Changer de thème</b><p>Tu peux abandonner en gardant tes points ou voter pour passer, même après avoir fini. La majorité stricte arrête la manche. À deux, il faut vos deux votes.</p></div></article>
   <article><Timer/><div><b>Le chrono</b><p>Pas de limite de temps. Le chrono s’arrête à ta dixième bonne réponse, à l’abandon ou à la fin de la manche. Pour ta moyenne, on divise ce temps par le nombre de bonnes réponses.</p></div></article>
  </div>
@@ -44,6 +49,7 @@ export function Statistics({totals,room}:{totals:Totals,room:View|null}){
    [<Check/>,t.valid,'Bonnes réponses'],[<Clock/>,mean(t.ms,t.valid),'Par bonne réponse'],[<Target/>,pct(t.valid,t.attempts),'Réussite'],
    [<Zap/>,t.best?time(t.best,true):'—','Meilleur 10/10'],[<ListChecks/>,t.finished,'Manches à 10/10']
   ].map(([icon,value,title])=><div key={String(title)}>{icon}<strong>{value}</strong><span>{title}</span></div>)}</div>
+  <p className="extraPoints"><Gem size={18}/>Bonus de rareté · {t.rarityPoints??0} pt{t.rarityPoints===1?'':'s'} inclus dans le score</p>
   <p className="subtle">{room&&!local?'Les statistiques du salon se mettent à jour à chaque bilan.':'Les bilans vus sur ce navigateur sont enregistrés automatiquement, entraînements compris.'} Les doublons et les réponses ambiguës ne comptent pas comme des erreurs.</p>
  </>
 }
@@ -108,7 +114,19 @@ export function Scoreboard({room,me}:{room:View,me:Participant}){
    </div>)}
  </aside>
 }
-function Detail({player:p,me,overall}:{player:Participant,me:boolean,overall:boolean}){
+function AnswerList({room,answers}:{room:View,answers:Rating[]}){
+ return <ul className="breakdown">{answers.map(a=>{
+   const uses=room.players.filter(p=>p.answers.includes(a.answer)).length
+   return <li key={a.answer} data-tier={a.tier}>
+     <div><b>{a.answer}</b><small>{uses} fois ici · {a.total??(a.previous+uses)} fois au total</small></div>
+     <div className="level">{rarities[a.tier]}{a.previous===0&&<small>Estimée</small>}</div>
+     <strong>+{valueOf(a)}</strong>
+   </li>
+ })}</ul>
+}
+function Detail({room,player:p,me,overall}:{room:View,player:Participant,me:boolean,overall:boolean}){
+ const awards=p.answers.map(word=>room.ratings.find(a=>a.answer===word)).filter((a):a is Rating=>!!a)
+ const rarity=awards.reduce((n,a)=>n+a.tier,0)
  return <details className={'resultRow'+(me?' self':'')}>
   <summary>
    <Alien index={p.avatar}/>
@@ -121,22 +139,32 @@ function Detail({player:p,me,overall}:{player:Participant,me:boolean,overall:boo
   </summary>
   <div className="detailBody">
    {overall?<p>{p.total.rounds} manches · {pct(p.total.valid,p.total.attempts)} de réussite · Meilleur 10/10 {p.total.best?time(p.total.best,true):'—'}</p>:<>
-   <p>{p.attempts} essai{p.attempts===1?'':'s'} · {pct(p.count,p.attempts)} de réussite{p.rank?' · Bonus de vitesse +'+bonus(p.rank)+' pts':''}</p>
-   <div className="tags">{p.answers.map(a=><span key={a}>{a}</span>)}</div></>}
+   <p>{p.attempts} essai{p.attempts===1?'':'s'} · {pct(p.count,p.attempts)} de réussite{rarity?' · Rareté +'+rarity+' pts':''}{p.rank?' · Vitesse +'+p.speed+' pts':''}</p>
+   {awards.length?<AnswerList room={room} answers={awards}/>:<div className="tags">{p.answers.map(a=><span key={a}>{a}</span>)}</div>}</>}
   </div>
  </details>
 }
 export function Results({room,pick,send,busy}:{room:View,pick:()=>void,send:Send,busy:boolean}){
- const [overall,setOverall]=useState(false)
+ const [tab,setTab]=useState<'round'|'rarity'|'overall'>('round')
+ const overall=tab==='overall'
+ const awards=[...room.ratings].sort((a,b)=>b.tier-a.tier||(a.total??0)-(b.total??0)||a.answer.localeCompare(b.answer,'fr'))
  const sorted=room.players.filter(p=>overall||p.status!=='waiting').sort((a,b)=>overall?b.total.score-a.total.score:b.points-a.points)
  const winner=room.players.find(p=>p.rank===1)
  return <section className="panel results">
   <div className="eyebrow">Manche {room.round} · {theme(room.topic)?.label}</div>
   <h1>{winner?<><Trophy className="gold"/> {winner.name} {sorted.length>1?'remporte la manche !':'a trouvé les 10 !'}</>:room.passed?'Manche passée':'Fin de la manche'}</h1>
-  <div className="tabs"><button className={!overall?'chosen':''} onClick={()=>setOverall(false)}>Cette manche</button><button className={overall?'chosen':''} onClick={()=>setOverall(true)}>Classement général</button></div>
-  <div className="details">{sorted.map(p=><Detail key={p.id+String(overall)} player={p} me={p.id===room.me} overall={overall}/>)}</div>
-  <p className="note">{overall?'Points cumulés depuis le début du salon.':'Déplie une ligne pour voir les réponses. La moyenne correspond au temps total divisé par les bonnes réponses.'}</p>
-  {!overall&&room.samples.length>0&&<div className="examples"><b>Vous pouviez aussi dire…</b><div className="tags">{room.samples.map(s=><span key={s}>{s}</span>)}</div></div>}
+  <div className="tabs"><button className={tab==='round'?'chosen':''} onClick={()=>setTab('round')}>Cette manche</button>
+    {awards.length>0&&<button className={tab==='rarity'?'chosen':''} onClick={()=>setTab('rarity')}>Raretés</button>}
+    <button className={overall?'chosen':''} onClick={()=>setTab('overall')}>Classement général</button></div>
+  {tab==='rarity'&&awards.length>0?<section className="roundWords">
+    <div className="eyebrow"><Gem size={17}/>{awards.length} réponse{awards.length>1?'s':''} distincte{awards.length>1?'s':''}</div>
+    <p className="note">Le total inclut tous les salons sur ce thème. « Estimée » signifie que personne n’avait encore donné cette réponse.</p>
+    <AnswerList room={room} answers={awards}/>
+  </section>:<>
+    <div className="details">{sorted.map(p=><Detail key={p.id+String(overall)} room={room} player={p} me={p.id===room.me} overall={overall}/>)}</div>
+    <p className="note">{overall?'Points cumulés depuis le début du salon.':'Déplie une ligne pour voir les réponses et leurs points. Le temps moyen est calculé par bonne réponse.'}</p>
+  </>}
+  {tab==='round'&&room.samples.length>0&&<div className="examples"><b>Vous pouviez aussi dire…</b><div className="tags">{room.samples.map(s=><span key={s}>{s}</span>)}</div></div>}
   <Setup room={room} pick={pick} send={send} busy={busy}/>
  </section>
 }

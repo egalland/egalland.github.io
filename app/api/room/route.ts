@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { admit, apply, create, refresh, RuleError, view } from '../../../game/engine.ts'
+import { prepareAnswer, closeCounts, commitRoom } from '../../../game/history.ts'
 import type { Command, Room } from '../../../game/engine.ts'
 import type { Reply } from '../../../game/themes.ts'
 
@@ -40,20 +41,22 @@ export async function POST(req:Request){
       const now=Date.now()
       if(!row||now-row.updated>ttl)throw new RuleError('Salon introuvable ou expiré. Vérifie le code.',true)
       const r:Room=JSON.parse(row.state)
+      const previousPhase=r.phase
       const joining=cmd.action==='join'
       let p=r.players.find(m=>m.secret===cmd.token&&!m.left)
       if(!joining&&!p)throw new RuleError('Tu as quitté le salon. Rejoins-le pour rejouer.',true)
       if(p&&(now-p.seen>=12000||cmd.action!=='poll'))p.seen=now
       refresh(r,now)
       if(joining)p=admit(r,cmd,now)
-      const feedback=joining?undefined:apply(r,p!,cmd,now)
+      const prepared=await prepareAnswer(db,r,cmd)
+      const feedback=joining?undefined:apply(r,p!,cmd,now,prepared)
+      const accepted=feedback?.kind==='ok'?p!.answers.at(-1):undefined
+      if(previousPhase==='playing'&&r.phase==='results')await closeCounts(db,r,accepted)
       const snapshot=JSON.stringify(r)
       const changed=snapshot!==row.state
       if(changed){
         // A concurrent answer or poll may have changed the room. Re-evaluate on the latest state.
-        const update=await db.prepare('UPDATE rooms SET version=version+1, updated=?, state=? WHERE code=? AND version=?')
-          .bind(now,snapshot,code,row.version).run()
-        if(!update.meta.changes)continue
+        if(!await commitRoom(db,r,row.version,now,snapshot,accepted,p!.answers.length===1))continue
       }
       return reply({token:joining?p!.secret:undefined,room:view(r,p!,now,row.version+Number(changed)),feedback})
     }

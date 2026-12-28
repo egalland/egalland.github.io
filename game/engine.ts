@@ -1,5 +1,6 @@
-import { emptyTotals, GOAL, MAX, points, theme, themes } from './themes.ts'
-import type { Action, Feedback, Participant, View } from './themes.ts'
+import { emptyTotals, GOAL, MAX, bonus, valueOf, rarities, theme, themes } from './themes.ts'
+import type { Action, Feedback, Participant, Rating, View } from './themes.ts'
+import { rate, type Prepared } from './rarity.ts'
 import { lookup, examples } from './validation.ts'
 import { cast, castIndex } from './cast.ts'
 
@@ -8,9 +9,9 @@ export class RuleError extends Error {
   taken?:number[]
   constructor(message:string, gone=false, taken?:number[]) { super(message); this.gone=gone; this.taken=taken }
 }
-type Player = Omit<Participant,'connected'|'points'|'count'> & { secret:string, seen:number, left:boolean, last:string }
+type Player = Omit<Participant,'connected'|'points'|'count'|'speed'> & { secret:string, seen:number, left:boolean, last:string }
 export type Room = Pick<View,'code'|'host'|'phase'|'selection'|'topic'|'round'|'start'|'stop'|'passed'> & {
-  used:string[], players:Player[], samples:string[], roster?:boolean
+  used:string[], players:Player[], samples:string[], roster?:boolean, ratings?:Rating[]
 }
 export type Command = {action:Action, name?:string, value?:string, round?:number, requestId?:string, avatar?:number, character?:string}
 const isHere = (p:Player,now:number) => !p.left && now-p.seen<45000
@@ -53,6 +54,13 @@ function stop(p:Player, r:Room, now:number, state:Player['status']){
   p.status=state
   p.elapsed=Math.max(0,now-r.start)
 }
+// Preserve the original scoring of rounds already running when the update ships.
+function speed(r:Room,p:Player) {
+  return r.ratings?bonus(p.rank):p.rank?55-5*p.rank:0
+}
+function score(r:Room,p:Player) {
+  return p.answers.reduce((n,a)=>n+valueOf(r.ratings?.find(item=>item.answer===a)),speed(r,p))
+}
 function end(r:Room,now:number){
   if(r.phase!=='playing') return
   const v=votes(r,now)
@@ -63,7 +71,9 @@ function end(r:Room,now:number){
     stop(p,r,now,'passed')
     const t=p.total
     t.rounds++
-    t.score+=points(p.answers.length,p.rank)
+    const earned=score(r,p)
+    t.score+=earned
+    t.rarityPoints=(t.rarityPoints??0)+earned-speed(r,p)-10*p.answers.length
     t.valid+=p.answers.length
     t.attempts+=p.attempts
     t.ms+=p.elapsed
@@ -98,7 +108,7 @@ function nextTopic(r:Room){
   }
   return choices[Math.floor(Math.random()*choices.length)].id
 }
-export function apply(r:Room, p:Player, cmd:Command, now:number):Feedback|undefined {
+export function apply(r:Room, p:Player, cmd:Command, now:number, prepared?:Prepared):Feedback|undefined {
   const { action, value='', requestId='' }=cmd
   if(action==='poll')return
   if(action==='leave'){
@@ -130,6 +140,7 @@ export function apply(r:Room, p:Player, cmd:Command, now:number):Feedback|undefi
     r.start=now+3500
     r.stop=0
     r.samples=[]
+    r.ratings=[]
     r.passed=false
     return
   }
@@ -149,27 +160,34 @@ export function apply(r:Room, p:Player, cmd:Command, now:number):Feedback|undefi
   if(action!=='answer'||typeof value!=='string'||value.length>90||!value.trim())throw new RuleError('Saisis une réponse.')
   if(requestId&&p.last===requestId)return
   p.last=requestId.slice(0,60)
-  const match=lookup(r.topic,value)
+  const match=prepared?prepared.match:lookup(r.topic,value)
   if(match===null)return {kind:'ambiguous',message:'Plusieurs possibilités. Précise ta réponse.'}
   if(match&&p.answers.includes(match))return {kind:'twice',message:match+' est déjà dans ta liste.'}
   p.attempts++
   if(!match)return {kind:'wrong',message:'Réponse absente de la liste. Essaie encore !'}
+  let rating=r.ratings?.find(a=>a.answer===match)
+  if(r.ratings&&!rating){
+    rating=rate(r.topic,match,prepared?.previous,prepared?.plays)
+    r.ratings.push(rating)
+  }
   p.answers.push(match)
   if(p.answers.length===GOAL){
     p.rank=1+r.players.filter(m=>m.rank>0).length
     stop(p,r,now,'done')
     end(r,now)
   }
-  return {kind:'ok',message:match+'  +10 pts'}
+  const detail=rating?' · '+rarities[rating.tier]+(rating.previous===0?' (estimation)':''):''
+  return {kind:'ok',message:match+detail+' · +'+valueOf(rating)+' pts'}
 }
 export function view(r:Room,p:Player,now:number,version:number):View {
   const {code,host,phase,selection,topic,round,start,stop,samples,passed}=r
   return {code,host,phase,selection,topic,round,start,stop,samples,passed,version,me:p.id,...votes(r,now),
     taken:r.players.filter(m=>!m.left&&m.id!==p.id).map(m=>m.avatar),
+    ratings:(r.ratings??[]).filter(a=>phase==='results'||p.answers.includes(a.answer)),
     players:r.players.map(m=>({
       id:m.id,name:m.name,avatar:m.avatar,status:m.status,rank:m.rank,count:m.answers.length,
       answers:m.id===p.id||phase==='results'?m.answers:[],
       attempts:m.id===p.id||phase==='results'?m.attempts:0,elapsed:m.elapsed,
-      connected:isHere(m,now),vote:m.vote,total:m.total,points:points(m.answers.length,m.rank)
+      connected:isHere(m,now),vote:m.vote,total:m.total,points:score(r,m),speed:speed(r,m)
     }))}
 }

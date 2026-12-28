@@ -8,10 +8,27 @@ Jeu de culture générale en français, sur un plateau télé extraterrestre. Un
 2. Partage le lien d’invitation ou le code à six caractères. Les salons ne sont pas répertoriés.
 3. Choisis l’un des 28 thèmes ou laisse le hasard décider. Le tirage écarte les thèmes déjà joués avant de reprendre un cycle.
 4. Trouve dix réponses différentes et valide-les une par une. Deux joueurs peuvent donner la même réponse. Seule la progression des adversaires est visible avant le bilan.
-5. Conserve 10 points par bonne réponse. Le premier à en trouver dix gagne 50 points de plus, le deuxième 45, puis le bonus baisse de 5 points par place.
+5. Une bonne réponse rapporte entre 10 et 13 points selon sa rareté. Le premier à en trouver dix gagne 50 points de plus, le deuxième 15, puis le bonus baisse de 2 points par place. Même avec dix réponses courantes, le premier à finir remporte la manche.
 6. Tu peux abandonner sans perdre tes points. Chaque participant, même après avoir terminé ou abandonné, peut demander à passer. La majorité stricte des participants connectés suffit. Quand tout le monde a terminé ou abandonné, le bilan apparaît automatiquement.
 
 Le temps individuel s’arrête à la dixième réponse, à l’abandon ou à la fin de manche. Le bilan le divise par le nombre de bonnes réponses. Avec zéro bonne réponse, il affiche un tiret. Les doublons et propositions ambiguës sont exclus du calcul du taux de réussite. Déplie la ligne d’un joueur pour voir ses réponses. Le classement général cumule les points dans le salon.
+
+## Rareté et comptage
+
+| Rareté | Part estimée des participants qui donnent cette réponse | Points |
+| --- | --- | --- |
+| Courante | 35 % ou plus | 10 |
+| Peu courante | De 15 % à moins de 35 % | 11 |
+| Rare | De 5 % à moins de 15 % | 12 |
+| Très rare | Moins de 5 % | 13 |
+
+Pendant la partie, chaque mot accepté affiche ses points. Le bilan « Raretés » regroupe les réponses distinctes de la manche avec leurs occurrences dans la manche et le total sur ce thème dans tous les salons au moment du bilan. Déplie la ligne d’un joueur pour consulter ses réponses. Le détail des statistiques affiche aussi les points gagnés grâce à la rareté.
+
+Le serveur compte chaque bonne réponse une seule fois par joueur, par thème et par manche, entraînements compris. Les fautes corrigées et les variantes partagent le même compteur. Une participation entre dans le calcul dès la première bonne réponse, même en cas d’abandon ultérieur. Les compteurs de la table `answer_counts` conservent uniquement le thème, la réponse officielle et son nombre d’utilisations. La ligne dont la réponse est vide totalise les participations pour ce thème. Ces agrégats survivent à la suppression des salons. L’historique commence à la publication de cette version.
+
+Le fichier `game/rarity.ts` donne une estimation de départ fondée sur une sélection de réponses familières par thème, la notoriété supposée des personnalités, la population des communes et la spécialisation des termes. Les fréquences initiales sont indicatives. La part estimée suit la formule `(occurrences + 10 × fréquence initiale) / (participations + 10)`. Le poids de cette estimation diminue au fil des parties. Le jeu affiche « Estimée » pour une réponse sans occurrence antérieure. Le premier joueur à proposer un mot fixe sa valeur pour toute la manche. Les autres joueurs obtiennent donc les mêmes points, sans voir la réponse avant le bilan.
+
+`game/history.ts` regroupe l’écriture des compteurs et celle du salon dans une transaction qui compare la version du salon. Un envoi en double ou une tentative concurrente rejetée ne peut pas incrémenter les compteurs. Les manches commencées avant la mise à jour gardent leur ancien barème jusqu’au bilan.
 
 ## Développement
 
@@ -21,10 +38,11 @@ Utiliser Node.js 24 et npm. L’interface React tourne avec Vinext. Le serveur u
 npm ci
 npm run build
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_lonely_mandrill.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_stale_skin.sql
 npm run dev
 ```
 
-Appliquer la migration une seule fois par base locale neuve. Pour rejouer les contrôles du moteur et de la validation, utiliser les commandes suivantes.
+Appliquer chaque migration une seule fois, dans cet ordre. Sur une base existante, exécuter uniquement les migrations manquantes. Pour rejouer les contrôles du moteur et de la validation, utiliser les commandes suivantes.
 
 ```sh
 node --test tests/game.test.mjs
@@ -51,13 +69,13 @@ Ajouter `--only ziggy` pour limiter le rendu à Ziggy ou `--cpu` pour le calcul 
 
 ## Enrichir les listes
 
-Les thèmes et les intitulés sont dans `game/themes.ts`. Les fichiers `game/data/catalogue.json` et `game/data/lexique.json` définissent les réponses côté serveur. Un trait vertical sépare les entrées et le signe égal ajoute un alias à la même réponse. Ainsi, `Pêche|Fraise|Fruit de la passion=Maracuja` contient trois réponses. Ajouter au moins dix entrées distinctes à chaque thème.
+Les thèmes et les intitulés sont dans `game/themes.ts`. Les fichiers `game/data/catalogue.json`, `game/data/lexique.json` et `game/data/ajouts.json` définissent plus de 141 000 entrées sur 28 thèmes côté serveur. Les décomptes sont par thème, une même personne peut appartenir à plusieurs catégories. Les compléments de décembre 2026 incluent 4 024 nouveaux termes sur 14 thèmes du quotidien, des loisirs et de la nature. Un trait vertical sépare les entrées et le signe égal ajoute un alias à la même réponse. Ainsi, `Pêche|Fraise|Fruit de la passion=Maracuja` contient trois réponses. Les variantes de noms déjà enregistrés peuvent aussi être ajoutées dans `game/data/variantes.json` en conservant le libellé officiel comme clé, pour préserver les compteurs. Ajouter au moins dix entrées distinctes à chaque thème.
 
 La validation ignore les accents, la ponctuation, la casse et les espaces. Elle rapproche les petites erreurs de frappe et les inversions de lettres selon la longueur du mot, avec un seuil plus strict pour les noms courts. Les listes sont finies et indicatives. Certains noms légitimes peuvent manquer et des rapprochements peuvent être imparfaits.
 
 ## Sources et crédits
 
-- Les listes de personnes combinent des entrées éditoriales et des sélections de noms publics de [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) sous CC0, selon la nationalité ou les professions renseignées et le nombre de liens linguistiques. Les compléments incluent des personnalités historiques et des noms de scène.
+- Les listes de personnes combinent des entrées éditoriales et des sélections de noms publics de [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) sous CC0, selon la nationalité ou les professions renseignées et le nombre de liens linguistiques. Les compléments incluent des personnalités historiques et des noms de scène. Les extractions du 28 décembre 2026 élargissent les sélections aux personnes ayant moins de liens interlangues et renforcent les sélections francophones, notamment dans le cinéma, le sport, le livre et la chanson.
 - Les communes proviennent de l’[API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif/communes), données publiques françaises, extraction du 27 décembre 2026. Les noms identiques après normalisation ne comptent qu’une fois.
 - Les autres listes sont éditoriales. Le logo et le décor du plateau sont dessinés en SVG dans `app/Art.tsx` et `app/Stage.tsx`. Les figurines et les pupitres sont créés par `tools/studio.py`.
 - Polices [Fredoka](https://fontsource.org/fonts/fredoka) et [Titan One](https://fontsource.org/fonts/titan-one), licences SIL OFL livrées dans `public/fonts`. Icônes Lucide.

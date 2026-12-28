@@ -1,0 +1,2425 @@
+{
+  "femmes": {
+    "Marie Curie": [
+      "Marie Sklodowska"
+    ],
+    "Simone de Beauvoir": [
+      "De Beauvoir"
+    ],
+    "Marie-Antoinette": [
+      "Marie Antoinette de France"
+    ],
+    "Mylène Farmer": [
+      "Mylène Gautier"
+    ],
+    "Pomme": [
+      "Pomme chanteuse"
+    ],
+    "Yelle": [
+      "Julie Budet"
+    ],
+    "Louane": [
+      "Anne Peichert"
+    ],
+    "Izïa": [
+      "Izïa Higelin"
+    ],
+    "Camille": [
+      "Camille Dalmais"
+    ],
+    "Alice Guy": [
+      "Alice Guy Blaché"
+    ],
+    "Olympe de Gouges": [
+      "Marie Gouze"
+    ],
+    "Joséphine de Beauharnais": [
+      "Joséphine Bonaparte"
+    ],
+    "Marguerite Duras": [
+      "Marguerite Donnadieu"
+    ],
+    "George Sand": [
+      "Aurore Dupin",
+      "Sand"
+    ],
+    "Barbara": [
+      "Monique Serf"
+    ],
+    "Diam’s": [
+      "Mélanie Georgiades"
+    ],
+    "Françoise Hardy": [
+      "Hardy"
+    ],
+    "Florence Foresti": [
+      "Foresti"
+    ],
+    "Marine Le Pen": [
+      "Le Pen"
+    ],
+    "Anne Hidalgo": [
+      "Hidalgo"
+    ],
+    "Vanessa Paradis": [
+      "Paradis"
+    ],
+    "Ségolène Royal": [
+      "Royal"
+    ],
+    "Charlotte Gainsbourg": [
+      "Gainsbourg"
+    ],
+    "Joséphine Baker": [
+      "Baker"
+    ],
+    "Aya Nakamura": [
+      "Nakamura"
+    ],
+    "Audrey Fleurot": [
+      "Fleurot"
+    ],
+    "France Gall": [
+      "Gall"
+    ],
+    "Clara Luciani": [
+      "Luciani"
+    ]
+  },
+  "hommes": {
+    "AmineMaTue": [
+      "Amine"
+    ],
+    "Michou": [
+      "Miguel Mattioli"
+    ],
+    "Inoxtag": [
+      "Inox"
+    ],
+    "Tibo InShape": [
+      "Thibaud Delapart"
+    ],
+    "Bourvil": [
+      "André Raimbourg"
+    ],
+    "Louis de Funès": [
+      "Louis Germain David de Funès de Galarza"
+    ],
+    "Jean-Paul Belmondo": [
+      "Bébel",
+      "Belmondo"
+    ],
+    "Claude François": [
+      "Cloclo"
+    ],
+    "Johnny Hallyday": [
+      "Jean-Philippe Smet",
+      "Hallyday"
+    ],
+    "Jean-Pierre Pernaut": [
+      "JPP"
+    ],
+    "Charles de Gaulle": [
+      "Général de Gaulle"
+    ],
+    "Jean Dujardin": [
+      "Dujardin"
+    ],
+    "Victor Hugo": [
+      "Hugo"
+    ],
+    "François Hollande": [
+      "Hollande"
+    ],
+    "Nicolas Sarkozy": [
+      "Sarkozy"
+    ],
+    "Jacques Chirac": [
+      "Chirac"
+    ],
+    "Jean-Luc Mélenchon": [
+      "Mélenchon"
+    ],
+    "François Mitterrand": [
+      "Mitterrand"
+    ],
+    "Thomas Pesquet": [
+      "Pesquet"
+    ],
+    "Louis Pasteur": [
+      "Pasteur"
+    ],
+    "Jean-Jacques Goldman": [
+      "Goldman"
+    ],
+    "Michel Sardou": [
+      "Sardou"
+    ],
+    "Gérard Depardieu": [
+      "Depardieu"
+    ],
+    "Alain Delon": [
+      "Delon"
+    ],
+    "Gaël Monfils": [
+      "Monfils"
+    ],
+    "Pierre Niney": [
+      "Niney"
+    ]
+  },
+  "cinema": {
+    "Robert Downey Jr": [
+      "Robert Downey Junior"
+    ],
+    "Jean-Claude Van Damme": [
+      "JCVD"
+    ],
+    "Jean-Paul Belmondo": [
+      "Bébel"
+    ],
+    "Brad Pitt": [
+      "Pitt"
+    ],
+    "Tom Cruise": [
+      "Cruise"
+    ],
+    "Johnny Depp": [
+      "Depp"
+    ],
+    "Angelina Jolie": [
+      "Jolie"
+    ],
+    "Tom Hanks": [
+      "Hanks"
+    ],
+    "Gérard Depardieu": [
+      "Depardieu"
+    ],
+    "Marion Cotillard": [
+      "Cotillard"
+    ],
+    "Catherine Deneuve": [
+      "Deneuve"
+    ],
+    "Brigitte Bardot": [
+      "Bardot"
+    ],
+    "Pierre Niney": [
+      "Niney"
+    ],
+    "Alain Delon": [
+      "Delon"
+    ],
+    "Jean Dujardin": [
+      "Dujardin"
+    ],
+    "Matt Damon": [
+      "Damon"
+    ],
+    "Scarlett Johansson": [
+      "Johansson"
+    ],
+    "Robert De Niro": [
+      "De Niro"
+    ],
+    "Al Pacino": [
+      "Pacino"
+    ],
+    "Vin Diesel": [
+      "Mark Sinclair"
+    ]
+  },
+  "chanson": {
+    "The Weeknd": [
+      "The Weekend"
+    ],
+    "Beyoncé": [
+      "Beyoncé Knowles"
+    ],
+    "Louane": [
+      "Anne Peichert"
+    ],
+    "Johnny Hallyday": [
+      "Jean-Philippe Smet",
+      "Hallyday"
+    ],
+    "Angèle": [
+      "Angele Van Laeken"
+    ],
+    "Stromae": [
+      "Paul Van Haver"
+    ],
+    "Pomme": [
+      "Claire Pommet"
+    ],
+    "Cœur de pirate": [
+      "Béatrice Martin"
+    ],
+    "Kendji Girac": [
+      "Kendji"
+    ],
+    "Soprano": [
+      "Saïd M'Roumbaba"
+    ],
+    "Booba": [
+      "Élie Yaffa"
+    ],
+    "Jul": [
+      "Julien Mari"
+    ],
+    "Orelsan": [
+      "Aurélien Cotentin"
+    ],
+    "Vianney": [
+      "Vianney Bureau"
+    ],
+    "Mylène Farmer": [
+      "Mylène Gautier",
+      "Farmer"
+    ],
+    "Slimane": [
+      "Slimane Nebchi"
+    ],
+    "Bigflo": [
+      "Florian Ordonez"
+    ],
+    "Oli": [
+      "Olivio Ordonez"
+    ],
+    "Amir": [
+      "Amir Haddad"
+    ],
+    "Jenifer": [
+      "Jenifer Bartoli"
+    ],
+    "Renaud": [
+      "Renaud Séchan"
+    ],
+    "Taylor Swift": [
+      "Swift"
+    ],
+    "Michael Jackson": [
+      "Michael Joseph Jackson"
+    ],
+    "Elvis Presley": [
+      "Elvis",
+      "Presley"
+    ],
+    "Céline Dion": [
+      "Dion"
+    ],
+    "Édith Piaf": [
+      "Piaf"
+    ],
+    "Freddie Mercury": [
+      "Mercury"
+    ],
+    "Jean-Jacques Goldman": [
+      "Goldman"
+    ],
+    "Jacques Brel": [
+      "Brel"
+    ],
+    "Michel Sardou": [
+      "Sardou"
+    ],
+    "Charles Aznavour": [
+      "Aznavour"
+    ],
+    "David Bowie": [
+      "Bowie"
+    ],
+    "Justin Bieber": [
+      "Bieber"
+    ],
+    "Adele": [
+      "Adele Adkins"
+    ]
+  },
+  "foot": {
+    "Cristiano Ronaldo": [
+      "Cristiano Ronaldo dos Santos Aveiro"
+    ],
+    "Lionel Messi": [
+      "Leo Messi"
+    ],
+    "Neymar": [
+      "Neymar Junior"
+    ],
+    "Ronaldinho": [
+      "Ronaldinho Gaúcho"
+    ],
+    "Zinédine Zidane": [
+      "Zinédine Yazid Zidane"
+    ],
+    "Kylian Mbappé": [
+      "Kylian Mbappé Lottin"
+    ],
+    "Ousmane Dembélé": [
+      "Dembele"
+    ],
+    "Olivier Giroud": [
+      "Giroud"
+    ],
+    "Antoine Griezmann": [
+      "Griezmann",
+      "Grizou"
+    ],
+    "Karim Benzema": [
+      "Benzema",
+      "KB9"
+    ],
+    "N’Golo Kanté": [
+      "Kante"
+    ],
+    "Paul Pogba": [
+      "Pogba"
+    ],
+    "Thierry Henry": [
+      "Henry"
+    ],
+    "Michel Platini": [
+      "Platini"
+    ],
+    "Jules Koundé": [
+      "Kounde"
+    ],
+    "Warren Zaïre-Emery": [
+      "WZE"
+    ],
+    "Hugo Lloris": [
+      "Lloris"
+    ],
+    "Désiré Doué": [
+      "Doue"
+    ],
+    "Didier Deschamps": [
+      "Deschamps"
+    ],
+    "Zlatan Ibrahimović": [
+      "Ibrahimovic"
+    ],
+    "Erling Haaland": [
+      "Haaland"
+    ],
+    "Jude Bellingham": [
+      "Bellingham"
+    ],
+    "Lamine Yamal": [
+      "Yamal"
+    ],
+    "Vinícius Júnior": [
+      "Vini Jr",
+      "Vinicius"
+    ],
+    "David Beckham": [
+      "Beckham"
+    ],
+    "Mohamed Salah": [
+      "Salah"
+    ],
+    "Kevin De Bruyne": [
+      "De Bruyne"
+    ],
+    "Jean-Pierre Papin": [
+      "Papin",
+      "JPP"
+    ],
+    "Éric Cantona": [
+      "Cantona"
+    ],
+    "Juninho": [
+      "Juninho Pernambucano"
+    ],
+    "Randal Kolo Muani": [
+      "Kolo Muani"
+    ],
+    "Marta": [
+      "Marta Vieira da Silva"
+    ]
+  },
+  "livres": {
+    "Antoine de Saint-Exupéry": [
+      "St Exupery"
+    ],
+    "Molière": [
+      "Jean-Baptiste Poquelin"
+    ],
+    "Voltaire": [
+      "François-Marie Arouet"
+    ],
+    "George Sand": [
+      "Aurore Dupin"
+    ],
+    "Stendhal": [
+      "Henri Beyle"
+    ],
+    "Émile Zola": [
+      "Zola"
+    ],
+    "Victor Hugo": [
+      "Hugo"
+    ],
+    "J. K. Rowling": [
+      "Joanne Rowling",
+      "Joanne Kathleen Rowling"
+    ],
+    "J. R. R. Tolkien": [
+      "John Ronald Reuel Tolkien"
+    ],
+    "George R. R. Martin": [
+      "George Martin",
+      "GRRM"
+    ],
+    "George Orwell": [
+      "Eric Blair"
+    ],
+    "Lewis Carroll": [
+      "Charles Lutwidge Dodgson"
+    ],
+    "Albert Camus": [
+      "Camus"
+    ],
+    "Jean-Paul Sartre": [
+      "Sartre"
+    ],
+    "Simone de Beauvoir": [
+      "Beauvoir"
+    ],
+    "Agatha Christie": [
+      "Christie"
+    ],
+    "Jules Verne": [
+      "Verne"
+    ],
+    "William Shakespeare": [
+      "Shakespeare"
+    ],
+    "Arthur Conan Doyle": [
+      "Conan Doyle"
+    ],
+    "Arthur Rimbaud": [
+      "Rimbaud"
+    ],
+    "Stephen King": [
+      "Stephen Edwin King"
+    ],
+    "Stephenie Meyer": [
+      "Stephanie Meyer"
+    ],
+    "H. P. Lovecraft": [
+      "Lovecraft"
+    ],
+    "Edgar Allan Poe": [
+      "Edgar Poe"
+    ],
+    "Hergé": [
+      "Georges Remi"
+    ]
+  },
+  "europe": {
+    "Royaume-Uni": [
+      "United Kingdom",
+      "Grande-Bretagne et Irlande du Nord"
+    ],
+    "Pays-Bas": [
+      "Netherlands"
+    ],
+    "Vatican": [
+      "Cité du Vatican"
+    ],
+    "Allemagne": [
+      "Germany"
+    ],
+    "Espagne": [
+      "Spain"
+    ],
+    "Italie": [
+      "Italy"
+    ],
+    "Luxembourg": [
+      "Grand Duché du Luxembourg"
+    ],
+    "Russie": [
+      "Fédération de Russie"
+    ],
+    "Suisse": [
+      "Confédération suisse"
+    ],
+    "Saint-Marin": [
+      "San Marino"
+    ]
+  },
+  "afrique": {
+    "République démocratique du Congo": [
+      "RD Congo",
+      "Congo démocratique"
+    ],
+    "République centrafricaine": [
+      "RCA"
+    ],
+    "Afrique du Sud": [
+      "South Africa"
+    ],
+    "Côte d’Ivoire": [
+      "Cote Ivoire"
+    ],
+    "Algérie": [
+      "Algeria"
+    ],
+    "Égypte": [
+      "Egypt"
+    ],
+    "Maroc": [
+      "Morocco"
+    ],
+    "Sao Tomé-et-Principe": [
+      "Sao Tome",
+      "São Tomé & Principe"
+    ]
+  },
+  "pays": {
+    "États-Unis": [
+      "United States of America"
+    ],
+    "Corée du Sud": [
+      "République de Corée"
+    ],
+    "Corée du Nord": [
+      "République populaire démocratique de Corée"
+    ],
+    "Nouvelle-Zélande": [
+      "New Zealand"
+    ],
+    "Japon": [
+      "Japan"
+    ],
+    "Chine": [
+      "République populaire de Chine"
+    ],
+    "Émirats arabes unis": [
+      "Émirats",
+      "UAE"
+    ],
+    "Mexique": [
+      "Mexico"
+    ],
+    "Brésil": [
+      "Brazil"
+    ],
+    "Inde": [
+      "India"
+    ],
+    "Kirghizistan": [
+      "Kirghizstan"
+    ],
+    "Taïwan": [
+      "République de Chine"
+    ],
+    "Antigua-et-Barbuda": [
+      "Antigua Barbuda"
+    ],
+    "Trinité-et-Tobago": [
+      "Trinidad et Tobago"
+    ],
+    "Sainte-Lucie": [
+      "Ste Lucie"
+    ],
+    "Saint-Christophe-et-Niévès": [
+      "Saint Kitts et Nevis"
+    ],
+    "Micronésie": [
+      "États fédérés de Micronésie"
+    ],
+    "Îles Marshall": [
+      "Marshall"
+    ],
+    "Îles Salomon": [
+      "Salomon"
+    ]
+  },
+  "capitales": {
+    "Washington": [
+      "Washington District of Columbia"
+    ],
+    "Le Cap": [
+      "Cape Town"
+    ],
+    "Le Caire": [
+      "Cairo"
+    ],
+    "La Havane": [
+      "Havana"
+    ],
+    "Moscou": [
+      "Moscow"
+    ],
+    "New Delhi": [
+      "Nouvelle Delhi"
+    ],
+    "Lisbonne": [
+      "Lisboa"
+    ],
+    "Bruxelles": [
+      "Brussels"
+    ],
+    "Antananarivo": [
+      "Tana"
+    ],
+    "Alger": [
+      "Algiers"
+    ],
+    "Vienne": [
+      "Vienna"
+    ],
+    "Athènes": [
+      "Athens"
+    ],
+    "Varsovie": [
+      "Warsaw"
+    ],
+    "Andorre-la-Vieille": [
+      "Andorra la Vella"
+    ],
+    "Téhéran": [
+      "Tehran"
+    ],
+    "Oulan-Bator": [
+      "Ulaanbaatar"
+    ],
+    "Katmandou": [
+      "Kathmandu"
+    ],
+    "Tbilissi": [
+      "Tbilisi"
+    ],
+    "Mascate": [
+      "Muscat"
+    ],
+    "Astana": [
+      "Nour Soultan"
+    ],
+    "Achgabat": [
+      "Achkhabad"
+    ],
+    "Port-d’Espagne": [
+      "Port of Spain"
+    ],
+    "La Valette": [
+      "Valletta"
+    ]
+  },
+  "regions": {
+    "Hauts-de-France": [
+      "HDF"
+    ],
+    "Île-de-France": [
+      "Région parisienne"
+    ],
+    "Auvergne-Rhône-Alpes": [
+      "Auvergne Rhone Alpe"
+    ],
+    "Provence-Alpes-Côte d’Azur": [
+      "Région Sud"
+    ],
+    "Centre-Val de Loire": [
+      "CVL"
+    ],
+    "Guyane": [
+      "Guyane française"
+    ],
+    "Pays de la Loire": [
+      "PDL"
+    ],
+    "La Réunion": [
+      "Île de la Réunion"
+    ]
+  },
+  "departements": {
+    "Territoire de Belfort": [
+      "Territoire Belfort"
+    ],
+    "Guyane": [
+      "Guyane française"
+    ],
+    "La Réunion": [
+      "Île de la Réunion"
+    ],
+    "Alpes-de-Haute-Provence": [
+      "Alpes Haute Provence"
+    ],
+    "Seine-Saint-Denis": [
+      "Seine St Denis"
+    ]
+  },
+  "fruits": {
+    "Açaï": [
+      "Baie d’açaï"
+    ],
+    "Acérola": [
+      "Cerise de la Barbade",
+      "Cerise des Antilles"
+    ],
+    "Canneberge": [
+      "Atoca"
+    ],
+    "Cacahuète": [
+      "Arachide",
+      "Cacahouète"
+    ],
+    "Banane plantain": [
+      "Plantain",
+      "Banane à cuire"
+    ],
+    "Cacao": [
+      "Cabosse de cacao",
+      "Cabosse"
+    ],
+    "Citron": [
+      "Citron jaune"
+    ],
+    "Citron vert": [
+      "Limon vert"
+    ],
+    "Figue de Barbarie": [
+      "Figue de cactus"
+    ],
+    "Fruit de la passion": [
+      "Maracudja",
+      "Maracoudja",
+      "Pomme liane",
+      "Grenadille",
+      "Fruit passion",
+      "Passion"
+    ],
+    "Fruit du dragon": [
+      "Pitahaya",
+      "Pitaya rouge"
+    ],
+    "Groseille": [
+      "Groseille rouge",
+      "Gadelle"
+    ],
+    "Groseille à maquereau": [
+      "Groseille à maquereaux",
+      "Groseille verte"
+    ],
+    "Kaki": [
+      "Plaquemine",
+      "Kaki pomme",
+      "Persimon"
+    ],
+    "Kiwi": [
+      "Kiwi vert",
+      "Groseille de Chine",
+      "Kiwi de Chine"
+    ],
+    "Litchi": [
+      "Letchi",
+      "Lychee"
+    ],
+    "Longane": [
+      "Longani",
+      "Œil de dragon"
+    ],
+    "Mangoustan": [
+      "Mangostan"
+    ],
+    "Noix": [
+      "Noix de Grenoble"
+    ],
+    "Noix de cajou": [
+      "Anacarde"
+    ],
+    "Noix de pécan": [
+      "Pacane",
+      "Pécan"
+    ],
+    "Orange": [
+      "Orange douce"
+    ],
+    "Pastèque": [
+      "Melon d’eau"
+    ],
+    "Physalis": [
+      "Amour en cage",
+      "Coqueret du Pérou",
+      "Cerise de terre"
+    ],
+    "Ramboutan": [
+      "Litchi chevelu"
+    ],
+    "Sureau": [
+      "Baie de sureau"
+    ],
+    "Jacque": [
+      "Jaque",
+      "Fruit du jacquier",
+      "Jacquier",
+      "Jackfruit"
+    ],
+    "Baie de goji": [
+      "Goji"
+    ],
+    "Jujube": [
+      "Datte chinoise"
+    ],
+    "Durian": [
+      "Durion"
+    ],
+    "Coing": [
+      "Fruit du cognassier"
+    ],
+    "Quetsche": [
+      "Prune d’Alsace"
+    ],
+    "Grenade": [
+      "Pomme grenade"
+    ],
+    "Pruneau": [
+      "Pruneau d’Agen"
+    ],
+    "Mangue": [
+      "Fruit du manguier"
+    ],
+    "Cassis": [
+      "Groseille noire"
+    ],
+    "Griotte": [
+      "Cerise acide"
+    ]
+  },
+  "legumes": {
+    "Bette": [
+      "Poirée",
+      "Bette à carde",
+      "Côte de blette",
+      "Côtes de bettes",
+      "Bette à couper"
+    ],
+    "Haricot vert": [
+      "Haricots verts"
+    ],
+    "Haricot blanc": [
+      "Haricots blancs"
+    ],
+    "Haricot rouge": [
+      "Haricots rouges"
+    ],
+    "Petit pois": [
+      "Petits pois",
+      "Petits pois verts"
+    ],
+    "Pois gourmand": [
+      "Pois gourmands",
+      "Pois mange-tout",
+      "Mange-tout"
+    ],
+    "Pois cassé": [
+      "Pois cassés"
+    ],
+    "Pois chiche": [
+      "Pois chiches"
+    ],
+    "Chayotte": [
+      "Chayote",
+      "Christophine",
+      "Chouchou",
+      "Chouchoute",
+      "Chouchou de la Réunion"
+    ],
+    "Épinard de Malabar": [
+      "Baselle"
+    ],
+    "Endive": [
+      "Witloof"
+    ],
+    "Mâche": [
+      "Doucette",
+      "Salade de blé"
+    ],
+    "Butternut": [
+      "Courge butternut",
+      "Courge doubeurre",
+      "Courge cacahuète"
+    ],
+    "Chou de Bruxelles": [
+      "Choux de Bruxelles"
+    ],
+    "Chou frisé": [
+      "Chou kale"
+    ],
+    "Gombo": [
+      "Okra"
+    ],
+    "Pak choï": [
+      "Bok choy",
+      "Pak choy"
+    ],
+    "Manioc": [
+      "Cassava"
+    ],
+    "Pomme de terre": [
+      "Pommes de terre",
+      "PDT"
+    ],
+    "Patate douce": [
+      "Patates douces"
+    ],
+    "Topinambour": [
+      "Artichaut de Jérusalem"
+    ],
+    "Soja": [
+      "Soya"
+    ],
+    "Tomate cerise": [
+      "Tomates cerises"
+    ],
+    "Ciboule": [
+      "Cive",
+      "Cébette",
+      "Oignon vert"
+    ],
+    "Bambou": [
+      "Pousse de bambou",
+      "Pousses de bambou"
+    ],
+    "Chou chinois": [
+      "Chou de Chine",
+      "Pé-tsaï",
+      "Chou de Pékin"
+    ]
+  },
+  "mammiferes": {
+    "Chat": [
+      "Chatte",
+      "Chaton",
+      "Matou"
+    ],
+    "Chien": [
+      "Chienne",
+      "Chiot"
+    ],
+    "Cheval": [
+      "Poulain",
+      "Pouliche",
+      "Étalon",
+      "Hongre"
+    ],
+    "Âne": [
+      "Ânesse",
+      "Ânon",
+      "Baudet"
+    ],
+    "Mouton": [
+      "Bélier"
+    ],
+    "Chèvre": [
+      "Chevreau",
+      "Biquette",
+      "Cabri"
+    ],
+    "Cochon": [
+      "Truie",
+      "Verrat",
+      "Porcelet",
+      "Cochonnet",
+      "Goret"
+    ],
+    "Sanglier": [
+      "Laie",
+      "Marcassin"
+    ],
+    "Vache": [
+      "Génisse",
+      "Taurillon"
+    ],
+    "Lapin": [
+      "Lapine",
+      "Lapereau"
+    ],
+    "Lièvre": [
+      "Hase",
+      "Levraut"
+    ],
+    "Chameau": [
+      "Chamelle"
+    ],
+    "Agneau": [
+      "Agnelle"
+    ],
+    "Cerf": [
+      "Faon"
+    ],
+    "Chevreuil": [
+      "Brocard",
+      "Chevrette"
+    ],
+    "Renard": [
+      "Renarde",
+      "Renardeau"
+    ],
+    "Loup": [
+      "Louve",
+      "Louveteau"
+    ],
+    "Lion": [
+      "Lionceau"
+    ],
+    "Tigre": [
+      "Tigreau"
+    ],
+    "Éléphant": [
+      "Éléphante",
+      "Éléphanteau"
+    ],
+    "Ours": [
+      "Ourse",
+      "Ourson"
+    ],
+    "Homme": [
+      "Femme",
+      "Être humain",
+      "Humains",
+      "Humain moderne"
+    ],
+    "Fourmilier": [
+      "Tamanoir",
+      "Grand fourmilier"
+    ],
+    "Orque": [
+      "Épaulard"
+    ],
+    "Baleine bleue": [
+      "Rorqual bleu"
+    ],
+    "Béluga": [
+      "Bélouga",
+      "Baleine blanche"
+    ],
+    "Baleine à bosse": [
+      "Mégaptère"
+    ],
+    "Mouffette": [
+      "Moufette",
+      "Skunk"
+    ],
+    "Capybara": [
+      "Cabiaï"
+    ],
+    "Glouton": [
+      "Carcajou",
+      "Wolverine"
+    ],
+    "Ragondin": [
+      "Myocastor"
+    ],
+    "Puma": [
+      "Couguar"
+    ],
+    "Raton laveur": [
+      "Raton-laveur commun"
+    ],
+    "Panda roux": [
+      "Petit panda"
+    ],
+    "Paresseux": [
+      "Aï",
+      "Paresseux à trois doigts"
+    ],
+    "Hippopotame": [
+      "Hippo"
+    ],
+    "Rhinocéros": [
+      "Rhino"
+    ],
+    "Vison": [
+      "Vison d’Europe"
+    ],
+    "Singe": [
+      "Guenon"
+    ]
+  },
+  "oiseaux": {
+    "Poule": [
+      "Poule domestique",
+      "Poulet",
+      "Poussin",
+      "Poulette"
+    ],
+    "Canard": [
+      "Cane",
+      "Caneton",
+      "Canette"
+    ],
+    "Oie": [
+      "Jars",
+      "Oison"
+    ],
+    "Cygne": [
+      "Cygneau"
+    ],
+    "Paon": [
+      "Paonne"
+    ],
+    "Faisan": [
+      "Faisane"
+    ],
+    "Pigeon": [
+      "Pigeonneau"
+    ],
+    "Grand-duc": [
+      "Hibou grand-duc",
+      "Grand-duc d’Europe"
+    ],
+    "Chouette effraie": [
+      "Effraie",
+      "Effraie des clochers",
+      "Dame blanche"
+    ],
+    "Perroquet gris": [
+      "Gris du Gabon",
+      "Perroquet jaco",
+      "Perroquet gris du Gabon"
+    ],
+    "Coq de bruyère": [
+      "Grand tétras",
+      "Tétras urogalle"
+    ],
+    "Rouge-gorge": [
+      "Rougegorge familier"
+    ],
+    "Chardonneret": [
+      "Chardonneret élégant"
+    ],
+    "Choucas": [
+      "Choucas des tours"
+    ],
+    "Macareux": [
+      "Macareux moine"
+    ],
+    "Dodo": [
+      "Dronte de Maurice"
+    ]
+  },
+  "arbres": {
+    "Ginkgo": [
+      "Ginkgo biloba",
+      "Arbre aux quarante écus",
+      "Gingko"
+    ],
+    "Noisetier": [
+      "Coudrier"
+    ],
+    "Thuya": [
+      "Thuja",
+      "Thuya commun"
+    ],
+    "Douglas": [
+      "Sapin de Douglas",
+      "Pin Douglas",
+      "Douglas vert",
+      "Pin d’Oregon"
+    ],
+    "Robinier": [
+      "Robinier faux-acacia",
+      "Faux acacia"
+    ],
+    "Pin parasol": [
+      "Pin pignon"
+    ],
+    "Pin maritime": [
+      "Pin des Landes"
+    ],
+    "Épicéa": [
+      "Épinette",
+      "Pesse"
+    ],
+    "Sycomore": [
+      "Érable sycomore"
+    ],
+    "Marronnier": [
+      "Marronnier d’Inde"
+    ],
+    "Cerisier du Japon": [
+      "Cerisier japonais",
+      "Sakura"
+    ],
+    "Tremble": [
+      "Peuplier tremble"
+    ],
+    "Cacaoyer": [
+      "Cacaotier"
+    ],
+    "Teck": [
+      "Tek"
+    ],
+    "Tulipier": [
+      "Tulipier de Virginie"
+    ],
+    "Arbre de Judée": [
+      "Gainier",
+      "Gainier siliquastre"
+    ],
+    "Charme": [
+      "Charme commun"
+    ],
+    "Hêtre": [
+      "Hêtre commun",
+      "Fayard",
+      "Fau"
+    ],
+    "If": [
+      "If commun"
+    ],
+    "Aulne": [
+      "Aune"
+    ],
+    "Merisier": [
+      "Cerisier sauvage"
+    ]
+  },
+  "elements": {
+    "Tungstène": [
+      "Wolfram"
+    ],
+    "Hydrogène": [
+      "Hydrogen"
+    ],
+    "Oxygène": [
+      "Oxygen"
+    ],
+    "Azote": [
+      "Nitrogène"
+    ],
+    "Mercure": [
+      "Vif argent"
+    ],
+    "Soufre": [
+      "Sulfur"
+    ],
+    "Sodium": [
+      "Natrium"
+    ],
+    "Potassium": [
+      "Kalium"
+    ],
+    "Oganesson": [
+      "Ununoctium"
+    ],
+    "Tennesse": [
+      "Tennessine"
+    ],
+    "Nihonium": [
+      "Ununtrium"
+    ],
+    "Moscovium": [
+      "Ununpentium"
+    ]
+  },
+  "couleurs": {
+    "Violet": [
+      "Violette"
+    ],
+    "Bordeaux": [
+      "Rouge bordeaux"
+    ],
+    "Argent": [
+      "Gris argent",
+      "Gris argenté"
+    ],
+    "Or": [
+      "Or jaune"
+    ],
+    "Indigo": [
+      "Bleu indigo"
+    ],
+    "Cyan": [
+      "Bleu cyan"
+    ],
+    "Ivoire": [
+      "Blanc ivoire"
+    ],
+    "Écru": [
+      "Blanc écru"
+    ],
+    "Lavande": [
+      "Bleu lavande"
+    ],
+    "Saumon": [
+      "Saumoné"
+    ],
+    "Kaki": [
+      "Vert kaki"
+    ],
+    "Fuchsia": [
+      "Fuschia"
+    ],
+    "Carmin": [
+      "Rouge carmin",
+      "Rouge carminé"
+    ],
+    "Grenat": [
+      "Rouge grenat"
+    ],
+    "Brique": [
+      "Rouge brique"
+    ],
+    "Cerise": [
+      "Rouge cerise"
+    ],
+    "Vermillon": [
+      "Rouge vermillon"
+    ],
+    "Écarlate": [
+      "Rouge écarlate"
+    ],
+    "Rouille": [
+      "Rouge rouille"
+    ],
+    "Sable": [
+      "Beige sable"
+    ],
+    "Taupe": [
+      "Gris taupe"
+    ],
+    "Chocolat": [
+      "Marron chocolat",
+      "Brun chocolat"
+    ],
+    "Anthracite": [
+      "Gris anthracite"
+    ],
+    "Azur": [
+      "Bleu azur",
+      "Bleu d’azur"
+    ],
+    "Bleu marine": [
+      "Bleu marin",
+      "Marine foncé"
+    ],
+    "Bleu nuit": [
+      "Bleu de nuit"
+    ],
+    "Bleu roi": [
+      "Bleu royal"
+    ],
+    "Bleu Klein": [
+      "IKB",
+      "International Klein Blue"
+    ],
+    "Bleu cobalt": [
+      "Cobalt",
+      "Bleu de cobalt"
+    ],
+    "Vert fluo": [
+      "Vert fluorescent",
+      "Vert néon"
+    ],
+    "Sépia": [
+      "Brun sépia"
+    ],
+    "Pistache": [
+      "Vert pistache"
+    ],
+    "Menthe": [
+      "Menthe à l’eau"
+    ],
+    "Saphir": [
+      "Bleu saphir"
+    ],
+    "Rubis": [
+      "Rouge rubis"
+    ],
+    "Cramoisi": [
+      "Rouge cramoisi"
+    ],
+    "Bistre": [
+      "Brun bistre"
+    ],
+    "Sienne": [
+      "Terre de Sienne"
+    ],
+    "Coquelicot": [
+      "Rouge coquelicot"
+    ],
+    "Céladon": [
+      "Vert céladon"
+    ],
+    "Amande": [
+      "Vert amande"
+    ],
+    "Anis": [
+      "Anisé"
+    ],
+    "Aigue-marine": [
+      "Aquamarine"
+    ],
+    "Pervenche": [
+      "Bleu pervenche"
+    ],
+    "Outremer": [
+      "Bleu outremer"
+    ]
+  },
+  "metiers": {
+    "Médecin": [
+      "Doc"
+    ],
+    "Pompier": [
+      "Sapeuse-pompière"
+    ],
+    "Policier": [
+      "Agent de police",
+      "Gardien de la paix",
+      "Gardienne de la paix"
+    ],
+    "Serveur": [
+      "Garçon de café"
+    ],
+    "Caissier": [
+      "Hôtesse de caisse"
+    ],
+    "Taxi": [
+      "Taximan",
+      "Conducteur de taxi",
+      "Chauffeuse de taxi",
+      "Chauffeur taxi"
+    ],
+    "Routier": [
+      "Routière",
+      "Chauffeuse routière",
+      "Camionneur",
+      "Camionneuse",
+      "Chauffeur poids lourd",
+      "Chauffeur de camion",
+      "Chauffeur de poids lourds"
+    ],
+    "Conducteur de bus": [
+      "Conductrice de bus",
+      "Chauffeuse de bus"
+    ],
+    "Pilote": [
+      "Aviateur",
+      "Aviatrice",
+      "Pilote d’avion"
+    ],
+    "Astronaute": [
+      "Cosmonaute"
+    ],
+    "Développeur": [
+      "Développeur informatique",
+      "Développeuse informatique",
+      "Développeuse web",
+      "Dev",
+      "Programmeur",
+      "Programmeuse"
+    ],
+    "Couvreur": [
+      "Couvreuse"
+    ],
+    "Carreleur": [
+      "Carreleuse"
+    ],
+    "Serrurier": [
+      "Serrurière"
+    ],
+    "Soudeur": [
+      "Soudeuse"
+    ],
+    "Éboueur": [
+      "Ripeur",
+      "Ripeuse"
+    ],
+    "Bûcheron": [
+      "Bûcheronne"
+    ],
+    "Auteur": [
+      "Auteure"
+    ],
+    "Banquier": [
+      "Conseiller bancaire",
+      "Conseillère bancaire"
+    ],
+    "Agent immobilier": [
+      "Agente immobilière"
+    ],
+    "Dentiste": [
+      "Chirurgien-dentiste",
+      "Chirurgienne-dentiste"
+    ],
+    "Vétérinaire": [
+      "Véto"
+    ],
+    "Kinésithérapeute": [
+      "Masseur kinésithérapeute",
+      "Masseuse kinésithérapeute",
+      "Physiothérapeute"
+    ],
+    "Sage-femme": [
+      "Maïeuticien",
+      "Maïeuticienne",
+      "Homme sage-femme"
+    ],
+    "Soldat": [
+      "Soldate"
+    ],
+    "Agent de sécurité": [
+      "Agente de sécurité"
+    ],
+    "Physicien": [
+      "Physicienne"
+    ],
+    "Hôtesse de l’air": [
+      "Agent de bord",
+      "Personnel navigant commercial"
+    ],
+    "Restaurateur": [
+      "Restauratrice"
+    ],
+    "Agent d’entretien": [
+      "Homme de ménage",
+      "Agent de nettoyage",
+      "Agente d’entretien",
+      "Technicien de surface",
+      "Technicienne de surface"
+    ],
+    "Opticien": [
+      "Opticienne"
+    ],
+    "Footballeur": [
+      "Joueur de foot",
+      "Joueuse de foot",
+      "Joueur de football",
+      "Joueuse de football",
+      "Footballeur professionnel"
+    ],
+    "Bijoutier": [
+      "Bijoutière"
+    ],
+    "Cordonnier": [
+      "Cordonnière"
+    ],
+    "Surveillant": [
+      "Surveillante",
+      "Assistant d’éducation",
+      "Assistante d’éducation",
+      "Pion"
+    ],
+    "Professeur des écoles": [
+      "Professeure des écoles",
+      "Maître d’école",
+      "Maîtresse d’école"
+    ],
+    "Ingénieur du son": [
+      "Ingénieure du son",
+      "Ingé son"
+    ],
+    "Puéricultrice": [
+      "Puériculteur"
+    ],
+    "Nounou": [
+      "Assistant maternel",
+      "Nourrice",
+      "Assmat"
+    ],
+    "Magicien": [
+      "Magicienne",
+      "Illusionniste"
+    ],
+    "Vigneron": [
+      "Vigneronne"
+    ],
+    "Ouvrier agricole": [
+      "Ouvrière agricole"
+    ]
+  },
+  "vetements": {
+    "Jean": [
+      "Jeans",
+      "Blue jean"
+    ],
+    "Pull": [
+      "Chandail",
+      "Tricot"
+    ],
+    "Débardeur": [
+      "Marcel",
+      "Débardeur à bretelles"
+    ],
+    "Imperméable": [
+      "Imper"
+    ],
+    "Trench": [
+      "Trench-coat"
+    ],
+    "Bob": [
+      "Chapeau bob"
+    ],
+    "Écharpe": [
+      "Cache-col"
+    ],
+    "Basket": [
+      "Sneaker",
+      "Espadrille de sport"
+    ],
+    "Bottine": [
+      "Boots"
+    ],
+    "Tong": [
+      "Tongue",
+      "Gougoune"
+    ],
+    "Soutien-gorge": [
+      "Soutif"
+    ],
+    "Maillot de bain": [
+      "Costume de bain"
+    ],
+    "Bikini": [
+      "Maillot de bain deux pièces",
+      "Maillot deux pièces"
+    ],
+    "Chemise de nuit": [
+      "Robe de nuit"
+    ],
+    "Jogging": [
+      "Pantalon de jogging",
+      "Bas de jogging"
+    ],
+    "Survêtement": [
+      "Survêt",
+      "Training"
+    ],
+    "Legging": [
+      "Leggings"
+    ],
+    "Combinaison": [
+      "Combi"
+    ],
+    "Top": [
+      "Haut"
+    ],
+    "Bretelles": [
+      "Bretelle"
+    ],
+    "Sari": [
+      "Saree"
+    ],
+    "Peignoir": [
+      "Peignoir de bain"
+    ],
+    "Capuche": [
+      "Capuchon"
+    ]
+  },
+  "voitures": {
+    "Renault": [
+      "Renault Sport",
+      "Renault Automobiles"
+    ],
+    "Dacia": [
+      "Automobile Dacia"
+    ],
+    "Bugatti": [
+      "Automobiles Bugatti",
+      "Bugatti Automobiles"
+    ],
+    "Aixam": [
+      "Aixam Mega"
+    ],
+    "Ligier": [
+      "Ligier Automobiles"
+    ],
+    "Panhard": [
+      "Panhard et Levassor"
+    ],
+    "Volkswagen": [
+      "Volkswagenwerk"
+    ],
+    "BMW": [
+      "Bayerische Motoren Werke"
+    ],
+    "Mercedes-Benz": [
+      "Merco",
+      "Mercedes AMG",
+      "Mercedes Maybach"
+    ],
+    "Smart": [
+      "Smart Automobile"
+    ],
+    "Alfa Romeo": [
+      "Alfa"
+    ],
+    "Lamborghini": [
+      "Lambo",
+      "Automobili Lamborghini"
+    ],
+    "Rolls-Royce": [
+      "Rolls",
+      "Rolls Royce Motor Cars"
+    ],
+    "Aston Martin": [
+      "Aston"
+    ],
+    "MG": [
+      "Morris Garages",
+      "MG Motor"
+    ],
+    "Rover": [
+      "Rover Company"
+    ],
+    "Saab": [
+      "Saab Automobile"
+    ],
+    "Lada": [
+      "AvtoVAZ",
+      "VAZ"
+    ],
+    "Tesla": [
+      "Tesla Motors"
+    ],
+    "Chevrolet": [
+      "Chevrolet Motor Company"
+    ],
+    "Dodge": [
+      "Dodge Brothers"
+    ],
+    "Cadillac": [
+      "Cadillac Motor Car Company"
+    ],
+    "Chrysler": [
+      "Chrysler Motors",
+      "Chrysler Corporation"
+    ],
+    "GMC": [
+      "General Motors Truck Company"
+    ],
+    "Buick": [
+      "Buick Motor Company"
+    ],
+    "Ram": [
+      "Ram Trucks"
+    ],
+    "Lucid": [
+      "Lucid Motors"
+    ],
+    "Nissan": [
+      "Nissan Motor",
+      "Nissan Motors"
+    ],
+    "Mitsubishi": [
+      "Mitsubishi Motors"
+    ],
+    "Hyundai": [
+      "Hyundai Motor",
+      "Hyundai Motor Company"
+    ],
+    "Kia": [
+      "Kia Motors"
+    ],
+    "BYD": [
+      "Build Your Dreams"
+    ],
+    "Chery": [
+      "Chery Automobile"
+    ],
+    "Xpeng": [
+      "Xiaopeng"
+    ],
+    "Great Wall": [
+      "Great Wall Motors",
+      "GWM"
+    ],
+    "Tata": [
+      "Tata Motors"
+    ],
+    "Mahindra": [
+      "Mahindra and Mahindra"
+    ],
+    "Lynk & Co": [
+      "Lynk and Co"
+    ],
+    "Daimler": [
+      "Daimler Motor Company"
+    ],
+    "DeLorean": [
+      "DMC",
+      "DeLorean Motor Company"
+    ]
+  },
+  "fromages": {
+    "Camembert": [
+      "Camembert de Normandie",
+      "Camembert normand",
+      "Camembert au lait cru"
+    ],
+    "Reblochon": [
+      "Reblochon de Savoie",
+      "Roblochon"
+    ],
+    "Tomme": [
+      "Tome"
+    ],
+    "Tomme de Savoie": [
+      "Tome de Savoie"
+    ],
+    "Sainte-Maure de Touraine": [
+      "Sainte Maure",
+      "Ste Maure",
+      "Ste Maure de Touraine"
+    ],
+    "Saint-Marcellin": [
+      "St Marcellin"
+    ],
+    "Saint-Nectaire": [
+      "St Nectaire",
+      "Saint Nectaire fermier"
+    ],
+    "Saint-Félicien": [
+      "St Félicien"
+    ],
+    "Saint-Paulin": [
+      "St Paulin"
+    ],
+    "Saint-Albray": [
+      "St Albray"
+    ],
+    "Saint Môret": [
+      "St Môret"
+    ],
+    "Mont d’Or": [
+      "Vacherin du Haut-Doubs",
+      "Mont d’or du Jura"
+    ],
+    "Maroilles": [
+      "Marolles"
+    ],
+    "Chèvre": [
+      "Chèvre frais",
+      "Bûche de chèvre",
+      "Buchette de chèvre"
+    ],
+    "Crottin de Chavignol": [
+      "Crottin",
+      "Chavignol"
+    ],
+    "Brocciu": [
+      "Broccio"
+    ],
+    "Ossau-Iraty": [
+      "Ossau",
+      "Iraty"
+    ],
+    "Munster": [
+      "Munster Géromé",
+      "Géromé"
+    ],
+    "Époisses": [
+      "Époisses de Bourgogne"
+    ],
+    "Abondance": [
+      "Tomme d’Abondance"
+    ],
+    "Parmesan": [
+      "Parmigiano"
+    ],
+    "Babybel": [
+      "Mini Babybel"
+    ],
+    "Bresse bleu": [
+      "Bleu de Bresse"
+    ],
+    "Boursin": [
+      "Boursin ail et fines herbes"
+    ],
+    "Valençay": [
+      "Pyramide de Valençay"
+    ],
+    "Bleu de Gex": [
+      "Bleu de Septmoncel",
+      "Bleu du Haut Jura"
+    ],
+    "Neufchâtel": [
+      "Cœur de Neufchâtel"
+    ],
+    "Emmental": [
+      "Emmentaler"
+    ],
+    "Coulommiers": [
+      "Brie de Coulommiers"
+    ],
+    "Cancoillotte": [
+      "Metton fondu"
+    ],
+    "Tête de moine": [
+      "Tête de moine suisse"
+    ],
+    "Feta": [
+      "Féta grecque"
+    ],
+    "Burrata": [
+      "Burratina"
+    ],
+    "Raclette": [
+      "Fromage à raclette"
+    ],
+    "La Vache qui rit": [
+      "Vache qui rit"
+    ]
+  },
+  "sports": {
+    "Football": [
+      "Football à onze",
+      "Football à 11"
+    ],
+    "Rugby": [
+      "Rugby à 15",
+      "Rugby à quinze",
+      "Rugby union"
+    ],
+    "Rugby à sept": [
+      "Rugby à 7",
+      "Rugby sevens"
+    ],
+    "Rugby à XIII": [
+      "Rugby à 13",
+      "Rugby à treize",
+      "Rugby league"
+    ],
+    "Natation synchronisée": [
+      "Natation artistique"
+    ],
+    "VTT": [
+      "Vélo tout terrain"
+    ],
+    "Jiu-jitsu": [
+      "Ju-jitsu",
+      "Jujutsu"
+    ],
+    "Lacrosse": [
+      "Crosse"
+    ],
+    "Paddle": [
+      "Stand up paddle",
+      "SUP"
+    ],
+    "Kitesurf": [
+      "Kiteboarding"
+    ],
+    "Planche à voile": [
+      "Windsurf"
+    ],
+    "Apnée": [
+      "Plongée en apnée"
+    ],
+    "Course à pied": [
+      "Jogging",
+      "Footing",
+      "Course"
+    ],
+    "Course automobile": [
+      "Sport automobile",
+      "Compétition automobile",
+      "Automobile"
+    ],
+    "Breakdance": [
+      "Breaking"
+    ],
+    "Boule lyonnaise": [
+      "Sport boules"
+    ],
+    "Basket-ball": [
+      "Basketball à 5"
+    ],
+    "MMA": [
+      "Arts martiaux mixtes",
+      "Free fight"
+    ],
+    "Ultimate": [
+      "Ultimate frisbee"
+    ],
+    "Plongée sous-marine": [
+      "Plongée bouteille"
+    ],
+    "Padel": [
+      "Padel tennis"
+    ],
+    "Kung-fu": [
+      "Wushu"
+    ],
+    "Snowboard": [
+      "Surf des neiges",
+      "Planche à neige"
+    ],
+    "Lancer de poids": [
+      "Lancer du poids"
+    ],
+    "Lancer de marteau": [
+      "Lancer du marteau"
+    ],
+    "Lancer de javelot": [
+      "Lancer du javelot"
+    ],
+    "Lancer de disque": [
+      "Lancer du disque"
+    ],
+    "Saut à la perche": [
+      "Perche"
+    ],
+    "Skateboard": [
+      "Planche à roulettes"
+    ],
+    "Formule 1": [
+      "Formule un"
+    ],
+    "Luge": [
+      "Luge de course"
+    ],
+    "Parachutisme": [
+      "Saut en parachute"
+    ],
+    "Ski alpin": [
+      "Ski de piste"
+    ],
+    "Hockey sur gazon": [
+      "Hockey sur herbe"
+    ],
+    "Futsal": [
+      "Football en salle",
+      "Foot en salle"
+    ],
+    "Sprint": [
+      "Course de vitesse"
+    ]
+  },
+  "instruments": {
+    "Thérémine": [
+      "Theremin"
+    ],
+    "Oud": [
+      "Luth arabe"
+    ],
+    "Alto": [
+      "Violon alto"
+    ],
+    "Tambourin": [
+      "Tambour de basque",
+      "Tambour basque"
+    ],
+    "Piccolo": [
+      "Flûte piccolo"
+    ],
+    "Cor d’harmonie": [
+      "Cor français",
+      "Cor à pistons",
+      "Cor d’orchestre"
+    ],
+    "Kalimba": [
+      "Piano à pouces"
+    ],
+    "Bongo": [
+      "Bongos"
+    ],
+    "Djembé": [
+      "Jembé"
+    ],
+    "Maracas": [
+      "Maraca"
+    ],
+    "Guitare acoustique": [
+      "Guitare sèche"
+    ],
+    "Ukulélé": [
+      "Youkoulélé"
+    ],
+    "Guitare électrique": [
+      "Guitare élec"
+    ],
+    "Kazoo": [
+      "Kazu"
+    ],
+    "Vibraphone": [
+      "Vibra"
+    ],
+    "Biniou": [
+      "Binioù breton"
+    ],
+    "Flûte de Pan": [
+      "Flûte à tubes"
+    ]
+  },
+  "jeux": {
+    "Les Aventuriers du rail": [
+      "Ticket to Ride",
+      "Aventuriers du rail",
+      "Zug um Zug"
+    ],
+    "Catan": [
+      "Catane",
+      "Colons de Catane",
+      "Les Colons de Catan"
+    ],
+    "Puissance 4": [
+      "Connect Four",
+      "Connect 4"
+    ],
+    "Cluedo": [
+      "Clue"
+    ],
+    "7 Wonders Duel": [
+      "Seven Wonders Duel"
+    ],
+    "Trivial Pursuit": [
+      "Trivial",
+      "Poursuite triviale"
+    ],
+    "Dobble": [
+      "Spot It"
+    ],
+    "Échecs": [
+      "Jeu d’échecs",
+      "Chess"
+    ],
+    "Dames": [
+      "Jeu de dames"
+    ],
+    "Jeu de l’oie": [
+      "Jeu d’oie"
+    ],
+    "Destins": [
+      "Le jeu de la vie",
+      "Destins le jeu de la vie",
+      "The game of life"
+    ],
+    "Petits chevaux": [
+      "Petits dadas",
+      "Les petits chevaux",
+      "Le jeu des petits chevaux"
+    ],
+    "Docteur Maboul": [
+      "Dr Maboul"
+    ],
+    "6 qui prend": [
+      "Six qui prend"
+    ],
+    "Kems": [
+      "Kemps",
+      "Quems"
+    ],
+    "Président": [
+      "Président trou du cul",
+      "TDC"
+    ],
+    "Mah-jong": [
+      "Mahjongg"
+    ],
+    "Petit Bac": [
+      "Baccalauréat"
+    ],
+    "Labyrinthe": [
+      "Le labyrinthe magique"
+    ],
+    "Yam’s": [
+      "Yatzy",
+      "Yahtzy"
+    ],
+    "Bataille navale": [
+      "Battleship",
+      "Combat naval",
+      "Touché et coulé"
+    ],
+    "Tarot": [
+      "Tarot français"
+    ],
+    "Blanc-manger Coco": [
+      "BMC",
+      "Blanc Manger"
+    ],
+    "Sea Salt and Paper": [
+      "Sea Salt Paper"
+    ],
+    "Pandemic": [
+      "Pandémie"
+    ],
+    "Les Loups-Garous de Thiercelieux": [
+      "Loups Garous de Thiercelieux",
+      "Loup garou de Thiercelieux"
+    ],
+    "Mille Bornes": [
+      "Jeu des 1000 bornes"
+    ],
+    "Jeu des 7 familles": [
+      "Jeu des sept familles",
+      "Les sept familles",
+      "Les 7 familles"
+    ],
+    "Bataille": [
+      "Jeu de bataille"
+    ],
+    "Top Ten": [
+      "Top 10"
+    ]
+  },
+  "pates": {
+    "Spaghetti": [
+      "Spaghetto",
+      "Spaghettis"
+    ],
+    "Penne": [
+      "Penna",
+      "Pennes"
+    ],
+    "Fusilli": [
+      "Fusillo",
+      "Fusilis"
+    ],
+    "Coquillettes": [
+      "Coquillette"
+    ],
+    "Tagliatelles": [
+      "Tagliatella",
+      "Tagliatelle"
+    ],
+    "Farfalle": [
+      "Farfalla",
+      "Papillon",
+      "Nœuds papillon"
+    ],
+    "Macaroni": [
+      "Maccheroni",
+      "Maccherone"
+    ],
+    "Rigatoni": [
+      "Rigatone"
+    ],
+    "Ravioli": [
+      "Raviolo",
+      "Raviolis"
+    ],
+    "Tortellini": [
+      "Tortellino"
+    ],
+    "Lasagnes": [
+      "Lasagna",
+      "Lasagne"
+    ],
+    "Cannelloni": [
+      "Cannellone"
+    ],
+    "Linguine": [
+      "Linguini",
+      "Linguina"
+    ],
+    "Fettuccine": [
+      "Fettuccini",
+      "Fettuccina"
+    ],
+    "Pappardelle": [
+      "Pappardella"
+    ],
+    "Orecchiette": [
+      "Orecchietta",
+      "Petites oreilles",
+      "Oreillettes"
+    ],
+    "Conchiglie": [
+      "Conchiglia",
+      "Coquillages",
+      "Coquillage",
+      "Coquilles"
+    ],
+    "Conchiglioni": [
+      "Conchiglione"
+    ],
+    "Bucatini": [
+      "Bucatino",
+      "Perciatelli"
+    ],
+    "Capellini": [
+      "Capellino",
+      "Capelli d’angelo",
+      "Cheveu d’ange"
+    ],
+    "Tortelloni": [
+      "Tortellone"
+    ],
+    "Orzo": [
+      "Grains de riz",
+      "Langues d’oiseau",
+      "Langue d’oiseau",
+      "Risetti"
+    ],
+    "Penne rigate": [
+      "Penne striées"
+    ],
+    "Paccheri": [
+      "Pacchero",
+      "Schiaffoni"
+    ],
+    "Casarecce": [
+      "Caserecce"
+    ],
+    "Cavatappi": [
+      "Cellentani",
+      "Tire-bouchons",
+      "Tire-bouchon"
+    ],
+    "Gnocchi": [
+      "Gnocco",
+      "Gnocchis"
+    ],
+    "Vermicelles": [
+      "Vermicelle",
+      "Vermicelli"
+    ],
+    "Ziti": [
+      "Zite"
+    ],
+    "Mafaldine": [
+      "Reginette",
+      "Mafalde"
+    ],
+    "Fregola": [
+      "Fregula",
+      "Fregola sarda"
+    ],
+    "Anelli": [
+      "Anneaux",
+      "Anneau"
+    ],
+    "Stelline": [
+      "Stelle",
+      "Étoiles",
+      "Étoile",
+      "Étoilettes"
+    ],
+    "Radiatori": [
+      "Radiateurs",
+      "Radiateur"
+    ],
+    "Pâtes alphabet": [
+      "Alphabet",
+      "Lettres",
+      "Lettres de l’alphabet",
+      "Alfabeto"
+    ],
+    "Torsades": [
+      "Torsade",
+      "Eliche",
+      "Hélices"
+    ],
+    "Coudes": [
+      "Coude",
+      "Gomiti"
+    ],
+    "Tagliolini": [
+      "Taglierini",
+      "Tajarin"
+    ],
+    "Trofie": [
+      "Trofiette"
+    ]
+  }
+}

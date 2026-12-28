@@ -1,6 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {DatabaseSync} from 'node:sqlite'
+import {rate} from '../game/rarity.ts'
+import {bonus, valueOf} from '../game/themes.ts'
+import {commitRoom,prepareAnswer,closeCounts} from '../game/history.ts'
+import extra from '../game/data/ajouts.json' with {type:'json'}
 import {cast,castIndex} from '../game/cast.ts'
 import {admit,create,apply,view,refresh} from '../game/engine.ts'
 import {themes} from '../game/themes.ts'
@@ -124,7 +129,8 @@ test('bonus décroissant, chronos individuels, bilan et cumul',()=>{
  for(const i of [1,0])ten.forEach((v,k)=>assert.equal(act(i,'answer',v,(k+1)*(i?1000:2000)).kind,'ok',v))
  assert.equal(r.phase,'results')
  const out=view(r,players[0],r.stop,4)
- assert.deepEqual(out.players.map(p=>p.points),[145,150])
+ assert.deepEqual(out.players.map(p=>p.points),[116,151])
+ assert.deepEqual(out.players.map(p=>p.total.rarityPoints),[1,1])
  assert.deepEqual(out.players.map(p=>p.elapsed/p.count),[2000,1000])
  assert.equal(out.players[1].answers.length,10)
  assert.equal(players[1].total.wins,1)
@@ -133,7 +139,7 @@ test('bonus décroissant, chronos individuels, bilan et cumul',()=>{
  assert.notEqual(r.topic,'femmes')
  act(0,'quit');act(1,'quit')
  assert.equal(players[1].total.rounds,2)
- assert.equal(players[1].total.score,150)
+ assert.equal(players[1].total.score,151)
 })
 test('le premier à finir peut demander de passer puis retirer son vote',()=>{
  const {act,r,players}=salon()
@@ -175,6 +181,88 @@ test('arrivée tardive, déconnexion, transfert de la main et manche suivante',(
  act(1,'start','',47500)
  assert.equal(late.status,'playing')
  assert.equal(r.players.length,2)
+})
+test('base élargie, accords des locutions et variantes canoniques',()=>{
+ const size=bank=>Object.values(bank).reduce((n,v)=>n+v.split('|').length,0)
+ assert.ok(size(extra)>75000)
+ for(const [id,value,canonical] of [
+  ['fruits','dES Fruits du Dragon','Fruit du dragon'],['fruits','pitahaya','Fruit du dragon'],
+  ['fruits','des fraises des bois','Fraise des bois'],['fruits','nashi','Nashi'],['fruits','pomme de pin',undefined],
+  ['mammiferes','poulain','Cheval'],['legumes','les haricots verts','Haricot vert'],
+  ['arbres','gingko','Ginkgo'],['pates','bavette','Bavette'],['jeux','Top 10','Top Ten'],
+  ['jeux','le ticket to ride','Les Aventuriers du rail'],['metiers','sapeuse pompière','Pompier'],
+  ['metiers','archéologue','Archéologue'],['metiers','développeuses','Développeur'],
+  ['pays','Netherlands','Pays-Bas'],['hommes','napoléon','Napoléon Bonaparte'],
+  ['femmes','Marie Antoinette','Marie-Antoinette'],['femmes','Marie Gouze','Olympe de Gouges'],
+  ['chanson','Julien Mari','Jul'],['foot','Grizou','Antoine Griezmann'],['cinema','The Rock','Dwayne Johnson']
+ ])assert.equal(lookup(id,value),canonical,id+' '+value)
+})
+test('fréquences et estimation donnent quatre niveaux, le premier à dix reste devant',()=>{
+ assert.deepEqual(['Pomme','Mirabelle','Griotte','Ramboutan'].map(word=>valueOf(rate('fruits',word))),[10,11,12,13])
+ assert.equal(rate('fruits','Ramboutan',60,90).tier,0)
+ assert.equal(rate('fruits','Banane',1,250).tier,3)
+ assert.equal(rate('villes','Paris').tier,0)
+ assert.ok(bonus(1)+100>bonus(2)+130)
+ for(let i=2;i<=8;i++)assert.ok(bonus(i-1)>bonus(i))
+})
+test('même valeur pour tous, aucun mot ni historique adverse divulgué avant le bilan',()=>{
+ const {act,r,players}=salon()
+ act(0,'choose','fruits');act(0,'start')
+ const match='Ramboutan'
+ act(0,'answer',match)
+ const hidden=view(r,players[1],r.start+500,3)
+ assert.deepEqual(hidden.ratings,[])
+ assert.equal(hidden.players[0].points,13)
+ apply(r,players[1],{action:'answer',value:match,round:1},r.start+650,{match,previous:7,plays:7})
+ assert.equal(r.ratings.length,1)
+ act(0,'quit');act(1,'quit')
+ assert.deepEqual(view(r,players[0],r.stop,4).players.map(p=>p.points),[13,13])
+ act(0,'start')
+ assert.deepEqual(r.ratings,[])
+ assert.equal(players[1].total.rarityPoints,3)
+})
+test('les salons déjà ouverts gardent leur ancien barème jusqu’à la manche suivante',()=>{
+ const {r,players,act}=salon()
+ act(0,'choose','femmes');act(0,'start');delete r.ratings
+ for(const i of [1,0])for(const answer of ten)act(i,'answer',answer)
+ assert.deepEqual(players.map(p=>p.total.score),[145,150])
+ act(0,'start')
+ assert.deepEqual(r.ratings,[])
+})
+test('écritures SQLite atomiques, concurrence, persistance par thème et compteur final',async()=>{
+ const sql=new DatabaseSync(':memory:')
+ try{
+   for(const file of ['0000_lonely_mandrill.sql','0001_stale_skin.sql'])sql.exec(readFileSync(new URL('../drizzle/'+file,import.meta.url),'utf8'))
+   const db={
+     prepare(query){
+       const stmt=sql.prepare(query)
+       return {bind:(...args)=>({run:()=>({meta:stmt.run(...args)}),all:()=>({results:stmt.all(...args)})})}
+     },
+     batch(stmts){
+       sql.exec('BEGIN')
+       try{ const out=stmts.map(stmt=>stmt.run());sql.exec('COMMIT');return out }
+       catch(err){sql.exec('ROLLBACK');throw err}
+     }
+   }
+   const {r,act}=salon()
+   act(0,'choose','fruits');act(0,'start')
+   sql.prepare("INSERT INTO rooms VALUES(?,1,100,'{}')").run(r.code)
+   const query={action:'answer',value:'pitaya'}
+   const prepared=await prepareAnswer(db,r,query)
+   assert.deepEqual(prepared,{match:'Fruit du dragon',plays:0,previous:0})
+   const name=prepared.match
+   assert.equal(await commitRoom(db,r,1,100,'{}',name,true),true)
+   assert.equal(await commitRoom(db,r,1,100,'{}',name,true),false)
+   assert.equal(await commitRoom(db,r,2,100,'{}','Pomme',false),true)
+   assert.deepEqual(await prepareAnswer(db,r,{...query,value:'pitahaya'}),{match:name,previous:1,plays:1})
+   assert.equal((await prepareAnswer(db,{...r,topic:'couleurs'},{...query,value:'orange'})).plays,0)
+   r.ratings=[rate('fruits',name),rate('fruits','Pomme')]
+   await closeCounts(db,r,name)
+   assert.deepEqual(r.ratings.map(a=>a.total),[2,1])
+   sql.exec("CREATE TRIGGER reject_update BEFORE UPDATE ON rooms BEGIN SELECT RAISE(ABORT,'forced'); END")
+   await assert.rejects(commitRoom(db,r,3,200,'{}',name,true),/forced/)
+   assert.equal(sql.prepare("SELECT uses FROM answer_counts WHERE answer=?").get(name).uses,1)
+ }finally{sql.close()}
 })
 test('tirage aléatoire sans répétition avant épuisement',()=>{
  const {act,r,players}=salon(1)

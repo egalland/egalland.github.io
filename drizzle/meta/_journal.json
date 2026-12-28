@@ -8,6 +8,13 @@
       "when": 1798396966280,
       "tag": "0000_lonely_mandrill",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798454811532,
+      "tag": "0001_stale_skin",
+      "breakpoints": true
     }
   ]
 }

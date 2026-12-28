@@ -1,0 +1,50 @@
+[data-tier="0"]{--tone:#bcf9be;--wash:#2a504e}
+[data-tier="1"]{--tone:#8decff;--wash:#25476b}
+[data-tier="2"]{--tone:#ffc2ff;--wash:#693979}
+[data-tier="3"]{--tone:#ffdf78;--wash:#6a4223}
+.scale{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.scale span,.extraPoints,.slots .filled em,.breakdown strong{
+  color:var(--tone);background:var(--wash);font-weight:600;border-radius:9px;font-size:.94rem;padding:4px 8px
+}
+.scale span b{font-size:.94rem;margin-left:4px}
+.extraPoints{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffe799;background:#281540;padding:10px;text-align:center}
+.slots .filled{border-color:color-mix(in srgb,var(--tone) 55%,#381f57);background:#281647;gap:8px;min-width:0}
+.slots .filled b{min-width:0;font-weight:550;overflow-wrap:anywhere}
+.slots .filled em{font-style:normal;flex:none;margin-left:auto;white-space:nowrap;line-height:1.13}
+.slots .filled[data-tier="3"]{background:linear-gradient(100deg,#503146,#35203b);border-color:#ffdb73}
+.roundWords{background:#25123e;border-radius:18px;padding:17px}
+.roundWords .eyebrow{justify-content:center;color:#ffdd6c}
+.roundWords .note{margin:8px auto 15px;max-width:510px}
+.breakdown{list-style:none;padding:0;display:grid;gap:6px;margin:10px 0 0}
+.breakdown li{
+  display:grid;grid-template-columns:minmax(0,1fr) auto 49px;align-items:center;gap:14px;
+  padding:8px 11px 8px 14px;background:#ffffff0b;border-radius:11px;text-align:left;border-left:3px solid var(--tone)
+}
+.breakdown b{font-size:1.04rem;overflow-wrap:anywhere;line-height:1.14;display:block}
+.breakdown small{display:block;color:#dac4f3;font-weight:500;line-height:1.25;font-size:.86rem;margin-top:3px}
+.breakdown .level{color:var(--tone);text-align:right;font-size:.96rem;font-weight:600;line-height:1.1}
+.breakdown strong{text-align:center;font-size:1.03rem}
+@media(max-width:402px){
+ .inner:has(.results) .top{padding:10px 8px}
+ .inner:has(.results) .roomId{gap:4px;font-size:.86rem}
+ .inner:has(.results) .roomId .small{width:63px}
+ .inner:has(.results) .top nav{gap:4px}
+}
+@media(max-width:350px){
+ .inner:has(.results) .roomId .small{display:none}
+}
+@media(max-width:740px){
+ .results .tabs{gap:2px;padding:4px}
+ .results .tabs button{padding:8px 5px;font-size:.91rem;line-height:1.12}
+ .roundWords{padding:12px 8px}
+ .results .detailBody{padding:6px 6px 10px}
+ .breakdown li{padding:8px;gap:7px;grid-template-columns:minmax(0,1fr) auto 36px}
+ .breakdown strong{padding:5px 2px;font-size:.94rem}
+ .breakdown .level{font-size:.84rem;max-width:72px}
+ .breakdown small{font-size:.79rem}
+ .breakdown b{font-size:.98rem}
+ .slots .filled{padding:6px;gap:4px}
+ .slots .filled em{font-size:.86rem;padding:4px;background:none}
+ .slots .filled span{display:none}
+ .scale span{padding:5px 7px;font-size:.87rem}
+}

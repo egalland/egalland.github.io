@@ -6,8 +6,9 @@ import { Brand } from './Art'
 import { Podium, CharacterButton, Gallery } from './Characters'
 import { cast, castIndex } from '../game/cast.ts'
 import './characters.css'
+import './rarity.css'
 import { Lobby, Modal, Results, Rules, Scoreboard, Statistics, Topics, time, mean, type Send } from './Widgets'
-import { emptyTotals, GOAL, theme, bonus, type Action, type Feedback, type Participant, type View, type Reply, type Totals } from '../game/themes.ts'
+import { emptyTotals, GOAL, theme, valueOf, rarities, type Action, type Feedback, type Participant, type View, type Reply, type Totals } from '../game/themes.ts'
 
 type Session={code:string,token:string}
 type Dialog='rules'|'stats'|'quit'|'leave'|'topics'|'gallery'|null
@@ -23,6 +24,7 @@ function record(room:View){
   if(!me||me.status==='waiting'||rounds.includes(key))return stats
   stats.rounds++
   stats.score+=me.points
+  stats.rarityPoints=(stats.rarityPoints??0)+room.ratings.reduce((n,a)=>n+(me.answers.includes(a.answer)?a.tier:0),0)
   stats.valid+=me.count
   stats.attempts+=me.attempts
   stats.ms+=me.elapsed
@@ -260,11 +262,18 @@ function Play({room,me,send,busy,feedback,clock,quit}:{room:View,me:Participant,
     {starting?<div className="countdown"><span>À vos claviers !</span><strong>{Math.min(3,Math.ceil((room.start-clock)/1000))}</strong></div>:<>
     {active?<><form className="answer" onSubmit={answer}><input aria-label="Ta réponse" ref={field} placeholder="Écris ta réponse…" value={word} autoCorrect="off" autoComplete="off" spellCheck={false} maxLength={90} onChange={e=>setWord(e.target.value)}/><button type="submit" className="btn green" aria-label="Valider" disabled={busy}><Check strokeWidth={3}/></button></form>
     <div className={'feedback '+(feedback?.kind??'')} aria-live="polite">{feedback?.message??'Valide avec Entrée ou le bouton vert.'}</div></>:
-    <div className="done">{me.rank?<><Trophy/> {me.rank===1?'Premier !':me.rank+'e place !'} +{bonus(me.rank)} pts de bonus</>:spectator?'Tu pourras jouer dès la prochaine manche.':me.status==='gaveup'?'Tu as abandonné cette manche.':'Ta manche est terminée.'}
+    <div className="done">{me.rank?<><Trophy/> {me.rank===1?'Premier !':me.rank+'e place !'} +{me.speed} pts de bonus</>:spectator?'Tu pourras jouer dès la prochaine manche.':me.status==='gaveup'?'Tu as abandonné cette manche.':'Ta manche est terminée.'}
      {!spectator&&<small>{me.points} points · {mean(me.elapsed,me.count)} par réponse</small>}</div>}
     {!spectator&&<>
       <div className="myCount"><span>Tes réponses</span><strong>{me.count} / {GOAL}</strong></div>
-      <ol className="slots">{Array.from({length:GOAL},(_,i)=><li className={me.answers[i]?'filled':''} key={i}><span>{i+1}</span>{me.answers[i]??''}{me.answers[i]&&<Check size={17}/>}</li>)}</ol>
+      <ol className="slots">{Array.from({length:GOAL},(_,i)=>{
+        const answer=me.answers[i]
+        const rating=room.ratings.find(a=>a.answer===answer)
+        const hint=rating?rarities[rating.tier]+(rating.previous===0?' · estimation':' · déjà donnée '+rating.previous+' fois'):''
+        return <li className={answer?'filled':''} key={i} data-tier={rating?.tier} title={hint}>
+          <span>{i+1}</span>{answer&&<><b>{answer}</b><em aria-label={hint+' +'+valueOf(rating)+' points'}>+{valueOf(rating)}</em></>}
+        </li>
+      })}</ol>
     </>}
     {room.votes>0&&<div className="voteNotice">{room.players.filter(p=>p.vote&&p.connected).map(p=>p.name).join(', ')} {room.votes===1?'veut':'veulent'} passer. {room.needed-room.votes} vote{room.needed-room.votes>1?'s':''} de plus pour finir.</div>}
     {!spectator&&<div className="playActions">{active&&<button className="textBtn" onClick={quit}><Flag size={17}/>Abandonner</button>}
