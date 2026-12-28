@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react'
 import { Check, X, Trophy, Clock, Target, Flag, Zap, Swords, Search, Shuffle, ChevronDown, Crown, UsersRound, ListChecks, Award, Copy, Link2, Timer, LayoutGrid, Gem } from 'lucide-react'
 import { Alien, DisplayName } from './Characters'
+import { gameLink } from '../game/addresses.ts'
 import {resultPose,time} from '../game/show.ts'
 import type {Show} from './useShow'
 import {Verdict} from './Show'
@@ -85,7 +86,7 @@ export function Lobby({room,pick,send,busy,pickCharacter}:{room:View,pick:()=>vo
  const [copied,setCopy]=useState('')
  const [fallback,setFallback]=useState('')
  async function copy(what:string){
-   const value=what==='code'?room.code:location.origin+'/?salon='+room.code
+   const value=what==='code'?room.code:gameLink(location.href,room.code)
    try{await navigator.clipboard.writeText(value);setCopy(what);setTimeout(()=>setCopy(''),1900)}
    catch{setFallback(value)}
  }

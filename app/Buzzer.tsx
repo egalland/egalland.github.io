@@ -69,14 +69,14 @@ export function ReadyDesk({avatars}:{avatars:number[]}){
     if(ids.includes(','))files.push('up-rose','down-rose')
     const art=files.map(id=>{
       const image=new Image()
-      image.src='/buzzer/'+id+'.webp'
+      image.src='./buzzer/'+id+'.webp'
       return image
     })
     if(ids.split(',').length===2&&!(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData){
       for(const id of ids.split(',')){
         const pic=new Image()
         pic.fetchPriority='low'
-        pic.src='/cast/watch/'+id+'/'+(window.matchMedia('(min-width: 941px)').matches?'close':'e')+'.webp'
+        pic.src='./cast/watch/'+id+'/'+(window.matchMedia('(min-width: 941px)').matches?'close':'e')+'.webp'
         art.push(pic)
       }
     }
@@ -102,13 +102,13 @@ export const Buzzer=memo(function Buzzer(props:Props){
       {props.watch&&!frame&&<Watch key={props.watch.key} id={actor.id} view={props.watch}/>}
       <div className="switchHousing" aria-hidden="true">
         {['up-'+color,'down-'+color,...lights].map(id=>
-          <img alt="" key={id} src={'/buzzer/'+id+'.webp'} data-visible={src===id||undefined}
+          <img alt="" key={id} src={'./buzzer/'+id+'.webp'} data-visible={src===id||undefined}
             width="840" height="464" draggable={false} decoding="sync"/>
         )}
         {light&&<div className="bloom" key={key}/>}
       </div>
       <div className="forearm" data-back={behind||undefined} aria-hidden="true">
-        <span><img src={'/buzzer/'+actor.id+'.webp'} width="4096" height="256" alt="" draggable={false}
+        <span><img src={'./buzzer/'+actor.id+'.webp'} width="4096" height="256" alt="" draggable={false}
           decoding="sync" style={{'--cell':Math.max(0,frame-1)} as CSSProperties}/></span>
       </div>
     </div>

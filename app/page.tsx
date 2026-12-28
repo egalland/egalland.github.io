@@ -6,6 +6,7 @@ import { Brand } from './Art'
 import { Podium, CharacterButton, Gallery, PrepareCast } from './Characters'
 import { cast, castIndex } from '../game/cast.ts'
 import { NAME_LIMIT, nickname } from '../game/nickname.ts'
+import { gameLink, roomEndpoint } from '../game/addresses.ts'
 import './characters.css'
 import './rarity.css'
 import './show.css'
@@ -78,7 +79,8 @@ export default function Game(){
     setCode('')
     setError('')
     setTaken([]);setRetryJoin(false)
-    try{sessionStorage.removeItem('gr-seat');history.replaceState(null,'','/')}catch{}
+    try{sessionStorage.removeItem('gr-seat')}catch{}
+    try{history.replaceState(null,'',gameLink(location.href))}catch{}
  },[receive])
  const transmit=useCallback(async (action:Action,data:Record<string,unknown>={})=>{
    const poll=action==='poll'
@@ -89,7 +91,11 @@ export default function Game(){
    else {locked.current=true;setBusy(true);setError('')}
    const t=Date.now()
    try{
-    const res=await fetch('/api/room',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({...seat,round:latest.current?.round,action,...data}),signal:AbortSignal.timeout(10500)})
+    const res=await fetch(roomEndpoint(location.origin),{
+      method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',redirect:'error',
+      cache:'no-store',body:JSON.stringify({...seat,round:latest.current?.round,action,...data}),
+      signal:AbortSignal.timeout(10500)
+    })
     const result:Reply=await res.json()
     if(seat!==session.current)return false
     if(!res.ok||result.error){
@@ -117,8 +123,8 @@ export default function Game(){
       try{
         sessionStorage.setItem('gr-seat',JSON.stringify(session.current))
         localStorage.setItem('gr-name',r.players.find(p=>p.id===r.me)!.name)
-        history.replaceState(null,'','/?salon='+r.code)
       }catch{}
+      try{history.replaceState(null,'',gameLink(location.href,r.code))}catch{}
     }
     if(!latest.current||r.version>=latest.current.version){
       const same=r.round===latest.current?.round&&r.phase===latest.current.phase
@@ -250,7 +256,7 @@ export default function Game(){
       <CharacterButton index={avatar} open={pickCharacter} disabled={busy}/>
       {error&&!modal&&<div className="err" role="alert" id="entry-error">{error}</div>}
       <button className="btn green" disabled={busy} type="submit">{joining?<DoorOpen/>:<Plus strokeWidth={3.5}/>} {busy?'Connexion…':joining?'Rejoindre le salon':'Créer un salon'}</button>
-      {joining?<button className="back" type="button" onClick={()=>{setJoining(false);setError('');history.replaceState(null,'','/')}}>Retour à l’accueil</button>:
+      {joining?<button className="back" type="button" disabled={busy} onClick={home}>Retour à l’accueil</button>:
       <button className="btn violet" type="button" disabled={busy} onClick={()=>{setJoining(true);setError('');setTimeout(()=>(name.trim()?codeInput:nameInput).current?.focus(),20)}}><UsersRound/> Rejoindre un salon</button>}
     </form>
   </div>}

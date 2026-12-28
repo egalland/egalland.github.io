@@ -4,7 +4,7 @@ import {memo, useEffect, useRef} from 'react'
 // Le faisceau suit la lentille, y compris pendant les changements de plan.
 function Projector({pink=false,side=false}:{pink?:boolean,side?:boolean}){
   const image=useRef<HTMLImageElement>(null)
-  const still=pink?'/studio/pink.webp':'/studio/cyan.webp'
+  const still=pink?'./studio/pink.webp':'./studio/cyan.webp'
   useEffect(()=>{
     const node=image.current
     if(!node||(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)return
@@ -32,7 +32,7 @@ function Projector({pink=false,side=false}:{pink?:boolean,side?:boolean}){
     }
   },[still])
   return <div className={'rig '+(pink?'hot':'cool')+(side?' wing':'')}>
-    <img className="yoke" width="384" height="384" alt="" src="/studio/support.webp"/>
+    <img className="yoke" width="384" height="384" alt="" src="./studio/support.webp"/>
     <div className="pivot">
       <div className="barrel"><img ref={image} width="512" height="512" alt="" src={still}/></div>
       <div className="lightPath"><i/></div>
@@ -44,7 +44,7 @@ function Projector({pink=false,side=false}:{pink?:boolean,side?:boolean}){
 function Audience({east=false}:{east?:boolean}){
   return <div className={'frontRow'+(east?' east':'')}>
     {(east?['b','a','b','a']:['a','b','a','b']).map((model,i)=>
-      <img key={i} alt="" width="264" height="264" src={'/studio/fan-'+model+'.webp'} fetchPriority="low"/>
+      <img key={i} alt="" width="264" height="264" src={'./studio/fan-'+model+'.webp'} fetchPriority="low"/>
     )}
   </div>
 }
@@ -57,8 +57,8 @@ const dust=Array.from({length:34},(_,i)=>({
 export const Stage=memo(function Stage({show}:{show:boolean}){
   return <div className={'stage-bg'+(!show?' dim':'')} aria-hidden="true">
     <picture>
-      <source media="(orientation: portrait)" srcSet="/studio/vertical.webp"/>
-      <img width="2560" height="1440" src="/studio/arena.webp" alt="" fetchPriority="high"/>
+      <source media="(orientation: portrait)" srcSet="./studio/vertical.webp"/>
+      <img width="2560" height="1440" src="./studio/arena.webp" alt="" fetchPriority="high"/>
     </picture>
     <div className="skyDust">{dust.map((style,i)=><i key={i} style={style}/>)}</div>
     <Projector/><Projector pink/><Projector side/><Projector pink side/>

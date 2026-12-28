@@ -4,7 +4,7 @@ import {cast} from '../game/cast.ts'
 import {contactMs} from '../game/buzzer.ts'
 
 const conserve=()=>(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
-const url=(id:string,view:Gaze)=>'/cast/watch/'+id+'/'+(view.close?'close':view.axis)+'.webp'
+const url=(id:string,view:Gaze)=>'./cast/watch/'+id+'/'+(view.close?'close':view.axis)+'.webp'
 
 // Le plateau change de grille à l'ouverture du clavier. Les mesures sont
 // prises sur les pupitres fixes, jamais sur une partie animée du visage.

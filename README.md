@@ -2,6 +2,10 @@
 
 Jeu de culture générale en français, sur un plateau télé extraterrestre. Un salon accueille de deux à huit amis. Une personne seule peut lancer une manche d’entraînement.
 
+[Jouer sur GitHub Pages](https://egalland.github.io/games/greenroom/) · [Jouer sur le site d’origine](https://green-room.emmanuel-galland117.chatgpt.site/)
+
+Les deux adresses partagent les mêmes salons, le classement des manches et les compteurs de rareté. Tu peux créer un salon sur l’une et le rejoindre depuis l’autre avec son code. Le lien copié reste sur l’adresse du jeu où tu l’as créé. Le pseudo mémorisé, l’alien, le son et les statistiques personnelles sont propres à chaque site sur cet appareil.
+
 ## Jouer
 
 1. Saisis ton pseudo, ouvre « Changer » pour choisir parmi douze aliens et crée ou rejoins un salon. Ton pseudo apparaît sur le pupitre. Chaque joueur a son propre pseudo et son propre personnage.
@@ -48,6 +52,16 @@ Le fichier `game/rarity.ts` donne une estimation de départ fondée sur une sél
 
 ## Développement
 
+### Version GitHub Pages
+
+La commande `node tools/pages/build.mjs` produit le site statique dans `out/games/greenroom/` après `npm ci` sous Node.js 24. Le dossier contient le client React du jeu, ses styles, ses polices, les animations et les sons. La publication sur [le portfolio](https://github.com/egalland/egalland.github.io) conserve le chemin `games/greenroom/`. Pour une mise à jour, reconstruire le dossier depuis le dépôt du jeu et remplacer les fichiers du client dans ce seul répertoire.
+
+Depuis `https://egalland.github.io`, le jeu contacte `https://green-room.emmanuel-galland117.chatgpt.site/api/room` sans cookie intersite. Le serveur accepte les requêtes JSON du portfolio et répond aux prérequêtes CORS sur cette route. Les autres installations utilisent leur route locale `/api/room`. Les jetons des joueurs restent dans le stockage de session de leur onglet et dans les échanges avec l’API. Les liens ne contiennent que le code du salon.
+
+Les règles, les listes de réponses et la base D1 restent côté serveur. Un changement d’interface demande une nouvelle compilation du client Pages. Une modification des seules listes ne nécessite qu’une mise à jour du serveur. L’adresse d’origine reste disponible pour les anciennes invitations.
+
+### Serveur et développement local
+
 Utiliser Node.js 24 et npm. L’interface React tourne avec Vinext. Le serveur utilise un Worker et une base D1. Aucune clé de service externe n’est nécessaire en local. Exécuter ces commandes depuis la racine du dépôt.
 
 ```sh
@@ -61,7 +75,7 @@ npm run dev
 Appliquer chaque migration une seule fois, dans cet ordre. Sur une base existante, exécuter uniquement les migrations manquantes. Pour rejouer les contrôles du moteur et de la validation, utiliser les commandes suivantes.
 
 ```sh
-node --test tests/game.test.mjs
+node --test tests/game.test.mjs tests/hosting.test.mjs
 node node_modules/typescript/bin/tsc --noEmit
 ```
 

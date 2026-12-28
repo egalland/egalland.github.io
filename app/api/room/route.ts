@@ -3,19 +3,21 @@ import { admit, apply, create, refresh, RuleError, view } from '../../../game/en
 import { prepareAnswer, closeCounts, commitRoom } from '../../../game/history.ts'
 import type { Command, Room } from '../../../game/engine.ts'
 import type { Reply } from '../../../game/themes.ts'
+import { acceptsRoomPost, roomHeaders, roomPreflight } from '../../../game/roomAccess.ts'
 
 const ttl = 24*3600000
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 function randomCode(){
   return Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>alphabet[x%32]).join('')
 }
-function reply(body:Omit<Reply,'now'>,status=200){
-  return Response.json({...body,now:Date.now()},{status,headers:{'Cache-Control':'private, no-store'}})
+export function OPTIONS(req:Request){
+  return roomPreflight(req)
 }
 export async function POST(req:Request){
+  const reply=(body:Omit<Reply,'now'>,status=200)=>
+    Response.json({...body,now:Date.now()},{status,headers:roomHeaders(req)})
   try{
-    if(!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('sec-fetch-site')==='cross-site')
-      return reply({error:'Requête invalide.'},400)
+    if(!acceptsRoomPost(req))return reply({error:'Requête invalide.'},400)
     const raw=await req.text()
     if(raw.length>1300) return reply({error:'Message trop long.'},413)
     const cmd:Command & {code?:string,token?:string}=JSON.parse(raw)

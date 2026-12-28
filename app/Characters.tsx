@@ -4,7 +4,7 @@ import { cast } from '../game/cast.ts'
 import type {Expression} from '../game/show.ts'
 
 const savingData=()=>(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
-const sheet=(id:string,pose:Expression)=>'/cast/reactions/'+id+'/'+pose+'.webp'
+const sheet=(id:string,pose:Expression)=>'./cast/reactions/'+id+'/'+pose+'.webp'
 const frames:Record<Expression,number>={yes:12,think:12,wrong:12,wow:16,win:16,sad:16}
 
 // Certaines planches sont déjà en cache HTTP mais pas encore décodées.
@@ -16,7 +16,7 @@ async function showReaction(img:HTMLImageElement){
   img.dataset.ready=savingData()?'still':'play'
 }
 
-const closeSheet=(id:string,pose:Expression)=>'/cast/close/'+id+'/'+pose+'.webp'
+const closeSheet=(id:string,pose:Expression)=>'./cast/close/'+id+'/'+pose+'.webp'
 const wideStage='(min-width: 941px)'
 
 export function PrepareCast({index}:{index:number}){
@@ -36,7 +36,7 @@ export function PrepareCast({index}:{index:number}){
 type AlienProps = { index: number, portrait?: boolean, motion?: 'stage'|'mini'|'still',pose?:Expression, stamp?:number }
 export const Alien=memo(function Alien({index,portrait=false,motion='mini',pose,stamp}: AlienProps) {
   const who = cast[index] ?? cast[0]
-  const poster='/cast/'+who.id+'.webp'
+  const poster='./cast/'+who.id+'.webp'
   const image=useRef<HTMLImageElement>(null)
 
   // Le portrait initial reste visible pendant le chargement de la boucle.
@@ -50,7 +50,7 @@ export const Alien=memo(function Alien({index,portrait=false,motion='mini',pose,
     let pending:HTMLImageElement|undefined
     const update=()=>{
       const size=motion==='stage'&&desktop.matches?'stage':'mini'
-      const src='/cast/'+size+'/'+who.id+'.webp'
+      const src='./cast/'+size+'/'+who.id+'.webp'
       if(pending) pending.onload=null
       if(reduced.matches||!visible){
         if(node.getAttribute('src')!==poster)node.src=poster
@@ -118,7 +118,7 @@ export function Podium({index,nickname='',right=false}: {index:number,nickname?:
   return <div className={'act '+(right?'right':'left')}>
     <div className="figurine">
       <Alien key={character.id} index={index} portrait motion="stage"/>
-      <img alt="" className="desk" width="1050" height="580" src={right?'/studio/rose.webp':'/studio/aqua.webp'} draggable={false}/>
+      <img alt="" className="desk" width="1050" height="580" src={right?'./studio/rose.webp':'./studio/aqua.webp'} draggable={false}/>
     </div>
     <Nameplate label={label}/>
   </div>
@@ -151,7 +151,7 @@ export function CharacterButton({index,open,disabled}: {index:number,open:()=>vo
     const photos=cast.map(({id})=>{
       const photo=new Image()
       photo.fetchPriority='low'
-      photo.src='/cast/'+id+'.webp'
+      photo.src='./cast/'+id+'.webp'
       return photo
     })
     return ()=>{photos.length=0}

@@ -21,7 +21,7 @@ export class ShowSound {
   }
   private async load(ctx:AudioContext,name:Sample){
     try{
-      const r=await fetch('/sounds/'+name+'.mp3')
+      const r=await fetch('./sounds/'+name+'.mp3')
       if(!r.ok)return
       const buffer=await ctx.decodeAudioData(await r.arrayBuffer())
       if(this.ctx===ctx)this.clips[name]=buffer

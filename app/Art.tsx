@@ -1,6 +1,6 @@
 import {memo, useEffect, useRef} from 'react'
 
-const poster='/studio/logo.webp'
+const poster='./studio/logo.webp'
 
 // L’enseigne reste lisible dès la première image. Les petites enseignes du
 // salon restent fixes pour ne pas distraire les joueurs pendant la saisie.
@@ -25,7 +25,7 @@ export const Brand=memo(function Brand({small=false}:{small?:boolean}){
         target.src=loop.src
         target.dataset.pulse='on'
       }
-      loop.src=mobile.matches?'/studio/pulse-mini.webp':'/studio/pulse.webp'
+      loop.src=mobile.matches?'./studio/pulse-mini.webp':'./studio/pulse.webp'
     }
     motion.addEventListener('change',update)
     mobile.addEventListener('change',update)
