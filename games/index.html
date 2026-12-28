@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0925">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="Joue à Green Room, Kōban ou Plan Large en solo ou entre amis, directement dans ton navigateur.">
+  <title>EG Arcade • Choisis ton jeu</title>
+  <link rel="icon" type="image/svg+xml" href="manette.svg">
+  <link rel="canonical" href="https://egalland.github.io/games/">
+  <link rel="stylesheet" href="arcade.css">
+  <script src="arcade.js" defer></script>
+</head>
+<body>
+  <canvas aria-hidden="true" id="night"></canvas>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="players" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3.5 3.5 0 0 1 0 6.5m2 3a5 5 0 0 1 4 5V20"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.6 20v-1.6a5.6 5.6 0 0 1 5.6-4.4h3.6a5.6 5.6 0 0 1 5.6 4.4V20"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1.4 1.4 0 0 1 2.2-1.1l12 8a1.37 1.37 0 0 1 0 2.2l-12 8A1.4 1.4 0 0 1 6 20Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="star" viewBox="0 0 16 16"><path d="M7 0h2v4h2v2h2v1h3v2h-4v2h-2v2H9v3H7v-4H5v-2H3V9H0V7h4V5h2V3h1z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="../" aria-label="Portfolio d’Emmanuel Galland"><img src="manette.svg" alt="" width="44" height="30">EG<span>ARCADE</span></a>
+    <div class="actions">
+      <button id="sharePage" hidden><svg aria-hidden="true"><use href="#share"/></svg><span>Partager</span></button>
+      <output id="message" aria-live="polite"></output>
+    </div>
+  </header>
+  <main>
+    <h1><svg aria-hidden="true"><use href="#star"/></svg>Choisis ton jeu<svg aria-hidden="true"><use href="#star"/></svg></h1>
+    <div class="games">
+      <a class="cover green" href="greenroom/" aria-labelledby="greenTitle greenPlay" aria-describedby="greenInfo">
+        <h2 class="sr" id="greenTitle">Green Room</h2>
+        <div class="art" aria-hidden="true"><img class="alien purple" src="greenroom/cast/cosmo.webp" alt=""><img class="alien rose" src="greenroom/cast/mochi.webp" alt=""><img class="alien blue" src="greenroom/cast/bulle.webp" alt=""><img class="logo" src="greenroom/studio/logo.webp" alt=""></div>
+        <div class="panel">
+          <div id="greenInfo">
+            <div class="type"><span><svg aria-hidden="true"><use href="#players"/></svg>1 à 8 joueurs</span><b>·</b><span class="genre">Culture générale</span><span class="short">Quiz</span></div>
+            <p>Trouve 10 réponses sur un thème. Les plus rares rapportent le plus de points.</p>
+          </div>
+          <span class="cta" id="greenPlay"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+        </div>
+      </a>
+      <a class="cover gold" href="koban/" aria-labelledby="goldTitle goldPlay" aria-describedby="goldInfo">
+        <h2 class="sr" id="goldTitle">Kōban</h2>
+        <div class="art" aria-hidden="true"><img class="genzo" src="koban/genzo.webp" alt=""><div class="paper"></div><img class="logo" src="koban/koban.webp" alt=""></div>
+        <div class="panel">
+          <div id="goldInfo">
+            <div class="type"><span><svg aria-hidden="true"><use href="#players"/></svg>1 à 6 joueurs</span><b>·</b><span class="genre">Quiz coopératif</span><span class="short">Coop</span></div>
+            <p>Répartis tes pièces sur les trappes et sauve ton trésor en 8 questions.</p>
+          </div>
+          <span class="cta" id="goldPlay"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+        </div>
+      </a>
+      <a class="cover pink" href="plan-large/" aria-labelledby="pinkTitle pinkPlay" aria-describedby="pinkInfo">
+        <h2 class="sr" id="pinkTitle">Plan Large</h2>
+        <div class="art" aria-hidden="true"><img class="city" src="../portfolio-assets/selection/plan-large.webp" alt=""><div class="poster">PLAN<br><span>LARGE</span></div></div>
+        <div class="panel">
+          <div id="pinkInfo">
+            <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg>Solo</span><b>·</b>Observation</div>
+            <p>Retrouve les 10 titres cachés dans chacune des 80 fresques.</p>
+          </div>
+          <span class="cta" id="pinkPlay"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+        </div>
+      </a>
+    </div>
+    <div class="keys" hidden><span><kbd>←</kbd><kbd>→</kbd> Choisir</span><span><kbd>Entrée</kbd> Jouer</span></div>
+  </main>
+</body>
+</html>

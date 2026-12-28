@@ -85,7 +85,8 @@ function card(p){
 export function cluster(parent){
  return families.filter(f=>anchors[f.id]===parent).map(f=>{
   const cards=related(parent).filter(p=>p.section===f.id);
-  return '<div class="related-works" data-subject="'+f.id+'"><h3>'+esc(f.title)+'</h3>'+
+  const games=f.id==='jeux'?'<a class="open-arcade" href="/games/">Salle d’arcade <span aria-hidden="true">→</span></a>':'';
+  return '<div class="related-works" data-subject="'+f.id+'"><h3>'+esc(f.title)+games+'</h3>'+
    '<div class="piece-grid cols-'+cards.length+'">'+cards.map(card).join('\n')+'</div></div>';
  }).join('\n');
 }

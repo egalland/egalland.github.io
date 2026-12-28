@@ -16,7 +16,31 @@ Les huit familles réunissent les [jeux](https://egalland.github.io/#koban), le 
 
 Après modification de la sélection, exécuter `node scripts/build-portfolio.mjs` pour reconstruire les pages et le catalogue. Si les titres de Chrome ont changé, relancer `python scripts/render-chrome-titles.py`. Vérifier ensuite les quatre parcours avec `node --test tests/portfolio-selection.test.mjs tests/portfolio-navigation.test.mjs`.
 
-## Green Room
+## Salle d’arcade
+
+[Choisis ton jeu](https://egalland.github.io/games/) parmi les trois jeux du dossier [games](games/). Clique sur une affiche ou sélectionne-la avec les flèches du clavier et appuie sur Entrée. Le bouton « Partager » permet d’envoyer l’adresse de la salle.
+
+| Jeu | Joueurs | Source et historique |
+| --- | --- | --- |
+| [Green Room](https://egalland.github.io/games/greenroom/) | 1 à 8 | [egalland/green-room](https://github.com/egalland/green-room) |
+| [Kōban](https://egalland.github.io/games/koban/) | 1 à 6 | [egalland/koban](https://github.com/egalland/koban) |
+| [Plan Large](https://egalland.github.io/games/plan-large/) | Solo | [egalland/plan-large](https://github.com/egalland/plan-large) |
+
+GitHub Pages héberge les interfaces statiques et les illustrations. Chaque jeu utilise sa propre API ChatGPT Sites et sa base existante. Les dossiers publiés ne contiennent ni données de joueurs ni secrets. Conserve les trois répertoires lors d’une mise à jour, la page de sélection réutilise leurs images et polices.
+
+### Kōban
+
+[Crée un salon](https://egalland.github.io/games/koban/) et partage le code avec tes amis. Les salons et le classement public sont les mêmes que sur [le site ChatGPT](https://koban.emmanuel-galland117.chatgpt.site/). Sur Pages tu joues en invité. Ouvre le site ChatGPT avant de commencer pour enregistrer tes prochains gains sur ton compte.
+
+Avec Node.js 24, exécuter `npm ci` et `node tools/pages/build.mjs` dans le dépôt de Kōban. Publier le contenu de `out/games/koban/` dans `games/koban/`.
+
+### Plan Large
+
+[Explore les 80 fresques](https://egalland.github.io/games/plan-large/) et retrouve les titres cachés. Les deux adresses partagent le classement. Le profil de navigateur est propre à chaque adresse. Pour poursuivre une partie commencée sur ChatGPT, utilise [le site d’origine](https://plan-large.emmanuel-galland117.chatgpt.site/).
+
+Le dossier `games/plan-large/` provient de l’export GitHub Pages documenté dans le [dépôt de Plan Large](https://github.com/egalland/plan-large). Conserver le répertoire des fresques et ses vignettes dans cet export.
+
+### Green Room
 
 [Jouer à Green Room](https://egalland.github.io/games/greenroom/) ouvre le jeu directement sur le portfolio. Lance une manche en solo, rejoins un salon libre sans code ou crée un salon privé sur invitation. Les joueurs du [site d’origine](https://green-room.emmanuel-galland117.chatgpt.site/) et de GitHub Pages partagent la même liste de salons libres. Le serveur du jeu valide les mots, synchronise les manches et calcule les raretés. Les statistiques personnelles restent dans le navigateur, séparément sur chaque site.
 

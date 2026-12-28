@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="45" viewBox="0 0 90 45" fill="none" stroke="#f8ce81" stroke-width=".76" stroke-opacity=".105">
+  <defs>
+    <g id="wave">
+      <path d="M-39-22.5a45 45 0 0 1 78 0 M-33-19a38 38 0 0 1 66 0 M-26.85-15.5a31 31 0 0 1 53.7 0 M-20.8-12a24 24 0 0 1 41.6 0 M-14.72-8.5a17 17 0 0 1 29.44 0 M-8.66-5a10 10 0 0 1 17.32 0 M-2.6-1.5a3 3 0 0 1 5.2 0"/>
+    </g>
+  </defs>
+  <use href="#wave" x="45" y="45"/>
+  <use href="#wave" x="0" y="22.5"/>
+  <use href="#wave" x="90" y="22.5"/>
+  <use href="#wave" x="0" y="67.5"/>
+  <use href="#wave" x="90" y="67.5"/>
+</svg>

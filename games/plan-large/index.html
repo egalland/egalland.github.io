@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://plan-large.emmanuel-galland117.chatgpt.site; object-src 'none'; form-action 'self'">
+  <meta name="referrer" content="same-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111216">
+  <meta name="description" content="Explore 80 fresques et retrouve 200 films, 200 jeux vidéo, 200 séries et 200 dessins animés et animés. Chaque titre te rapporte jusqu’à 100 points au classement.">
+  <title>Plan Large — Cinéma, jeux vidéo, séries et animation</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=8.0">
+  <link rel="stylesheet" href="layout.css?v=8.0">
+  <link rel="stylesheet" href="cinema.css?v=8.0">
+  <link rel="stylesheet" href="categories.css?v=8.0">
+  <link rel="stylesheet" href="entree.css?v=8.0">
+  <meta property="og:title" content="Plan Large — Cinéma, jeux vidéo, séries et animation">
+  <meta property="og:description" content="80 fresques, 800 titres à retrouver et un classement par pseudo.">
+  <meta property="og:image" content="https://plan-large.emmanuel-galland117.chatgpt.site/art/feutrine.webp?v=8.0">
+  <script defer src="icons.js?v=8.0"></script>
+  <script defer src="films.js?v=8.0"></script>
+  <script defer src="engine.js?v=8.0"></script>
+  <script defer src="game.js?v=8.0"></script>
+</head>
+<body class="at-entrance">
+  <div id="ambience" aria-hidden="true"></div>
+  <section id="entrance" aria-labelledby="entry-name">
+    <div id="entry-art" aria-hidden="true"></div>
+    <div class="ticket">
+      <h1 class="wordmark" id="entry-name"><svg class="logo" viewBox="0 0 64 54" aria-hidden="true">
+          <g transform="rotate(-9 32 27)">
+            <path fill="currentColor" d="M6 9Q6 5 10 5H55Q59 5 59 9V21Q51 27 59 33V45Q59 49 55 49H10Q6 49 6 45V33Q14 27 6 21Z"/>
+            <g stroke="#131419" stroke-width="3.3" stroke-linecap="round"><path d="M13 11h3m8 0h3m8 0h3m8 0h3M13 43h3m8 0h3m8 0h3m8 0h3"/></g>
+            <path d="M14 27Q32 5 51 27Q32 49 14 27Z" fill="#14151A"/>
+            <circle cx="32.5" cy="27" r="7.5" fill="#fffbed"/><circle cx="32.5" cy="27" r="4.3" fill="#131419"/><circle cx="35" cy="24.8" r="1.8" fill="#fffbed"/>
+          </g>
+        </svg>
+        <span>Plan<span>Large</span></span>
+      </h1>
+      <p class="bill"><span><i data-icon="album"></i>Cinéma</span><span><i data-icon="pad"></i>Jeux vidéo</span><span><i data-icon="tv"></i>Séries</span><span title="Dessins animés et animés"><i data-icon="paint"></i>Animation</span></p>
+      <div id="connecting" role="status">Ouverture du jeu…</div>
+      <button class="action accent wide" type="button" id="reconnect" hidden>Réessayer <i data-icon="replay"></i></button>
+      <form id="start" novalidate hidden>
+        <label for="alias">Ton pseudo</label>
+        <div class="alias-field"><i data-icon="user"></i>
+          <input id="alias" name="alias" type="text" autocomplete="nickname" autocorrect="off" spellcheck="false" maxlength="20" required minlength="3" placeholder="3 à 20 caractères" aria-describedby="startError privacy">
+        </div>
+        <label id="consent" class="cookie"><input type="checkbox" required id="cookie"><span>J’accepte le cookie qui garde mon profil sur ce navigateur.</span></label>
+        <p id="startError" role="alert"></p>
+        <button class="action accent wide" type="submit" id="play" disabled>Jouer <i data-icon="arrow"></i></button>
+        <p id="privacy">Ton pseudo et tes scores seront publics. Le cookie expire après 180 jours sans jouer.</p>
+      </form>
+      <nav id="pagesLinks" hidden aria-label="Autres accès">
+        <a id="originProfile" href="https://plan-large.emmanuel-galland117.chatgpt.site/">Reprendre mon profil ChatGPT</a>
+        <a href="../">Tous les jeux</a>
+      </nav>
+    </div>
+    <div class="signature" aria-hidden="true"><span id="entry-edition"></span><strong id="entry-scene"></strong></div>
+  </section>
+  <main id="app" inert>
+    <header class="mast">
+      <div class="brand" aria-label="Plan Large">
+        <svg class="logo" viewBox="0 0 64 54" aria-hidden="true">
+          <g transform="rotate(-9 32 27)">
+            <path fill="currentColor" d="M6 9Q6 5 10 5H55Q59 5 59 9V21Q51 27 59 33V45Q59 49 55 49H10Q6 49 6 45V33Q14 27 6 21Z"/>
+            <g stroke="#131419" stroke-width="3.3" stroke-linecap="round"><path d="M13 11h3m8 0h3m8 0h3m8 0h3M13 43h3m8 0h3m8 0h3m8 0h3"/></g>
+            <path d="M14 27Q32 5 51 27Q32 49 14 27Z" fill="#14151A"/>
+            <circle cx="32.5" cy="27" r="7.5" fill="#fffbed"/><circle cx="32.5" cy="27" r="4.3" fill="#131419"/><circle cx="35" cy="24.8" r="1.8" fill="#fffbed"/>
+          </g>
+        </svg>
+        <span>Plan<span>Large</span></span>
+        <div class="editions" role="group" aria-label="Catégorie">
+          <button type="button" id="cat-cinema" data-act="category" data-id="cinema" aria-label="Cinéma" aria-pressed="true" title="Cinéma"><i data-icon="album"></i><span>Cinéma</span></button>
+          <button type="button" id="cat-jeux-video" data-act="category" data-id="jeux-video" aria-label="Jeux vidéo" aria-pressed="false" title="Jeux vidéo"><i data-icon="pad"></i><span>Jeux vidéo</span></button>
+          <button type="button" id="cat-series" data-act="category" data-id="series" aria-label="Séries" aria-pressed="false" title="Séries"><i data-icon="tv"></i><span>Séries</span></button>
+          <button type="button" id="cat-animation" data-act="category" data-id="animation" aria-label="Animation · Dessins animés et animés" aria-pressed="false" title="Dessins animés et animés"><i data-icon="paint"></i><span>Animation</span></button>
+        </div>
+      </div>
+      <nav class="selector" aria-label="Fresques">
+        <button class="square prev" data-act="prev" title="Fresque précédente" aria-label="Fresque précédente"><i data-icon="left"></i></button>
+        <button class="scene-name" data-act="gallery" title="Toutes les fresques" aria-haspopup="dialog">
+          <span id="number"></span><span id="name"></span><i data-icon="grid"></i>
+        </button>
+        <button class="square next" data-act="next" title="Fresque suivante" aria-label="Fresque suivante"><i data-icon="right"></i></button>
+      </nav>
+      <div class="game-tools">
+        <button class="standings" data-act="ranking" aria-label="Classement général" title="Classement général" aria-haspopup="dialog">
+          <i data-icon="trophy"></i><strong id="points">0</strong><small>pts</small>
+        </button>
+        <button class="who" data-act="profile" id="profile" title="Mon profil" aria-label="Mon profil" aria-haspopup="dialog"><i data-icon="user"></i><span id="nick">Pseudo</span></button>
+        <button class="square help" data-act="help" title="Comment jouer ?" aria-label="Comment jouer ?" aria-haspopup="dialog"><i data-icon="help"></i></button>
+      </div>
+    </header>
+
+    <div id="stage">
+      <section id="viewport" aria-label="Fresque interactive" aria-describedby="instruction">
+        <div id="world">
+          <img id="picture" alt="" draggable="false" fetchpriority="high">
+          <svg id="shapes" xmlns="http://www.w3.org/2000/svg" aria-label="Détails de la fresque" role="group">
+            <defs>
+              <filter id="light" color-interpolation-filters="sRGB" x="-35%" y="-35%" width="170%" height="170%">
+                <feGaussianBlur stdDeviation="7"/>
+              </filter>
+              <filter id="edge" color-interpolation-filters="sRGB" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.1"/>
+              </filter>
+            </defs>
+            <g id="details" fill-rule="evenodd"></g>
+          </svg>
+        </div>
+        <div id="loading" role="status">Ouverture de la fresque…</div>
+      </section>
+      <div id="burst" aria-hidden="true"></div>
+      <div id="answer" hidden role="region" aria-label="Proposer un titre"></div>
+    </div>
+    <footer id="tools">
+      <div class="scene-tools">
+        <button class="score" data-act="collection" title="Mes films" aria-haspopup="dialog">
+          <i id="collection-icon" aria-hidden="true"></i><span id="count"></span>
+          <span id="meter" aria-hidden="true"></span>
+        </button>
+
+      <button id="shine" data-act="shine" aria-pressed="false" title="Éclairer toutes les zones restantes">
+        <i data-icon="spark"></i><span id="shineText">Éclairer les zones</span>
+      </button>
+      </div>
+      <p id="instruction">Clique sur un détail lumineux.</p>
+      <div class="view-controls" role="group" aria-label="Affichage de la fresque">
+        <button class="square" id="sound" data-act="sound" aria-label="Couper le son" title="Couper le son" aria-pressed="true"><i data-icon="sound"></i></button>
+        <div class="zoom">
+          <button data-act="minus" aria-label="Dézoomer" title="Dézoomer"><i data-icon="minus"></i></button>
+          <button data-act="fit" id="level" aria-label="Recentrer la fresque" title="Recentrer la fresque">100 %</button>
+          <button data-act="plus" aria-label="Zoomer" title="Zoomer"><i data-icon="plus"></i></button>
+        </div>
+        <button class="square" id="full" data-act="full" aria-label="Plein écran" title="Plein écran"><i data-icon="full"></i></button>
+      </div>
+    </footer>
+    <section id="shelf" aria-label="Toutes les fresques">
+      <div class="shelf-top"><h2 id="shelfTitle">Les fresques</h2><span id="total"></span></div>
+      <div id="covers"></div>
+    </section>
+    <div id="toast" hidden role="status"></div>
+    <span id="live" class="sr" role="status" aria-live="polite"></span>
+  </main>
+  <dialog id="modal" aria-labelledby="modalName">
+    <div class="modal-head">
+      <h2 id="modalName"></h2>
+      <button class="square close" data-act="modal-close" aria-label="Fermer"><i data-icon="close"></i></button>
+    </div>
+    <div id="modalBody"></div>
+  </dialog>
+  <noscript><style>#entrance{display:none}</style>Active JavaScript pour jouer à Plan Large.</noscript>
+</body>
+</html>

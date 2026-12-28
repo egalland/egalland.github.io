@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 530" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="gold">
+      <stop stop-color="#b7711b"/><stop offset=".43" stop-color="#ffd779"/>
+      <stop offset=".7" stop-color="#fff5be"/><stop offset="1" stop-color="#d89c31"/>
+    </linearGradient>
+    <g id="mist" fill="url(#gold)">
+      <path opacity=".86" d="M15 67h104a6 6 0 0 0 0-12H81a9 9 0 1 1 0-18h65a5 5 0 1 0 0-10h-25a4 4 0 0 1 0-8h122a4 4 0 0 1 0 8h-53a5 5 0 1 0 0 10h111a9 9 0 1 1 0 18H168a6 6 0 0 0 0 12h38a6 6 0 1 1 0 12H15a6 6 0 1 1 0-12Z"/>
+      <path fill="none" stroke="url(#gold)" stroke-width="2.1" d="M0 85h210m55-44h83m-226 5H8m100-16H29m54 28H0m120-44h92"/>
+      <path d="M275 19h41a4 4 0 0 1 0 8h-41a4 4 0 0 1 0-8M244 67h36a3 3 0 1 1 0 6h-36a3 3 0 1 1 0-6"/>
+    </g>
+  </defs>
+  <use href="#mist" transform="translate(24 125) scale(.83 .68)" opacity=".91"/>
+  <use href="#mist" transform="translate(965 268) scale(-1.04 .84)"/>
+  <use href="#mist" transform="translate(872 6) scale(-.57 .38)" opacity=".78"/>
+  <g fill="#e2aa42">
+    <path d="M167 113l5-5 5 5-5 5zM198 79l3-3 3 3-3 3zM214 112l2-2 2 2-2 2zM186 221l3-3 3 3-3 3zM86 209l2-2 2 2-2 2z"/>
+  </g>
+</svg>
