@@ -48,9 +48,15 @@ test('les anciennes adresses gardent le thème et la section dans le document co
   assert.equal(u.pathname,'/');assert.equal(u.searchParams.get('theme'),theme);assert.equal(u.searchParams.get('test'),'1');assert.equal(u.hash,hash==='#kikalmo-interface'?'#kikalmo':hash==='#parcours'?'#about':hash);
  }
 });
-test('les dossiers des applications restent hors du périmètre des modifications',()=>{
- const changed=execFileSync('git',['diff','--name-only','48359f09fe15e09fd8c8e3409ed302b7a66d11e0'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean);
- for(const name of changed)assert.match(name,/^(?:index\.html|README\.md|source-history\/portfolio-chrome\.bundle|chrome\/|dossier\/|portfolio-assets\/|points\/|curseurs\/|portfolio\/|scripts\/|tests\/portfolio-)/,name);
+test('les évolutions du portfolio et de Green Room préservent les autres applications',()=>{
+ const changed=(...refs)=>execFileSync('git',['diff','--name-only',...refs],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean);
+ const portfolio=/^(?:index\.html$|README\.md$|source-history\/portfolio-chrome\.bundle$|chrome\/|dossier\/|portfolio-assets\/|points\/|curseurs\/|portfolio\/|scripts\/|tests\/portfolio-)/;
+ // Les redirections Kikalmo et la publication de Python FM sont intervenues
+ // entre les deux séries de changements du portfolio.
+ for(const name of changed('48359f09fe15e09fd8c8e3409ed302b7a66d11e0','07d4c0aac5b32f9fbf98ccb23c2420c3009b3d11'))assert.match(name,portfolio,name);
+ for(const name of changed('fdd4a291d8b92ab58c2008c6cef7feafc55cfd69')){
+  if(!name.startsWith('games/greenroom/'))assert.match(name,portfolio,name);
+ }
 });
 
 test('Points retrouve ses tableaux indépendants avec les mêmes contenus et liens',()=>{

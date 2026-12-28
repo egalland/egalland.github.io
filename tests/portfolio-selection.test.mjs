@@ -25,9 +25,32 @@ test('Les huit familles présentent les projets une seule fois',()=>{
  }
  assert.deepEqual(records.find(p=>p.id==='strate-3d').tags,['Dev','3D']);
  assert.equal(records.find(p=>p.id==='tableau').href,'/elec/');
+ assert.equal(records.find(p=>p.id==='green-room').href,'/games/greenroom/');
  assert.equal(records.find(p=>p.id==='kikalmo').href,'https://kikalmo.fr/');
  const publicFields=['id','title','summary','tags','cover','icon','source','href','action','restricted'];
  for(const p of records)assert.ok(Object.keys(p).every(field=>publicFields.includes(field)));
+});
+test('Green Room se joue sous son adresse Pages et utilise le serveur commun',()=>{
+ const route=records.find(p=>p.id==='green-room').href;
+ const html=read(route.slice(1)+'index.html');
+ assert.match(html,/<title>Green Room/);
+ assert.doesNotMatch(html,/<iframe|http-equiv="refresh"/i);
+ const files=Array.from(html.matchAll(/(?:src|href)="(\/[^"]+)"/g),m=>m[1]);
+ for(const path of files){
+  assert.ok(path.startsWith(route),path);
+  assert.ok(existsSync(new URL('.'+path,root)),path);
+ }
+ const script=read(files.find(p=>p.endsWith('.js')).slice(1));
+ assert.ok(script.includes('https://green-room.emmanuel-galland117.chatgpt.site'));
+ assert.ok(script.includes('/api/room'));
+ const css=read(files.find(p=>p.endsWith('.css')).slice(1));
+ for(const [,path] of css.matchAll(/url\(["']?(\/[^"')]+)/g)){
+  assert.ok(path.startsWith(route),path);
+  assert.ok(existsSync(new URL('.'+path,root)),path);
+ }
+ for(const path of ['cast/stage/ziggy.webp','cast/watch/nova/close.webp','buzzer/ziggy.webp','sounds/giggle.mp3']){
+  assert.ok(existsSync(new URL('.'+route+path,root)),path);
+ }
 });
 test('La recherche partage le catalogue publié et les noms de ses ancres',()=>{
  assert.deepEqual(data,catalogue);
