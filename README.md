@@ -15,13 +15,14 @@ Le temps individuel s’arrête à la dixième réponse, à l’abandon ou à la
 
 ## Le direct
 
-Ouvre **Règles du jeu → Teste les réactions** sur l’accueil pour essayer le personnage sélectionné. Les six boutons rejouent un geste et son bruitage, sans créer de salon ni toucher aux statistiques.
+Ouvre **Règles du jeu → Teste les réactions** sur l’accueil. Choisis lequel des deux aliens buzze et appuie sur l’un des six boutons pour observer le duo. Cette répétition ne crée aucun salon et ne modifie aucune statistique.
 
 - Le décompte démarre à l’heure annoncée par le salon. Les projecteurs balayent le plateau, le public s’anime et un roulement de tambour accompagne le départ.
 - Sur ordinateur, les aliens encadrent la zone des réponses. Sur téléphone, les pupitres prennent place au-dessus de la saisie. Les noms, les scores et les dix segments de progression restent liés à chaque candidat.
 - Appuie sur Entrée ou touche la coche. Ton alien frappe son buzzer. La main reste sur le bouton pendant la vérification. La coche verte confirme une nouvelle réponse et la croix rouge indique un refus, y compris si le mot est déjà dans ta liste ou s’il est ambigu. Le jeu précise la raison sous le champ.
 - Ton alien salue chaque bonne réponse. Les séries et la neuvième réponse ont un signal particulier. Les yeux étoilés annoncent un mot rare. Un mot très rare déclenche aussi une exclamation du public et des confettis.
 - Une erreur déclenche une grimace et un bref tremblement du bandeau. Un doublon ou un mot ambigu fait hésiter le personnage et préserve ta série.
+- Les autres candidats se tournent vers le pupitre qui buzze. Ils hochent la tête pour une bonne réponse, éclatent de rire en cas d’erreur et sursautent pour un mot très rare, même si c’est le dixième. Ils regardent en silence lors d’un doublon ou d’une ambiguïté.
 - Le premier à dix réponses lève la coupe. Les autres peuvent encore jouer. Au bilan, chaque joueur voit son résultat à côté du gagnant. Une manche passée sans gagnant reste sans trophée.
 
 Le bouton haut-parleur active ou coupe le son du jeu. Le navigateur mémorise ce choix et attend ta première interaction avant de jouer des sons. Les bruitages s’arrêtent quand l’onglet passe en arrière-plan. Les appareils configurés pour réduire les animations affichent des poses fixes sans secousse ni confettis.
@@ -82,6 +83,8 @@ Chaque bras est calculé dans Blender avec la peau, le costume, les doigts et le
 
 Le décompte prépare les textures de `public/buzzer`. Le geste local commence avant le retour du serveur. En cas d’erreur réseau, le pupitre revient au repos sans faux verdict. Les joueurs reçoivent au plus quatre signaux par adversaire sur les 2,6 dernières secondes, sans mot saisi. Ils peuvent ainsi voir plusieurs gestes entre deux actualisations. Un vote et un abandon ne déclenchent pas le buzzer. Quand la dernière réponse clôt la manche, le jeu laisse le bras se retirer pendant une seconde avant d’afficher le bilan, une fois les temps et les scores arrêtés.
 
+`app/Watch.tsx` mesure les places à chaque changement de disposition. `game/attention.ts` choisit l’un des huit angles de vue en tenant compte des pupitres en miroir. Les yeux partent avant la tête. Le verdict doit arriver et le bouton doit s’enfoncer avant que l’expression apparaisse. Si plusieurs joueurs buzzent ensemble, chacun termine son propre geste. Les autres regardent en priorité le mot très rare, puis l’erreur, puis la bonne réponse. Un seul bruitage collectif peut jouer à la fois.
+
 ### Refaire les rendus
 
 Les images sont déjà livrées. Pour les régénérer, utiliser Python 3 avec Shapely 2, Blender 4.5, Node.js 24 et les dépendances du projet. Les commandes suivantes utilisent un shell compatible avec Bash à la racine du dépôt.
@@ -119,7 +122,7 @@ do
     render_part --part "$position-$color" --width 1050 --samples 32 --png --output work/buzzer
   done
 done
-blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --buzzer --output work/buzzer --size 768 --samples 36
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --buzzer --output work/buzzer --size 896 --samples 44
 node tools/buzzer.mjs work/buzzer
 ```
 
@@ -133,23 +136,29 @@ Les douze figurines sont modélisées et éclairées dans Blender 4.5 avec Cycle
 
 Les personnages clignent des yeux, tournent la tête et saluent avec des gestes propres à leur tenue. Pip peint avec son pinceau, Paprika ouvre sa pince et Mochi présente un cœur. Les mouvements du regard, du coude, du poignet et des accessoires sont animés dans Blender. Chaque boucle dure 3,2 secondes.
 
+Sur les mains organiques, la paume et les doigts partagent un maillage continu. Des clés de forme règlent l’écartement, la flexion et l’appui sur le bouton. Les doigts mécaniques de Pixel et la pince de Paprika ont leurs propres articulations. La seconde main se lève vers le visage pendant le fou rire et le sursaut.
+
 Les grands pupitres utilisent les WebP animés de `public/cast/stage` (544 px, 20 images par seconde). Sur téléphone, dans la galerie, dans le salon et dans les classements, le jeu utilise les boucles de `public/cast/mini` (216 px, 15 images par seconde). Le portrait reste fixe si le navigateur signale une préférence pour moins d’animations ou pour l’économie de données, ou si le chargement de la boucle échoue.
 
 Chaque personnage a aussi six séquences dans `public/cast/reactions`. Une planche WebP transparente regroupe les 12 ou 16 images d’un geste. Sur les grands pupitres, les réactions de `public/cast/close` utilisent des images de 400 pixels sur quatre colonnes. Le navigateur lit la planche pas à pas et peut rejouer deux fois de suite la même réaction. Les poses sont calculées dans Blender et les fichiers ne nécessitent aucune bibliothèque 3D sur le téléphone.
 
+`public/cast/watch` contient huit planches directionnelles de vingt poses par personnage, plus un gros plan pour le duel. Les images font 224 px de côté sur les petits pupitres et 384 px en gros plan. Le jeu ne précharge qu’un angle par candidat. Les poses de regard servent aussi à revenir de face.
+
 Les fichiers prêts à jouer sont fournis. Pour les recréer à la racine du projet avec Blender 4.5 puis Node.js et `sharp` 0.35.4, lancer les commandes suivantes après `npm ci`.
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output public/cast --size 960 --samples 32
-blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --motion --size 544 --samples 10 --output work/images --blend work/scenes
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output public/cast --size 960 --samples 40
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --motion --size 576 --samples 14 --output work/images --blend work/scenes
 node tools/loops.mjs work/images
-blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output work/gestes --reactions all --size 256 --samples 10
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output work/gestes --reactions all --size 432 --samples 20
 node tools/reactions.mjs work/gestes
-blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output work/gros-plans --reactions all --size 416 --samples 16
-node tools/reactions.mjs work/gros-plans --large
+node tools/reactions.mjs work/gestes --large
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output work/regards --watch e --size 432 --samples 19
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output work/regards --watch se,s,sw,w,nw,n,ne --size 292 --samples 15
+node tools/watch.mjs work/regards all
 ```
 
-Pour ne produire que Ziggy, ajouter `--only ziggy` aux commandes Blender et `ziggy` aux commandes Node. Utiliser `--cpu` pour le calcul sur processeur. L’option `--blend` enregistre chaque scène avec ses courbes d’animation. En ajoutant `--save-only`, on peut ouvrir les modèles dans Blender sans lancer le rendu.
+Pour ne produire que Ziggy, ajouter `--only ziggy` aux commandes Blender et `ziggy` aux commandes Node. Utiliser `--cpu` pour le calcul sur processeur. Pour les boucles de salutation, l’option `--blend` enregistre chaque scène avec ses courbes d’animation. En ajoutant `--save-only`, on peut ouvrir les modèles dans Blender sans lancer le rendu.
 
 ## Enrichir les listes
 
@@ -162,5 +171,5 @@ La validation ignore les accents, la ponctuation, la casse et les espaces. Elle 
 - Les listes de personnes combinent des entrées éditoriales et des sélections de noms publics de [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) sous CC0, selon la nationalité ou les professions renseignées et le nombre de liens linguistiques. Les compléments incluent des personnalités historiques et des noms de scène. Les extractions du 28 décembre 2026 élargissent les sélections aux personnes ayant moins de liens interlangues et renforcent les sélections francophones, notamment dans le cinéma, le sport, le livre et la chanson.
 - Les communes proviennent de l’[API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif/communes), données publiques françaises, extraction du 27 décembre 2026. Les noms identiques après normalisation ne comptent qu’une fois.
 - Les autres listes sont éditoriales. Le lettrage original est tracé par `tools/marque.py`. Le logo, les projecteurs, les pupitres, le public et le décor sont modélisés dans `tools/plateau.py`. Les douze candidats sont créés par `tools/studio.py`.
-- Les applaudissements, l’exclamation du public, le roulement et la transition sont des bruitages originaux générés avec Sound, découpés et ajustés pour le jeu. Les quatre extraits MP3 sont dans `public/sounds`. Les autres effets sont synthétisés avec Web Audio dans `app/showAudio.ts`.
+- Les applaudissements, l’exclamation du public, le roulement, la transition, le rire et le souffle de surprise sont des bruitages originaux générés avec Sound. Les deux réactions collectives combinent deux voix du même effet à des hauteurs légèrement différentes. Les six MP3 se trouvent dans `public/sounds`. Les autres effets sont synthétisés avec Web Audio dans `app/showAudio.ts`.
 - Polices [Russo One](https://fontsource.org/fonts/russo-one) de Jovanny Lemonad et [Space Grotesk](https://fontsource.org/fonts/space-grotesk) de l’équipe Space Grotesk. Les fichiers WOFF2 et leurs licences SIL OFL se trouvent dans `public/fonts`. Icônes Lucide.

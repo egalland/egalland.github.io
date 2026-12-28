@@ -1,6 +1,6 @@
 import type {SignalKind} from '../game/show.ts'
 
-const recordings=['fans','sweep','roll','wonder'] as const
+const recordings=['fans','sweep','roll','wonder','giggle','gasp'] as const
 type Sample=typeof recordings[number]
 export type Sound=SignalKind|'join'|'select'|'reveal'|'go'|'tick'|'cut'|'champion'|'defeat'|'rival'|'test'|'press'
 type AudioWindow=Window & {webkitAudioContext?: typeof AudioContext}
@@ -13,6 +13,7 @@ export class ShowSound {
   private clips:Partial<Record<Sample,AudioBuffer>>={}
   private live=new Set<AudioScheduledSourceNode>()
   private enabled=true
+  private quietUntil=0
 
   private track(node:AudioScheduledSourceNode){
     this.live.add(node)
@@ -53,6 +54,7 @@ export class ShowSound {
     }catch{ /* Un navigateur peut désactiver la sortie audio. */ }
   }
   stop(){
+    this.quietUntil=0
     for(const node of this.live)try{node.stop()}catch{}
     this.live.clear()
   }
@@ -71,6 +73,15 @@ export class ShowSound {
   drum(remainingMs:number){
     const until=remainingMs/1000
     if(until>.16)this.sample('roll',.50,Math.max(0,until-1.42),Math.max(0,1.42-until))
+  }
+  // Un seul son collectif par échange, même à huit. Garder la priorité
+  // au son de validation et ne jamais empiler les rires en cas de rafale.
+  audience(cue:'laugh'|'shock'){
+    const ctx=this.ctx
+    if(!ctx||ctx.currentTime<this.quietUntil||!this.enabled||document.hidden||ctx.state!=='running')return
+    const laugh=cue==='laugh'
+    this.quietUntil=ctx.currentTime+(laugh?1.27:.95)
+    this.sample(laugh?'giggle':'gasp',laugh?.298:.278,.108)
   }
   private sample(name:Sample,gain:number,delay=0,offset=0,length?:number){
     const c=this.ctx,buffer=this.clips[name]

@@ -2,6 +2,8 @@ import {memo, useEffect, useRef, useState, type CSSProperties} from 'react'
 import {Clock3, Crown, Flag, Gem, Sparkles, Timer, Trophy, Volume2, VolumeX, Zap} from 'lucide-react'
 import {Alien, Podium, DisplayName} from './Characters'
 import {Buzzer,ReadyDesk} from './Buzzer'
+import {useSightlines} from './Watch'
+import {attention,observes,response,type Mood,type Observer} from '../game/attention.ts'
 import {cast} from '../game/cast.ts'
 import {verdict,type Attempt} from '../game/buzzer.ts'
 import {GOAL,theme,type Participant,type View} from '../game/themes.ts'
@@ -93,8 +95,9 @@ const Sparks=memo(function Sparks(){
   </span>
 })
 
-function Contestant({player:p,other,show,small,attempt,right,position}:{
+function Contestant({player:p,other,show,small,attempt,right,position,watch,reaction}:{
   player:Participant,other:boolean,show:Show,small:boolean,attempt?:Attempt,right:boolean,position:number
+  watch?:Observer,reaction?:Mood
 }){
   const cue=show.live.find(c=>c.playerId===p.id)
   const pose=playPose(p,cue)
@@ -106,6 +109,7 @@ function Contestant({player:p,other,show,small,attempt,right,position}:{
       data-kind={cue?.kind} data-side={right?'right':'left'} data-place={position}
       aria-label={p.name+(other?'':' (toi)')} style={{order:position}}>
     <Buzzer avatar={p.avatar} name={p.name} pose={pose} right={right} small={small}
+      watch={watch} reaction={reaction} company={reaction?show.sound:undefined}
       attempt={other?undefined:attempt} cue={cue} sound={!other||resultSound?show.sound:undefined} resultSound={resultSound}/>
     {cue&&<FlashBadge key={cue.at} cue={cue}/>}
     {cue&&['wow','win','yes'].includes(pose??'')&&<Sparks key={'s'+cue.at}/>}
@@ -134,11 +138,23 @@ export function GameStage({room,me,show,stamp,attempt}:{
   room:View,me:Participant,show:Show,stamp:string,attempt?:Attempt
 }){
   const seats=[me,...room.players.filter(p=>p.id!==me.id)].filter(p=>p.status!=='waiting')
-  return <div className="candidates" data-size={seats.length}>
+  const {stage,lines}=useSightlines(seats.map(p=>p.avatar))
+  const focus=attention(show.live,room.me,attempt,show.clock)
+  const source=seats.findIndex(p=>p.id===focus?.source)
+  const watchers=seats.map((p,n):Observer|undefined=>{
+    const gaze=lines[n]?.[source]
+    if(!focus||!gaze||!p.connected||p.status==='left')return
+    if(!observes(focus,p.id,show.live.find(c=>c.playerId===p.id),show.clock))return
+    return {...gaze,key:focus.key,mood:focus.mood,delay:18+(p.avatar*17+n*13)%71,
+      late:Math.max(0,show.clock-(focus.from??show.clock))}
+  })
+  const reaction=watchers.some(Boolean)?focus?.mood:undefined
+  return <div className="candidates" data-size={seats.length} ref={stage}>
     {[0,1].map(side=>{
       const wing=seats.filter((_,i)=>seats.length===3?Number(i>0)===side:i%2===side)
       return wing.length>0?<div key={side} className={'wingSeats '+(side?'eastWing':'westWing')} data-size={wing.length}>
         {wing.map(p=><Contestant key={p.id} other={p.id!==room.me} player={p} right={!!side}
+          watch={watchers[seats.indexOf(p)]} reaction={focus?.source===p.id?reaction:undefined}
           show={show} small={wing.length>1} attempt={attempt} position={seats.indexOf(p)+1}/>)}
       </div>:null
     })}
@@ -215,21 +231,41 @@ const samples:[string,SignalKind,Expression][]=[
 ]
 export function Rehearsal({index,show}:{index:number,show:Show}){
   const [sample,setSample]=useState<{n:number,serial:number}>()
+  const [speaker,setSpeaker]=useState(0)
+  const pair=[index,index===1?0:1]
   const choice=sample&&samples[sample.n]
   const kind=choice?.[1]
+  const cue=kind&&sample?{kind,at:sample.serial}:undefined
+  const mood=cue&&response(cue)
   const impact=useImpact(kind,sample?.serial)
   return <section className="rehearsal" aria-labelledby="sampleLabel">
     <h3 id="sampleLabel" className="eyebrow"><Sparkles size={16}/>Teste les réactions</h3>
     <div className="demoSet" ref={impact} data-kind={kind}>
       <div className="discoFan"/>
-      <Buzzer avatar={index} name={cast[index]?.name??cast[0].name} pose={choice?.[2]} small sound={show.sound}
-        cue={kind&&sample?{kind,at:sample.serial}:undefined} resultSound={kind==='win'?'champion':kind}/>
-      {sample&&kind&&<>
-        {kind!=='wrong'&&kind!=='unsure'&&kind!=='giveup'&&<Sparks key={sample.serial}/>}
-        <div className="demoCaption" key={sample.serial+'caption'}>{choice?.[0]}</div>
-      </>}
-      <SoundButton show={show}/>
+      <div className="demoTop">
+        <div className="demoSwitch" role="group" aria-label="Qui buzze ?">
+          {pair.map((id,n)=><button type="button" key={id} aria-pressed={speaker===n}
+            aria-label={'Faire buzzer '+cast[id].name} onClick={()=>{
+              if(n!==speaker){show.sound.stop();setSpeaker(n);setSample(undefined)}
+            }}>{cast[id].name}</button>)}
+        </div>
+        <SoundButton show={show}/>
+      </div>
+      <div className="demoActors">
+        {pair.map((id,n)=>{
+          const talks=n===speaker
+          const watch:Observer|undefined=!talks&&mood&&sample?
+            {key:'demo'+sample.serial,mood,axis:'e',close:false,delay:36}:undefined
+          return <div key={id} className="demoActor">
+            <Buzzer avatar={id} name={cast[id].name} small right={n===1} watch={watch}
+              pose={talks?choice?.[2]:undefined} cue={talks?cue:undefined} sound={talks?show.sound:undefined}
+              resultSound={kind==='win'?'champion':kind} company={show.sound} reaction={talks?mood:undefined}/>
+            {talks&&sample&&verdict(kind)==='green'&&<Sparks key={sample.serial}/>}
+          </div>
+        })}
+      </div>
     </div>
+    <p className="demoHint">Choisis qui buzze et regarde la réaction de son adversaire.</p>
     <div className="demoKeys">
       {samples.map(([label,action],i)=><button type="button" key={label} data-verdict={verdict(action)} aria-pressed={sample?.n===i} onClick={()=>{
         show.sound.stop()

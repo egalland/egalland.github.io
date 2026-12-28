@@ -50,6 +50,8 @@ export function lastPresses(before:View|null,next:View,now:number):Moment[]{
     const previous=before.players.find(o=>o.id===p.id)
     const at=next.start+p.elapsed
     if(!previous||previous.status!=='playing'||previous.count===GOAL||now-at>=signalLife)return []
-    return [{kind:p.rank===1?'win' as const:'finish' as const,at,playerId:p.id,until:now+closingMs}]
+    const surprise=next.ratings.some(r=>r.answer===p.answers.at(-1)&&r.tier===3)
+    return [{kind:p.rank===1?'win' as const:'finish' as const,at,playerId:p.id,until:now+closingMs,
+      ...(surprise?{tier:3 as const}:{})}]
   })
 }

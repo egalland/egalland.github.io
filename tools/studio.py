@@ -12,6 +12,7 @@ parser.add_argument('--output', type=Path, default=Path('public/cast'))
 parser.add_argument('--size', type=int, default=960)
 parser.add_argument('--samples', type=int, default=32)
 parser.add_argument('--reactions',type=str,default='',help='Réactions du direct, all ou une liste de noms')
+parser.add_argument('--watch',type=str,default='',help='Réactions entre candidats, all ou e,se,s,sw,w,nw,n,ne')
 parser.add_argument('--motion', action='store_true', help='Rendre les boucles en séquences PNG')
 parser.add_argument('--buzzer', action='store_true', help='Rendre uniquement les bras du jeu pour tools/buzzer.mjs')
 parser.add_argument('--poses', type=str, default='', help='Images à vérifier, par exemple 1,16,32')
@@ -292,6 +293,10 @@ def eye(parent,x,y,z,size,color='19b0b4',look=0,brows=False,lash=False):
                     (dx*1.33+sign*.042,-.30,dz*1.261,.31)],.077,ink,True)
     socket=group(g,(0,-.078,0),name='Regard')
     iris=group(socket,(.008,-.525,-.033),(-1,0,1.2-sign*1.6))
+    if reaction=='watch':
+        joints['pupils'].append(iris)
+        # La goutte jaillit au coin de l'œil, dans le sens du rire.
+        droplet(axis,(.734*sign,-.742,-.046),.355)
     ball(iris,(0,0,0),(.72,.299,.817),ink)
     ball(iris,(0,-.047,0),(.659,.281,.75),iris_color(color))
     if reaction=='wow':
@@ -313,6 +318,12 @@ def eye(parent,x,y,z,size,color='19b0b4',look=0,brows=False,lash=False):
     ball(iris,(.279,-.347,-.119),(.073,.035,.075),shine)
     ball(iris,(-.355,-.255,-.397),(.097,.024,.044),material('fff3c6',.21,.12,.17,.22),(0,39,0))
     lid=group(axis,(0,-.65,.025),name='Paupière')
+    if reaction=='watch' and abs(x)<1.9:
+        # À trois quarts le coin extérieur doit rester sur la peau, même
+        # lorsque le blanc de l'œil disparaît au moment de rire.
+        height=1.575*sqrt(max(.025,1-(x/headwidth)**2-((z-3.52)/headheight)**2))
+        lid.location.y=-max(.272,(height+y+.025)/size)
+        lid.rotation_euler.z=math.atan(1.575**2*x/(height*headwidth**2))-radians(look)
     arc=[(v,-.089*(1-v*v),.227-.367*v*v,.94-.36*v*v)
          for v in [-.84,-.63,-.42,-.21,0,.21,.42,.63,.84]]
     tube(lid,arc,.103,ink,True)
@@ -345,6 +356,12 @@ def expression(head,z,w,h,cyborg=False,cat=False):
         tube(head,line,.069 if not cyborg else .081,dark,True)
 
 def smile(head,z,w,h,kind=0):
+    if reaction=='watch':
+        response_mouth(head,z,w,h,kind)
+        return
+    lips(head,z,w,h,kind)
+
+def lips(head,z,w,h,kind=0):
     if reaction in ('sad','wrong','think'):
         expression(head,z,w,h)
         return
@@ -485,9 +502,101 @@ def shirt(root,cloth,trim,tie,style):
         tube(root,[(-.385,-1.101,.963),(0,-1.101,.937),(.385,-1.101,.963)],.019,cream,True)
         star(root,(0,-1.126,.641),.21,tie)
 
-def grip(hand,skin):
-    for j in range(3):
-        ball(hand,(.063,-.243,.254-.216*j),(.354-.021*j,.195,.145),skin,(0,-8+j*4,0))
+def fuse(hand,skin):
+    """Un seul épiderme continu, y compris au creux du pouce et entre les doigts."""
+    layer=bpy.context.view_layer
+    layer.update()
+    deps=bpy.context.evaluated_depsgraph_get()
+    inv=hand.matrix_world.inverted()
+    shapes=list(hand.children)
+    mesh=bpy.data.meshes.new('Main sculptée')
+    bm=bmesh.new()
+    for form in shapes:
+        proxy=form.evaluated_get(deps)
+        tmp=proxy.to_mesh()
+        tmp.transform(inv@proxy.matrix_world)
+        bm.from_mesh(tmp)
+        proxy.to_mesh_clear()
+    bm.to_mesh(mesh)
+    bm.free()
+    bpy.data.batch_remove(shapes)
+    obj=bpy.data.objects.new('Paume et phalanges',mesh)
+    sc.collection.objects.link(obj)
+    obj.parent=hand
+    mesh.remesh_voxel_size=.019
+    mesh.use_remesh_preserve_volume=True
+    bpy.ops.object.select_all(action='DESELECT')
+    layer.objects.active=obj
+    obj.select_set(True)
+    bpy.ops.object.voxel_remesh()
+    obj.data.materials.append(material(skin,.422,0,.115))
+    for p in obj.data.polygons:p.use_smooth=True
+    smooth=obj.modifiers.new('Plis adoucis','SMOOTH')
+    smooth.factor=.69
+    smooth.iterations=7
+    return obj
+
+def tint(skin,tone,mix):
+    return ''.join(f'{round(int(skin[j:j+2],16)*(1-mix)+int(tone[j:j+2],16)*mix):02x}' for j in (0,2,4))
+
+def glove(g,skin,i,tie):
+    # Main droite, l'avant de la paume est tourné vers la caméra.
+    # Trois doigts, pouce opposable, commissures et coussinets en relief.
+    tone=cast[i][2][1]
+    pad=material(tint(skin,tone,.49),.42,0,.15)
+    flesh=group(g,name='Main droite')
+    ball(flesh,(0,.009,.038),(.444,.26,.434),skin)
+    ball(flesh,(.025,.022,-.213),(.319,.246,.343),skin)
+    tips=[]
+    if i in (0,11,1,4):
+        spread=[(-.255,.694,-.211),(.009,.896,.002),(.251,.75,.149)] if i in (0,11) else (
+          [(-.127,.955,-.246),(.124,1.022,.259)] if i==1 else [(-.26,.842,-.196),(.197,1.016,.134)])
+        for n,(x,h,a) in enumerate(spread):
+            r=.141 if i in (0,11) else .16
+            tip=(x+a,-.043,h)
+            tube(flesh,[(x*.8,-.012,.077,1.22),(x+a*.35,-.054,h*.595,1.01),
+                  (x+a*.777,-.045,h*.887,.86),(*tip,1.016)],r,skin,True)
+            tips.append((tip,r))
+        if i in (0,11):
+            ball(flesh,(.203,-.121,-.053),(.21,.166,.276),skin,(0,29,0))
+            tube(flesh,[(.219,-.064,-.127,1.187),(.373,-.157,.034),(.541,-.178,.246,.904)],.168,skin,True)
+            tips.append(((.541,-.178,.246),.15))
+        else:
+            x=-.254 if i==1 else -.046
+            tube(flesh,[(x,.031,.078),(x-.012,-.155,.296),(x+.025,-.292,.136,.91)],.155,skin,True)
+            if i==1:
+                tube(flesh,[(.207,-.064,-.188,1.24),(.321,-.254,.001),(.128,-.387,.131,.919)],.168,skin,True)
+            else:
+                tube(flesh,[(.19,-.105,-.161,1.14),(.376,-.159,.006),(.562,-.16,.071,.84)],.155,skin,True)
+    else:
+        # La phalange distale se rabat sur le manche du pinceau ou du crayon.
+        hold=i not in (2,5)
+        flip=1 if hold else -1
+        for n in range(3):
+            z=.294-n*.247
+            x=.286-.025*n
+            tube(flesh,[(-.191*flip,.045,z-.072,1.13),(-x*flip,-.167,z+.006),
+                (-.142*flip,-.325,z+.038),(.077*flip,-.36,z+.015),
+                ((.182-.025*n)*flip,-.298,z-.042,.89)],.138-.005*n,skin,True)
+        if hold:
+            tube(flesh,[(.23,0,-.158,1.31),(.35,-.19,.034),(.324,-.392,.228),(.166,-.548,.327,.87)],.167,skin,True)
+        else:
+            tube(flesh,[(-.136,-.06,-.035,1.18),(-.303,-.171,.332),
+                 (-.269,-.171,.601,.841),(-.153,-.174,.827,.901)],.197,skin,True)
+            tips.append(((-.153,-.174,.827),.174))
+    fuse(flesh,skin)
+    for (x,y,z),r in tips:
+        ball(g,(x,y-.831*r,z),(.645*r,.237*r,.721*r),pad,(-12,0,0))
+    if i in (0,11):
+        ball(g,(-.05,-.228,.058),(.214,.046,.169),pad,(0,-11,0))
+        for x in (-1,0,1):
+            ball(g,(x*.198,-.185 if x else -.208,.284-.044*abs(x)),(.062,.04,.055),pad)
+    if i in (3,6,7,9):
+        ball(g,(.171,-.669,.332),(.095,.036,.082),pad,(3,-23,0))
+    if i==11:
+        for j in range(10):
+            a=2*pi*j/10
+            ball(g,(.301*cos(a),.258*sin(a),-.32),.112,gold if j%2 else tie)
 
 def prop(hand,i,tie):
     # Les accessoires suivent le poignet et se déplacent réellement devant le corps.
@@ -533,12 +642,17 @@ def arms(root,skin,cloth,trim,tie,i):
     tilt=[-6,-7,-7,4,-2,-6,5,4,-5,3,-6,-5][i]
     g=group(wrist,(0,-.033,.283),(4,tilt,0),'Main')
     if i==8:
-        ball(g,(0,0,.066),(.48,.326,.56),skin)
+        ball(g,(0,0,.034),(.474,.322,.496),skin)
+        for k in range(3):
+            ball(g,(-.216+.186*k,-.295,.115-.063*k),.072-.009*k,'ffb54d')
         for s in [-1,1]:
             jaw=group(g,(s*.19,0,.303),name='Pince')
             joints['claw'].append((jaw,s))
-            tube(jaw,[(0,0,-.084,1.03),(s*.107,0,.305,.88),(-s*.041,-.044,.734,.234)],.232,skin,True)
-            ball(jaw,(-s*.04,-.048,.348),(.105,.103,.119),cream)
+            tube(jaw,[(0,0,-.084,1.03),(s*.116,0,.273,.95),(s*.057,-.02,.568,.591)],.223,skin)
+            tube(jaw,[(s*.086,-.015,.529,1.017),(s*.033,-.027,.61,.855),
+                (-s*.049,-.048,.758,.315)],.143,'ffd28d',True)
+            for k in range(2):
+                ball(jaw,(-s*.074,-.044,.283+.172*k),(.117,.109,.083),cream,(0,-s*28,0))
         return
     if i==10:
         box(g,(0,0,.055),(.861,.545,.812),skin,.207)
@@ -547,37 +661,20 @@ def arms(root,skin,cloth,trim,tie,i):
         for s in [-1,1]:
             digit=group(g,(s*.154,0,.351),(0,20*s,0))
             for j in range(2):
-                box(digit,(0,0,.184+j*.364),(.278,.309,.356),skin,.095)
-                cyl(digit,(0,0,.362*j),.141,.082,navy,.013)
+                box(digit,(0,0,.181+j*.351),(.29,.309,.327),skin,.098)
+                cyl(digit,(0,0,.351*j),.118,.271,navy,.022,(0,90,0))
+                box(digit,(0,-.146,.182+j*.351),(.162,.04,.091),shine,.019)
+                for d in (-1,1):cyl(digit,(d*.143,0,.351*j),.067,.036,gold,.013,(0,90,0))
         box(g,(.344,-.265,.042),(.307,.229,.372),skin,.103,(0,-29,0))
+        box(g,(.31,-.364,.086),(.193,.067,.166),trim,.032,(0,-29,0))
         return
-    ball(g,(0,0,0),(.448,.294,.47),skin)
-    if i in (0,11):
-        for px,h,a in [(-.284,.697,-.138),(-.012,.887,.011),(.254,.704,.167)]:
-            tube(g,[(px*.79,-.025,.12,1.11),(px+a*.59,.009,h*.71,.88),(px+a,-.027,h,.97)],.16,skin,True)
-        tube(g,[(.201,-.047,-.103,1.199),(.359,-.143,.025),(.595,-.169,.206,.84)],.176,skin,True)
-        if i==11:
-            for j in range(10):
-                a=2*pi*j/10
-                ball(g,(.301*cos(a),.258*sin(a),-.32),.112,gold if j%2 else tie)
-    elif i in (1,4):
-        for px,h,a in [(-.163,1.002,-.202),(.126,1.01,.229)][:2 if i==1 else 1]:
-            tube(g,[(px*.76,0,.159),(px+a*.53,0,h*.686,.88),(px+a,.011,h,.965)],.177,skin,True)
-        ball(g,(-.205,-.207,.185),(.195,.171,.249),skin)
-        if i==4:ball(g,(.023,-.209,.233),(.181,.166,.246),skin)
-        tube(g,[(.36,-.016,-.05),(.324,-.24,.088),(.12,-.346,.156,.89)],.176,skin,True)
-    elif i in (2,5):
-        grip(g,skin)
-        tube(g,[(-.196,.02,.035),(-.283,-.022,.484),(-.232,-.04,.876,.879)],.209,skin,True)
-    else:
-        grip(g,skin)
-        tube(g,[(.364,.002,-.124),(.364,-.251,.065),(.175,-.36,.218,.85)],.16,skin,True)
-        if i==3:
-            heart=group(g,(0,0,.606),(0,-13,-6),'Cœur')
-            joints['heart']=heart
-            for s in (-1,1):ball(heart,(s*.147,0,.059),(.237,.215,.384),material('ff3866',.21,.2,.34),(0,38*s,0))
-            ball(heart,(-.208,-.201,.19),(.069,.034,.037),shine,(0,-21,0))
-        else:prop(g,i,tie)
+    glove(g,skin,i,tie)
+    if i==3:
+        heart=group(g,(0,0,.606),(0,-13,-6),'Cœur')
+        joints['heart']=heart
+        for s in (-1,1):ball(heart,(s*.147,0,.059),(.237,.215,.384),material('ff3866',.21,.2,.34),(0,38*s,0))
+        ball(heart,(-.208,-.201,.19),(.069,.034,.037),shine,(0,-21,0))
+    elif i in (6,7,9):prop(g,i,tie)
 
 def base(root,i,palette):
     global headwidth,headheight
@@ -771,9 +868,10 @@ def pip(root,i,pal):
         for j in range(2):
             z=2.949+j*.166
             tube(h,[(s*1.174,-1.135,z),(s*1.696,-1.124,z+j*.111-.094),(s*2.045,-1,z+j*.161-.13,.5)],.044,navy,True)
-        if reaction not in ('sad','wrong','think'):
+        if reaction not in ('sad','wrong','think','watch'):
             tube(h,[(0,-1.553,2.964),(.272*s,-1.531,2.817),(.513*s,-1.481,2.974)],.048,ink,True)
     if reaction in ('sad','wrong','think'):expression(h,2.771,.48,.23,cat=True)
+    if reaction=='watch':response_mouth(h,2.806,.478,.283,0,cat=True)
     ball(h,(0,-1.567,3.022),(.185,.103,.119),tone)
     g=group(h,(-.295,-.211,4.985),(0,-13,-6))
     cyl(g,(0,0,0),1.043,.252,navy,.088)
@@ -846,7 +944,18 @@ def pixel(root,i,pal):
         box(g,(s*2.198,0,.116),(.341,.798,.964),tie,.146)
         screen=group(g,(.697*s,-1.688,.216),name='Diode')
         joints['screens'].append((screen,s))
-        if reaction in ('win','wow'):
+        if reaction=='watch':
+            for kind in ['look','laugh','shock']:
+                diode=group(screen,name='LED '+kind)
+                joints['features'].append((diode,kind))
+                if kind=='look':ball(diode,(0,0,0),(.262,.103,.461),light)
+                elif kind=='laugh':
+                    tube(diode,[(-.303,-.067,-.076),(0,-.074,.211),(.303,-.064,-.076)],.093,light,True)
+                    droplet(diode,(.389*s,-.053,-.143),.208)
+                else:
+                    tube(diode,[(0,-.063,.397,1.17),(0,-.063,-.043,.68)],.138,shine,True)
+                    ball(diode,(0,-.063,-.368),.118,light)
+        elif reaction in ('win','wow'):
             star(screen,(0,-.092,0),.47,material('ffdb38',.18,.2,.39,.79))
             star(screen,(0,-.189,0),.305,shine)
         elif reaction=='wrong':
@@ -867,7 +976,8 @@ def pixel(root,i,pal):
         for j in range(3):
             box(g,(s*(.878+.116*j),-1.691,-.309),(.066,.081,.224),rose,.032,(0,20,0))
         box(g,(s*.988,-.69,1.391),(.368,.22,.186),trim,.052)
-    if reaction in ('sad','wrong','think'):expression(g,-.455,.531,.269,cyborg=True)
+    if reaction=='watch':response_mouth(g,-.394,.46,.165,0,cyborg=True)
+    elif reaction in ('sad','wrong','think'):expression(g,-.455,.531,.269,cyborg=True)
     else:tube(g,[(-.461,-1.709,-.394),(0,-1.727,-.589),(.461,-1.709,-.394)],.071,light,True)
     stem,anchor=pivot(g,(0,0,1.563),'Antenne')
     joints['springs'].append((stem,1))
@@ -1037,7 +1147,7 @@ def render(key):
 
 reaction_lengths={'yes':12,'wrong':12,'think':12,'wow':16,'win':16,'sad':16}
 
-def prize(root,skin,cloth,trim):
+def prize(root,skin,cloth,trim,i):
     cup=group(root,(1.75,-1.641,1.71),name='Coupe de la manche')
     brass=material('ffc14b',.203,.659,.38,.037)
     glow=material('fff49c',.187,.185,.33,.32)
@@ -1052,9 +1162,25 @@ def prize(root,skin,cloth,trim):
     ring(cup,(0,0,.318),.438,.033,brass)
     star(cup,(0,-.695,.782),.394,navy,(-9,0,0))
     star(cup,(0,-.77,.789),.294,glow,(-9,0,0))
-    ball(cup,(.102,.213,-.49),(.505,.31,.401),skin)
-    for k in range(3):
-        ball(cup,(.155-k*.179,-.391,-.654),(.129,.128,.159),skin)
+    if i==10:
+        box(cup,(.065,.09,-.655),(.798,.686,.365),skin,.117)
+        for s in (-1,1):
+            box(cup,(s*.194,-.387,-.654),(.286,.328,.271),skin,.086)
+            box(cup,(s*.194,-.538,-.653),(.153,.051,.097),trim,.024)
+    elif i==8:
+        ball(cup,(.04,.077,-.673),(.408,.406,.224),skin)
+        for s in (-1,1):
+            tube(cup,[(s*.17,.1,-.614),(s*.514,-.203,-.53),(s*.36,-.426,-.499,.732)],.178,skin,True)
+            tube(cup,[(s*.36,-.426,-.499),(s*.158,-.491,-.476,.412)],.124,'ffd28d',True)
+    else:
+        hand=group(cup,name='Soutien du socle')
+        ball(hand,(.075,.076,-.645),(.458,.397,.242),skin)
+        tube(hand,[(.202,.157,-.665),(.441,.114,-.434),(.486,-.048,-.292,.94)],.156,skin,True)
+        for k in range(3):
+            x=.24-k*.266
+            tube(hand,[(.739*x,.043,-.713),(x,-.281,-.739),(x,-.459,-.636),
+                (x,-.506,-.456+.029*k,.941)],.127,skin,True)
+        fuse(hand,skin)
     # Le poignet se lève avec la coupe, entre le coude et le socle.
     tube(cup,[(.018,.154,-.481),(.021,.198,-.936),(-.088,.443,-1.16)],.252,skin,True)
     cyl(cup,(0,.211,-.919),.343,.216,trim,.069)
@@ -1070,7 +1196,7 @@ def react(i,root,j,palette):
     sc.frame_end=length
     cam.data.ortho_scale=6.85
     frame(3.135)
-    if reaction=='win':j['cup']=prize(root,palette[0],palette[3],palette[4])
+    if reaction=='win':j['cup']=prize(root,palette[0],palette[3],palette[4],i)
     if reaction=='wrong':
         droplet(j['head'],(1.71,-.946,.92),.292)
     happy=reaction in ('win','yes','wow')
@@ -1167,11 +1293,53 @@ def react(i,root,j,palette):
         for jaw,s in j['claw']:rot(jaw,0,s*(6.47+6.11*lift),0)
     sc.frame_set(1)
 
-def buzzer_arm(i,root,palette):
+def strike_hand(palm,i,palette):
+    """Le pli des phalanges se propage des articulations jusqu'aux bouts des doigts."""
+    skin,tone,cheek,cloth,trim,tie,iris=palette
+    flesh=group(palm,name='Main gauche')
+    ball(flesh,(0,.107,-.015),(.451,.49,.263),skin)
+    ball(flesh,(-.018,-.117,.01),(.511,.316,.242),skin)
+    ball(flesh,(-.25,.04,-.067),(.261,.32,.187),skin)
+    tube(flesh,[(-.23,.155,-.008,1.311),(-.406,.001,-.017,1.047),
+          (-.547,-.166,-.077,.874),(-.614,-.335,-.137,.804)],.187,skin,True)
+    # Index légèrement avancé et doigts d'épaisseurs différentes.
+    for n,h,r in [(-1,.882,.159),(0,.946,.169),(1,.764,.147)]:
+        x=.319*n
+        tube(flesh,[(x*.81,-.085,.01,1.161),(x,-.317,.077,1.026),
+            (x*1.102,-h*.622,.03,.884),(x*1.162,-h*.795,-.065,.891),
+            (x*1.171,-h,-.139,.963)],r,skin,True)
+    mesh=fuse(flesh,skin)
+    nails=material(tint(skin,'fff4cb',.26),.32,0,.24)
+    forms=[mesh]
+    for n,h in [(-1,.882),(0,.946),(1,.764)]:
+        forms.append(ball(flesh,(n*.373,-h-.034,-.012),(.094,.108,.038),nails,(25,0,3*n)))
+        # Taches de la même famille que les pommettes du personnage.
+        ball(palm,(n*.183,.061+.091*abs(n),.237-.028*abs(n)),(.043,.059,.02),
+             tint(skin,cheek,.64),(0,14*n,15*n))
+    forms.append(ball(flesh,(-.637,-.352,-.011),(.085,.091,.031),nails,(26,-16,-28)))
+    bpy.context.view_layer.update()
+    poses=[]
+    for obj in forms:
+        obj.shape_key_add(name='Repos')
+        opened=obj.shape_key_add(name='Écarter')
+        curled=obj.shape_key_add(name='Replier')
+        flatten=obj.shape_key_add(name='Amortir')
+        local=flesh.matrix_world.inverted()@obj.matrix_world
+        inv=local.inverted()
+        for v in obj.data.vertices:
+            p=local@v.co
+            x,y,z=p
+            tip=max(0,min(1,(-y-.26)/.73))
+            thumb=max(0,min(1,(-x-.455)/.161))*max(0,min(1,(y+.68)/.31))
+            # Éventail à l'élan puis doigts légèrement courbés au relâchement.
+            opened.data[v.index].co=inv@(p+Vector((.531*x*tip-.126*thumb,.06*thumb,.072*tip)))
+            curled.data[v.index].co=inv@(p+Vector((-.058*x*tip,(.182+z*.74)*tip**2,-.214*tip**2-.093*thumb)))
+            flatten.data[v.index].co=inv@Vector((x*(1+.045*tip),y-.058*tip,max(-.266,z-.025*tip)))
+        poses.append((opened,curled,flatten))
+    return poses
+def sleeve_and_hand(i,root,palette):
     # Le coude rejoint la manche du portrait. L'avant-bras est le seul
     # élément à passer devant la console, sans interrompre les expressions.
-    frame()
-    sc.frame_end=16
     skin,tone,cheek,cloth,trim,tie,iris=palette
     sleeve=group(root,name='Avant-bras')
     joint=group(root,name='Manchette')
@@ -1184,8 +1352,9 @@ def buzzer_arm(i,root,palette):
     cyl(joint,(0,0,-.045),.374,.155,cream,.041)
     ring(joint,(0,0,-.307),.416,.026,gold)
     ball(joint,(.382,0,-.181),.093,gold)
-    ball(joint,(0,0,.11),(.282,.282,.346),skin)
+    ball(joint,(0,0,.11),(.288,.286,.355),skin)
     fingers=[]
+    flex=[]
     if i==10:
         box(palm,(0,0,0),(.975,.817,.546),skin,.16)
         box(palm,(0,-.131,.217),(.781,.528,.21),trim,.094)
@@ -1194,29 +1363,39 @@ def buzzer_arm(i,root,palette):
             digit=group(palm,(side*.231,-.298,.031))
             fingers.append((digit,side))
             box(digit,(0,-.196,0),(.402,.444,.354),skin,.124)
-            cyl(digit,(0,-.389,0),.125,.396,navy,.02,(0,90,0))
+            cyl(digit,(0,-.389,0),.143,.404,navy,.02,(0,90,0))
             box(digit,(0,-.536,-.07),(.38,.298,.34),skin,.119,(21,0,0))
+            for d in (-1,1):
+                cyl(digit,(.202*d,-.389,0),.076,.023,gold,.009,(0,90,0))
+            box(digit,(0,-.597,.076),(.236,.114,.048),trim,.022,(21,0,0))
+            box(digit,(0,-.703,-.064),(.148,.042,.062),shine,.018,(21,0,0))
         box(palm,(-.47,-.154,-.073),(.312,.454,.326),skin,.11,(5,0,-38))
+        cyl(palm,(-.552,-.275,.076),.084,.055,trim,.019,(0,0,-38))
     elif i==8:
-        ball(palm,(0,.022,0),(.553,.555,.33),skin)
+        ball(palm,(0,.061,.017),(.493,.496,.318),skin)
+        for k in (-1,0,1):
+            ball(palm,(.216*k,.064+.1*abs(k),.317-.036*abs(k)),(.062,.075,.038),cheek,(0,k*19,0))
         for s in (-1,1):
-            jaw=group(palm,(s*.186,-.195,0))
+            jaw=group(palm,(s*.189,-.182,0))
             fingers.append((jaw,s))
-            tube(jaw,[(0,0,.013,1.15),(s*.124,-.327,.028,.94),(-s*.083,-.805,-.139,.356)],.26,skin,True)
-            ball(jaw,(-s*.063,-.417,0),(.098,.154,.1),cream)
+            tube(jaw,[(0,0,.013,1.09),(s*.155,-.307,.028,.91),
+                (s*.079,-.575,-.094,.608)],.249,skin)
+            tube(jaw,[(s*.101,-.535,-.079,1.032),(s*.034,-.65,-.13,.887),
+                (-s*.103,-.827,-.193,.329)],.16,'ffd28d',True)
+            for k in (0,1):ball(jaw,(-s*.085,-.282-.179*k,-.004),(.116,.088,.087),cream)
     else:
-        ball(palm,(0,0,0),(.518,.513,.284),skin)
-        for n in (-1,0,1):
-            digit=group(palm,(.293*n,-.227,.019),name='Doigt')
-            fingers.append((digit,n))
-            length=.582 if n==0 else .498
-            tube(digit,[(0,.04,0,1.08),(.043*n,-length*.54,.003),(.067*n,-length,-.092,.99)],.177,skin,True)
-        tube(palm,[(-.29,.135,-.013,1.13),(-.49,-.047,-.032),(-.605,-.284,-.112,.87)],.199,skin,True)
+        flex=strike_hand(palm,i,palette)
         if i==11:
             for n in range(10):
                 a=2*pi*n/10
                 ball(joint,(.335*cos(a),.335*sin(a),.076),.101,gold if n%2 else tie)
 
+    return sleeve,joint,palm,fingers,flex
+
+def buzzer_arm(i,root,palette):
+    frame()
+    sc.frame_end=16
+    sleeve,joint,palm,fingers,flex=sleeve_and_hand(i,root,palette)
     # La lèvre du pupitre masque l'arrière du coude en contre-plongée.
     mask=box(root,(1.6,-1.401,-.396),(3.4,.022,1.927),ink,0)
     mask.is_holdout=True
@@ -1253,25 +1432,216 @@ def buzzer_arm(i,root,palette):
         joint.rotation_euler=sleeve.rotation_euler=axis.to_track_quat('Z','Y').to_euler()
         for digit,n in fingers:
             digit.rotation_euler=(radians(1.7+(1-splay)*1.4),0,radians(n*(1+12*splay)))
+        for opened,curled,flatten in flex:
+            opened.value=.12+.85*splay
+            curled.value=[.9,.97,.73,.32,.06,0,0,0,.03,.146,.37,.659,.84,.931,.93,.91][f-1]
+            flatten.value=1 if f==8 else .34 if f==7 else 0
+            for pose in (opened,curled,flatten):pose.keyframe_insert(data_path='value',frame=f)
         for obj in [palm,joint,sleeve]+[d[0] for d in fingers]:
             for attr in ('location','scale','rotation_euler'):
                 obj.keyframe_insert(data_path=attr,frame=f)
     sc.frame_set(1)
 
+
+def response_mouth(head,z,w,h,kind,cat=False,cyborg=False):
+    """Les trois bouches restent plaquées sur le volume du crâne de trois quarts."""
+    light=material('54fff2',.21,.17,.42,.55)
+    for mood in ('look','laugh','shock'):
+        part=group(head,name='Bouche '+mood)
+        joints['features'].append((part,mood))
+        if cyborg:
+            if mood=='look':
+                tube(part,[(-.461,-1.709,-.394),(0,-1.727,-.589),(.461,-1.709,-.394)],.071,light,True)
+            elif mood=='laugh':
+                tube(part,[(-.567,-1.727,-.345),(0,-1.727,-.826),(.567,-1.727,-.345)],.093,light,True)
+                tube(part,[(-.567,-1.727,-.345),(.567,-1.727,-.345)],.093,light,True)
+            else:ring(part,(0,-1.734,-.527),.232,.089,light,(90,0,0))
+        elif mood=='look':
+            if cat:
+                for s in (-1,1):
+                    tube(part,[(0,-1.553,2.964),(.272*s,-1.531,2.817),(.513*s,-1.481,2.974)],.048,ink,True)
+            else:lips(part,z,w,h,kind)
+        elif mood=='laugh':
+            if cat:
+                ball(part,(0,-1.484,2.683),(.448,.149,.298),ink,(26,0,0))
+                ball(part,(0,-1.582,2.562),(.281,.078,.099),rose,(26,0,0))
+                for s in (-1,1):
+                    box(part,(s*.208,-1.591,2.865),(.156,.121,.166),porcelain,.049,(0,0,9*s))
+            else:
+                height=min(.749,max(.458,h*1.215+.15),z-3.52+headheight-.122)
+                lips(part,z+.061,min(1.019,max(.583,w*1.32)),height,2 if kind==2 else 0)
+        else:
+            # Bouche ronde, bord et langue incurvés. Le diamètre est adapté au
+            # menton des cyclopes, beaucoup plus court que celui des autres.
+            size=max(.221,min(.373,h*.321+.167))
+            center=z-.105 if z>2.7 else z-.044
+            if z<2.6:
+                size=.213
+                center=z-.149
+            def mouth_y(x,f):
+                if cat:return -1.555-.36*(f-2.7)+x*x*.386
+                return -1.575*sqrt(max(.025,1-(x/headwidth)**2-((f-3.52)/headheight)**2))
+            def oval(cx,cz,rx,rz,offset,col):
+                points=[]
+                faces=[]
+                for a in range(40):
+                    for k in range(8):
+                        amp=(k+.001)/7.001
+                        x=cx+rx*amp*cos(a*pi/20)
+                        f=cz+rz*amp*sin(a*pi/20)
+                        points.append((x,mouth_y(x,f)-offset-(1-amp*amp)*.023,f))
+                        if k:
+                            q=a*8+k
+                            faces.append((q-1,q,(q+8)%320,(q+7)%320))
+                shape=surface(points,faces,col,part)
+                shape.modifiers.new('Épaisseur','SOLIDIFY').thickness=.021
+            oval(0,center,size,size*1.21,.052,ink)
+            oval(0,center-.66*size,.627*size,.309*size,.089,rose)
+            oval(.175*size,center-.529*size,.193*size,.054*size,.127,'ffbcb7')
+
+directions={'e':(1,0),'se':(1,1),'s':(0,1),'sw':(-1,1),
+            'w':(-1,0),'nw':(-1,-1),'n':(0,-1),'ne':(1,-1)}
+def watch_pose(i,root,j,hand,direction,k):
+    """20 poses réutilisables par axe. Le jeu cale les raccords sur le signal réel."""
+    dx,dy=directions[direction]
+    def orient(o,x=0,y=0,z=0):o.rotation_euler=tuple(radians(k) for k in (x,y,z))
+    def size(o,factor):o.scale=(factor,)*3
+    # Les pupilles devancent la tête et les épaules. Le geste de retour
+    # repasse par les mêmes poses, dans l'ordre inverse.
+    turn=[.072,.284,.62,.922,1.][k] if k<5 else 1.
+    gaze=min(1.,.34+2.01*turn)
+    body=turn**1.57
+    laugh=8<=k<14
+    shock=k>=14
+    agree=5<=k<8
+    diagonal=dx!=0 and dy!=0
+    lift=raise_arm=bend=0
+    amplitude=[1,.94,.86,.89,1.04,1.03,.86,.88,.88,.81,.93,.73][i]
+    if laugh:
+        beat=[-.38,-.897,-.352,.364,.868,1][k-8]
+        lift=beat*.149*amplitude-.012
+        bend=[.34,.71,.87,.94,1,.97][k-8]
+        raise_arm=.127*beat+.041
+    elif shock:
+        beat=[-.28,.21,.78,1,.83,.643][k-14]
+        lift=beat*.158*amplitude
+        bend=[.23,.51,.73,.863,.97,1][k-14]
+        raise_arm=beat*.212
+    elif agree:
+        beat=[.51,1.,.397][k-5]
+        lift=-.14*beat*amplitude
+        raise_arm=.158*beat
+    else:
+        beat=0
+        lift=-.053*sin(pi*turn)
+        raise_arm=.056*turn
+    # Un personnage en trois quarts regarde le vrai voisin, sans inverser
+    # son couvre-chef, sa main levée ni les accessoires.
+    yaw=(23.5 if diagonal else 34.0)*dx
+    if i==8:yaw*=.794
+    pitch=(11.91 if diagonal else 16.4)*dy-2.68
+    if dy<0:pitch*=.878
+    nod=pitch*turn+3.1*sin(pi*turn)
+    roll=(-3.3*dx+sin(i*2.7)*1.77)*turn
+    if laugh:
+        nod+=-11.3*beat-1.6
+        roll+=beat*(5.8 if i%2 else -5.7)
+    if shock:
+        nod-=beat*4.4
+        roll-=dx*beat*6.28
+    if agree:nod+=10.5*beat
+    if i in (6,11):roll*=.59
+    root.location=(.034*dx*body,0,lift*.548)
+    orient(root,0,0,dx*3.1*body)
+    head=j['head']
+    head.location=(dx*(.081*turn-(.18*beat if shock else 0)),.066*body,3.124+lift*.452)
+    orient(head,nod,roll,4*(1-turn)+yaw*turn)
+    for stem,s in j['springs']:
+        whip=beat if laugh or shock else -sin(turn*pi)
+        orient(stem,8.4*whip,(3.27 if i==11 else 7.61)*whip*s,0)
+    mood='laugh' if laugh else 'shock' if shock else 'look'
+    for face,kind in j['features']:size(face,1 if kind==mood else .0001)
+    for o in j['pupils']:
+        tiny=max(.408,.613-.198*beat) if shock else 1
+        o.scale=(tiny,1,tiny)
+        o.location=(.008,-.525-.035*(1-tiny),-.033)
+    for opening,socket,lid,x in j['eyes']:
+        size(opening,.001 if laugh else 1)
+        if shock:
+            wide=1+.088*beat
+            opening.scale=(wide,1,1+.126*beat)
+        size(lid,(1.01 if i==1 else 1.09) if laugh else .001)
+        if shock and i in (2,6):opening.scale=(1+.033*beat,1,1-.063*beat)
+        orient(socket,dy*gaze*(18.1 if shock else 12.6)+(6 if shock else 0),0,dx*gaze*(15.6 if not diagonal else 11.6))
+    for screen,s in j['screens']:
+        screen.location=(.697*s+.156*dx*gaze,-1.688,.216-.107*dy*gaze)
+        size(screen,1+.103*beat if shock else 1)
+        orient(screen,0,-s*5.7 if laugh else 0,0)
+    for drop,p,r in j['drops']:
+        sign=-1 if p[0]<0 else 1
+        drop.location=(p[0]+sign*(.234+.193*beat),p[1]+(.188 if i!=10 else -.12),p[2]-.203+.313*beat)
+        orient(drop,0,-sign*(42+16*beat),0)
+        size(drop,r*(.96+.183*beat) if laugh else .0001)
+    # La main libre apporte un deuxième temps à la mimique. Le bras qui
+    # tient le micro ou l'accessoire reste du même côté du buste.
+    j['elbow'].location=(-1.923,-.424,.777+raise_arm)
+    orient(j['elbow'],4.91*turn,3.55+3.195*beat,1.33*turn)
+    orient(j['wrist'],18 if i==7 else 5,6.1+4*beat if i not in (6,7,9) else 0,6.26*turn)
+    if 'heart' in j:size(j['heart'],1+.1*beat)
+    if 'wand' in j:orient(j['wand'],0,19*beat,6*beat)
+    for jaw,s in j['claw']:orient(jaw,0,s*(6.47+6.11*beat),0)
+    sleeve,cuff,palm,fingers,flex=hand
+    if not bend:
+        for obj in [palm,cuff,sleeve]:obj.location=(1,0,-3.45)
+        return
+    reach=(1.34+.63*dx if shock else .785+.707*dx)
+    stop=(2.071 if shock else 1.679)-.223*dy+.066*beat
+    if i in (2,6):stop-=.206
+    palm.location=(1.722+(reach-1.722)*bend,-1.045-.991*bend,.02+stop*bend)
+    orient(palm,76+18*bend,180-bend*(19 if shock else 28),-6+dx*11)
+    size(palm,.93)
+    wrist=palm.location+palm.rotation_euler.to_matrix()@Vector((0,.441,0))
+    elbow=Vector((1.751,-.773,.571))
+    axis=wrist-elbow
+    sleeve.location=elbow
+    sleeve.scale.z=max(.59,axis.length)
+    cuff.location=wrist
+    cuff.rotation_euler=sleeve.rotation_euler=axis.to_track_quat('Z','Y').to_euler()
+    for digit,n in fingers:orient(digit,2.52,0,n*(12 if shock else 4))
+    for opened,curled,flatten in flex:
+        opened.value=.885 if shock else .183
+        curled.value=.11 if shock else .62
+        flatten.value=0
+
+def render_watch(i,key,root,j,palette):
+    hand=sleeve_and_hand(i,root,palette)
+    # Lune déploie les oreilles lorsque sa tête part en arrière.
+    frame(3.238 if i==11 else 3.128)
+    cam.data.ortho_scale=6.71 if i==11 else 6.56
+    sc.render.image_settings.file_format='PNG'
+    for direction in (directions if args.watch=='all' else args.watch.split(',')):
+        if direction not in directions:raise ValueError('Direction inconnue '+direction)
+        folder=args.output.resolve()/key/direction
+        folder.mkdir(parents=True,exist_ok=True)
+        for f in (map(int,args.poses.split(',')) if args.poses else range(1,21)):
+            watch_pose(i,root,j,hand,direction,f-1)
+            sc.render.filepath=str(folder/f'{f:03d}.png')
+            bpy.ops.render.render(write_still=True)
 def make_actor(i,key,build,pal):
     global joints
     print('Création de',key,reaction,flush=True)
     frame()
     root=group(r=(0,0,args.angle),name=key.capitalize())
-    joints={'eyes':[],'springs':[],'claw':[],'screens':[],'drops':[],'golden':[]}
+    joints={'eyes':[],'springs':[],'claw':[],'screens':[],'drops':[],'golden':[],'pupils':[],'features':[]}
     spheres.clear()
     if args.buzzer:buzzer_arm(i,root,pal)
     else:
         build(root,i,pal)
-        if reaction:react(i,root,joints,pal)
+        if args.watch:render_watch(i,key,root,joints,pal)
+        elif reaction:react(i,root,joints,pal)
         else:animate(i,root,joints)
     if args.blend:save_scene(key+('-'+reaction if reaction else ''))
-    if args.save_only:pass
+    if args.save_only or args.watch:pass
     elif args.motion or args.poses or reaction or args.buzzer:
         sc.render.image_settings.file_format='PNG'
         folder=args.output.resolve()/key/('buzzer' if args.buzzer else reaction)
@@ -1286,6 +1656,10 @@ def make_actor(i,key,build,pal):
 
 for i,(key,build,pal) in enumerate(cast):
     if args.only and key not in args.only.split(','):continue
+    if args.watch:
+        reaction='watch'
+        make_actor(i,key,build,pal)
+        continue
     for reaction in (reaction_lengths if args.reactions=='all' else args.reactions.split(',')):
         if reaction and reaction not in reaction_lengths:raise ValueError('Réaction inconnue '+reaction)
         make_actor(i,key,build,pal)
@@ -1293,7 +1667,7 @@ for i,(key,build,pal) in enumerate(cast):
 # Un pupitre par côté. Le nom du joueur est ajouté dans le jeu.
 for key,strip,neon in [('aqua','1388c7','35f9e3'),('rose','d13081','ff6dac')]:
     if args.only and key not in args.only.split(','):continue
-    if args.motion or args.poses or args.save_only or args.reactions or args.buzzer:continue
+    if args.motion or args.poses or args.save_only or args.reactions or args.buzzer or args.watch:continue
     print('Création de',key,flush=True)
     frame(-.96,3.84)
     body=material('312561',.27,.28,.18)

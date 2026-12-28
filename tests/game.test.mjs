@@ -10,6 +10,8 @@ import {cast,castIndex} from '../game/cast.ts'
 import {nickname} from '../game/nickname.ts'
 import {finale,focusMoment,moments,queueMoments,playPose,remaining,resultPose,signalLife,success} from '../game/show.ts'
 import {closingMs,contactMs,holdMs,releaseMs,lampMs,lastPresses,movement,press,verdict} from '../game/buzzer.ts'
+import {attention,bearing,directions,observerFrame,observes,response} from '../game/attention.ts'
+import {ShowSound} from '../app/showAudio.ts'
 import {admit,create,apply,view,refresh} from '../game/engine.ts'
 import {themes} from '../game/themes.ts'
 import {lookup,distance} from '../game/validation.ts'
@@ -367,7 +369,7 @@ test('72 réactions transparentes, six gestes distincts par alien',async()=>{
  assert.equal(seen.size,72)
 })
 test('les effets d’ambiance sont des fichiers audio locaux',()=>{
- for(const clip of ['fans','sweep','roll','wonder']){
+ for(const clip of ['fans','sweep','roll','wonder','giggle','gasp']){
    const file=readFileSync(new URL('../public/sounds/'+clip+'.mp3',import.meta.url))
    assert.ok(file.length>2600&&file.length<150000,clip)
    assert.ok(file.toString('ascii',0,3)==='ID3'||file[0]===255,clip)
@@ -618,5 +620,168 @@ test('les six réactions en gros plan tiennent sur une texture de 1 600 pixels d
     const rows=['yes','wrong','think'].includes(kind)?3:4
     assert.deepEqual([meta.format,meta.width,meta.height,meta.hasAlpha],['webp',1600,rows*400,true],id+' '+kind)
     assert.ok(bytes.length<600*1024,id)
+  }
+})
+
+test('huit axes de regard, deux rangées sur mobile et sens inversé du pupitre rose',()=>{
+  const source={x:200,y:200,width:308,right:false}
+  const points=[[380,200],[380,416],[200,416],[20,416],[20,200],[20,30],[200,30],[380,30]]
+  for(const [k,[x,y]] of points.entries()){
+    assert.deepEqual(bearing(source,{x,y}),{axis:directions[k],close:k===0})
+    assert.deepEqual(bearing({...source,right:true},{x,y}),{axis:directions[(12-k)%8],close:k===4})
+  }
+  assert.deepEqual(bearing({...source,width:77},{x:280,y:200}),{axis:'e',close:false})
+  assert.equal(bearing(source,{x:205,y:380}).axis,'s')
+  assert.equal(bearing(source,{x:1015,y:217}).axis,'e')
+})
+
+test('rareté maximale y compris à la dixième réponse, rire réservé aux erreurs',()=>{
+  for(const kind of ['correct','streak','last','rare','win','finish'])assert.equal(response({kind}),'approve')
+  for(const kind of ['jackpot','win','finish'])assert.equal(response({kind,tier:3}),'shock')
+  assert.equal(response({kind:'unsure'}),'watch')
+  assert.equal(response({kind:'wrong'}),'laugh')
+  for(const kind of ['vote','giveup'])assert.equal(response({kind}),undefined)
+})
+
+test('la main est prioritaire et personne ne rit de sa propre réponse',()=>{
+  const now=11000
+  const cue={kind:'wrong',at:10232,playerId:'A',from:now,until:now+1450}
+  const attempt={id:2,since:10232,pending:true}
+  const waiting=attention([cue],'A',attempt,now)
+  assert.equal(waiting.mood,undefined)
+  assert.equal(observes(waiting,'A',undefined,now),false)
+  assert.equal(observes(waiting,'B',undefined,now),true)
+  const fresh={...cue,at:11021,from:now+80}
+  const active=attention([fresh],'A',{...attempt,pending:false},now+80)
+  assert.equal(active.mood,'laugh')
+  assert.equal(active.key,waiting.key)
+  assert.equal(observes(active,'A',fresh,now+90),false)
+  assert.equal(observes(active,'B',{...cue,playerId:'B'},now+140),false)
+  assert.equal(observes(active,'B',{...cue,playerId:'B'},now+870),false)
+  assert.equal(observes(active,'B',{...cue,playerId:'B',from:now-600},now+330),true)
+  assert.equal(attention([], 'A',{...attempt,pending:false},now),undefined)
+  assert.equal(attention([cue],'A',{...attempt,pending:false},now),undefined)
+})
+
+test('frappes simultanées, un signal très rare attire les regards puis un nouvel appui prend la suite',()=>{
+  const now=6000
+  const group=['correct','wrong','jackpot','unsure','vote','giveup','rare'].map((kind,i)=>({
+    kind,playerId:String(i),at:now-i*30,from:now,until:now+1500
+  }))
+  const focus=attention(group,'X',undefined,now)
+  assert.equal(focus.source,'2')
+  assert.equal(focus.mood,'shock')
+  assert.deepEqual(attention(group.toReversed(),'X',undefined,now),focus)
+  assert.equal(attention(group.filter(c=>c.kind!=='jackpot'),'X',undefined,now).mood,'laugh')
+  const late={...group[0],playerId:'Y',at:now+470,from:now+525}
+  assert.deepEqual(attention([...group,late],'X',undefined,now),focus)
+  assert.equal(attention([...group,late],'X',undefined,now+525).source,'Y')
+  assert.equal(attention(group.slice(4,6),'X',undefined,now),undefined)
+  assert.equal(attention(group,'X',undefined,now+1650),undefined)
+})
+
+test('les yeux suivent le geste dès la validation et la mimique attend la butée et le verdict',()=>{
+  for(const wait of [0,90,800,2300]){
+    const lag=40
+    const start=Math.max(contactMs,wait)+51+lag
+    for(const mood of ['watch','approve','laugh','shock']){
+      const frames=Array.from({length:1700},(_,t)=>observerFrame(start+t,wait,mood,lag))
+      assert.equal(observerFrame(0,wait,mood,lag),-1)
+      assert.equal(observerFrame(lag,wait,mood,lag),0)
+      assert.equal(observerFrame(start-1,wait,mood,lag),4)
+      assert.equal(observerFrame(10000,Infinity,undefined,lag),4)
+      assert.equal(frames.at(-1),-1)
+      assert.equal(frames.some(n=>n>=8&&n<14),mood==='laugh')
+      assert.equal(frames.some(n=>n>=14),mood==='shock')
+      assert.ok(frames.every(n=>n>=-1&&n<20))
+      const still=Array.from({length:1700},(_,t)=>observerFrame(start+t,wait,mood,lag,true))
+      assert.equal(new Set(still.filter(n=>n>=0)).size,1)
+    }
+  }
+})
+
+test('la dernière pépite déclenche le sursaut avant le bilan, sans émettre de mot',()=>{
+  const {r,players,act}=salon()
+  act(0,'choose','femmes')
+  act(0,'start')
+  ten.forEach((v,k)=>act(0,'answer',v,100+k*400))
+  ten.slice(0,9).forEach((v,k)=>act(1,'answer',v,200+k*400))
+  const before=view(r,players[0],r.start+3800,20)
+  act(1,'answer',ten[9],4200)
+  const next=view(r,players[0],r.start+4400,21)
+  next.ratings.find(a=>a.answer===next.players[1].answers.at(-1)).tier=3
+  const cues=lastPresses(before,next,r.start+4400)
+  assert.equal(cues.length,1)
+  assert.equal(cues[0].kind,'finish')
+  assert.equal(attention(cues,next.me,undefined,r.start+4400).mood,'shock')
+  assert.equal(JSON.stringify(cues).includes('George Sand'),false)
+})
+
+test('les douze aliens ont vingt poses animées sur huit axes et un gros plan sans bord coupé',async()=>{
+  const {default:sharp}=await import('sharp')
+  let total=0
+  for(const {id} of cast){
+    const poses=new Set()
+    for(const dir of [...directions,'close']){
+      const side=dir==='close'?384:224
+      const file=id+'/'+dir+'.webp'
+      const input=readFileSync(new URL('../public/cast/watch/'+file,import.meta.url))
+      total+=input.byteLength
+      const {info,data}=await sharp(input).raw().toBuffer({resolveWithObject:true})
+      assert.deepEqual([info.width,info.height,info.channels],[side*5,side*4,4],file)
+      const pixel=(n,x,y)=>((Math.floor(n/5)*side+y)*info.width+(n%5)*side+x)*4
+      for(let f=0;f<20;f++){
+        let visible=0
+        for(let i=0;i<side;i++){
+          if(data[pixel(f,i,0)+3]>128||data[pixel(f,0,i)+3]>128||data[pixel(f,side-1,i)+3]>128)
+            assert.fail(file+' bord coupé en pose '+f)
+          if(data[pixel(f,i,Math.floor(side*.49))+3]>200)visible++
+        }
+        assert.ok(visible>side*.33,file+' personnage absent en pose '+f)
+      }
+      const distinct=(a,b)=>{
+        let changed=0
+        for(let x=0;x<side;x+=4)for(let y=0;y<side;y+=4){
+          const i=pixel(a,x,y),j=pixel(b,x,y)
+          if(Math.abs(data[i+3]-data[j+3])>90||
+             (data[i+3]>180&&Math.abs(data[i+1]-data[j+1])>25))changed++
+        }
+        return changed
+      }
+      for(const [a,b] of [[0,4],[4,6],[4,12],[9,13],[4,17],[12,17]]){
+        assert.ok(distinct(a,b)>130,file+' gestes trop proches '+a+' et '+b)
+      }
+      if(dir!=='close'){
+        const face=[]
+        for(let y=28;y<176;y+=8)for(let x=24;x<200;x+=8)face.push(data[pixel(4,x,y)+1])
+        poses.add(face.join(','))
+      }
+    }
+    assert.equal(poses.size,8,id)
+  }
+  assert.ok(total<28*1024*1024)
+})
+
+test('un seul bruitage de groupe pendant une rafale, silence en sourdine ou hors écran',()=>{
+  const original=globalThis.document
+  const sound=new ShowSound(),heard=[]
+  sound.ctx={state:'running',currentTime:1}
+  sound.sample=name=>heard.push(name)
+  try{
+    globalThis.document={hidden:false}
+    for(let i=0;i<7;i++)sound.audience('laugh')
+    assert.deepEqual(heard,['giggle'])
+    sound.ctx.currentTime=2.5
+    sound.audience('shock')
+    sound.enable(false)
+    sound.ctx.currentTime=5
+    sound.audience('laugh')
+    sound.enable(true)
+    globalThis.document.hidden=true
+    sound.audience('shock')
+    assert.deepEqual(heard,['giggle','gasp'])
+  }finally{
+    if(original===undefined)delete globalThis.document
+    else globalThis.document=original
   }
 })

@@ -86,7 +86,7 @@
 /* Caméras du duel */
 .raceResult{color:var(--gold);animation:titleEntrance .35s var(--bounce) both;display:inline-block}
 .raceResult svg{width:1.06em;height:1.06em;margin-right:6px;vertical-align:-.15em;display:inline}
-.popBadge,.demoCaption{z-index:2;display:flex;align-items:center;justify-content:center;gap:4px;padding:.3em .51em .33em;position:absolute;top:3%;left:-9%;background:var(--flash);border-radius:13px;border:2px solid var(--black);color:var(--black);font:400 1.08rem/1 var(--head);box-shadow:0 3px var(--black),inset 0 2px #ffffff77;white-space:nowrap;rotate:-9deg;animation:scorePop .36s var(--bounce) both}
+.popBadge{z-index:2;display:flex;align-items:center;justify-content:center;gap:4px;padding:.3em .51em .33em;position:absolute;top:3%;left:-9%;background:var(--flash);border-radius:13px;border:2px solid var(--black);color:var(--black);font:400 1.08rem/1 var(--head);box-shadow:0 3px var(--black),inset 0 2px #ffffff77;white-space:nowrap;rotate:-9deg;animation:scorePop .36s var(--bounce) both}
 .popBadge{top:-6%}
 .popBadge svg{width:1em;height:1em;stroke-width:3}
 .sparks{display:block;position:absolute;inset:6%;z-index:1;pointer-events:none}
@@ -140,7 +140,6 @@
 .demoSet .sparks{inset:auto;height:100%;aspect-ratio:1}
 .demoSet .soundSwitch{position:absolute;right:9px;top:8px;min-width:38px;height:38px;padding:0}
 .demoSet .soundSwitch svg{width:18px;height:18px}
-.demoCaption{top:auto;bottom:15%;left:5%;font-size:1rem}
 .demoKeys{margin-top:11px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .demoKeys button{padding:9px 5px;border:2px solid var(--black);font-weight:600;font-size:.97rem;background:linear-gradient(#344a80,#212557);box-shadow:inset 0 1px #8cabec,0 2px #080c24;line-height:1.1;border-radius:12px}
 .demoKeys [aria-pressed=true]{color:#111733;background:#c4c6ff;box-shadow:inset 0 2px #ffffff57,0 2px #090e32}
@@ -187,7 +186,6 @@
  .slots{grid-template-rows:repeat(5,minmax(40px,auto))}
  .verdict.closed p{font-size:.9rem}
  .demoKeys button{font-size:.91rem;padding:7px 3px;min-height:43px}
- .demoCaption{font-size:.82rem;left:2%}
 }
 @media(max-width:440px){
  .inner .top{padding:11px 11px 7px}

@@ -128,7 +128,7 @@ export function useShow(room:View|null,clock:number){
   const winner=room?.players.find(p=>p.rank===1)
   const started=room?.phase==='playing'&&clock>=room.start&&clock-room.start<715
   const reveal=!!room&&onAir===roundId(room)+room.phase
-  return {enabled,toggle,sound,count,live,cue,started,reveal,winner,receive,ending}
+  return {enabled,toggle,sound,count,live,cue,started,reveal,winner,receive,ending,clock}
 }
 
 export type Show=ReturnType<typeof useShow>

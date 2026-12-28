@@ -27,7 +27,7 @@ export function Modal({title,children,close,wide=false}:{title:string,children:R
 export function Rules(){
  return <div className="rules">
   <article><UsersRound/><div><b>Monte sur le plateau</b><p>Choisis ton pseudo et invite jusqu’à 7 amis par lien ou par code. Choisis ton alien parmi les 12 candidats. Tu peux en changer dans le salon ou entre deux manches. Tu peux aussi t’entraîner en solo.</p></div></article>
-  <article><Target/><div><b>Un thème, dix réponses</b><p>L’hôte choisit le thème ou laisse faire le hasard. Valide chaque réponse avec Entrée ou la coche. Les autres voient ton alien buzzer. Tes mots restent secrets jusqu’au bilan, et chacun peut trouver les mêmes réponses.</p></div></article>
+  <article><Target/><div><b>Un thème, dix réponses</b><p>L’hôte choisit le thème ou laisse faire le hasard. Valide chaque réponse avec Entrée ou la coche. Les autres aliens se tournent vers toi. Ils rient si tu te trompes et sursautent pour un mot très rare. Tes mots restent secrets jusqu’au bilan, et chacun peut trouver les mêmes réponses.</p></div></article>
   <article><Check/><div><b>Regarde ton pupitre</b><p>Une coche verte ajoute le mot à ta liste. Une croix rouge indique un refus. Si tu as déjà donné ce mot ou si tu dois préciser ta réponse, tu gardes ta série et ton taux de réussite.</p></div></article>
   <article><ListChecks/><div><b>Les petites fautes passent</b><p>Les listes du jeu vérifient les réponses. Accents et tirets sont facultatifs. Pour les personnalités, donne le nom complet en cas de doute. Les listes ne sont pas exhaustives.</p></div></article>
   <article><Gem/><div><b>Les réponses rares rapportent plus</b>

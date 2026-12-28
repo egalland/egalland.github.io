@@ -5,6 +5,13 @@
   pointer-events:none;user-select:none;container-type:inline-size
 }
 .liveDesk .figurine{position:relative;isolation:isolate}
+.liveDesk .watch{
+  position:absolute;display:block;inset:0 0 auto;aspect-ratio:1;overflow:hidden;
+  pointer-events:none;visibility:hidden
+}
+.liveDesk .watch img{display:block;width:500%;max-width:none;height:400%;transform-origin:0 0}
+.liveDesk .watch[data-frame]:has(img[data-ready]){visibility:visible}
+.liveDesk .portrait:has(+.watch[data-frame] img[data-ready]){visibility:hidden}
 .liveDesk .portrait{position:relative;display:block;width:100%;height:auto;transform-origin:53% 91%;animation:none}
 .liveDesk .switchHousing{
   position:relative;z-index:2;margin-top:-17%;aspect-ratio:1050/580;width:100%
@@ -59,10 +66,28 @@
   position:sticky;z-index:5;top:-2px;padding:2px 0;margin:-2px 0 15px;
   background:linear-gradient(#1b234c 88%,#1b234c00)
 }
-.rehearsal .demoSet{height:clamp(196px,31svh,274px)}
-.demoSet .liveDesk{width:clamp(134px,21.5svh,188px)}
+.rehearsal .demoSet{height:auto;grid-template-rows:auto 1fr;padding:9px 10px 6px;gap:6px;container-type:inline-size}
+.demoTop,.demoActors{width:100%;display:flex;align-items:center;justify-content:center;gap:5%}
+.demoTop{justify-content:space-between;position:relative;z-index:3;gap:9px}
+.demoTop .demoSwitch{display:flex;flex:1;background:#080e29cf;border-radius:12px;padding:3px;border:1px solid #6c78a8}
+.demoTop .demoSwitch button{
+  flex:1;min-width:0;padding:7px 3px;border-radius:8px;
+  color:#c6d9fc;font:400 .9rem/1.1 var(--head);border:1px solid transparent
+}
+.demoTop .demoSwitch button:first-child{--team:#59faff;--edge:#2696df}
+.demoTop .demoSwitch button:last-child{--team:#ff9bdc;--edge:#ed4ab6}
+.demoTop .demoSwitch button[aria-pressed=true]{
+  background:linear-gradient(165deg,var(--team),var(--edge) 150%);color:#061030;
+  border-color:var(--team);box-shadow:0 0 13px color-mix(in srgb,var(--team) 32%,transparent),inset 0 1px #fff9
+}
+.demoTop .demoSwitch button:hover{border-color:var(--team)}
+.demoTop .demoSwitch button:focus-visible{outline-offset:0}
+.demoSet .demoTop .soundSwitch{position:static}
+.demoActor{position:relative;width:min(46%,25svh,184px)}
+.demoActors .demoActor .act.liveDesk{width:100%;max-width:none;inset:auto}
+.demoActor .sparks{inset:10% 12% auto;height:auto}
+.demoHint{margin:8px auto 0;color:#c5d6fa;text-align:center;text-wrap:balance;font-size:.885rem;line-height:1.28}
 .demoSet .liveDesk .alien{display:block;position:relative;width:100%;height:auto}
-.demoSet .demoCaption{top:9px;bottom:auto;left:8px;rotate:-4deg}
 .demoSet .sparks{z-index:-1}
 
 /* Cadrage large. Les deux ailes du plateau restent à leur place pendant
@@ -287,8 +312,6 @@
   .match[data-crowd] .mainGame .slots li{padding-block:3px}
   .match[data-crowd] .mainGame .playActions{margin-top:5px}
   .match[data-crowd] .mainGame .feedback{margin-block:3px}
-  .rehearsal .demoSet .demoCaption{font-size:.77rem;top:7px;left:5px}
-  .demoSet .liveDesk{max-width:49%}
 }
 @media(max-width:380px){
   .mainGame .textBtn{font-size:.807rem}

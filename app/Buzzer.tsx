@@ -4,18 +4,20 @@ import {cast} from '../game/cast.ts'
 import type {Expression,SignalKind} from '../game/show.ts'
 import {contactMs,holdMs,releaseMs,lampMs,movement,press,verdict,type Attempt} from '../game/buzzer.ts'
 import {Alien,Nameplate} from './Characters'
+import {Watch} from './Watch'
+import type {Mood,Observer} from '../game/attention.ts'
 import type {ShowSound,Sound} from './showAudio'
 
 type Props={
   avatar:number,name:string,right?:boolean,small?:boolean,pose?:Expression,
   cue?:{kind:SignalKind,at:number},attempt?:Attempt,sound?:ShowSound,
-  resultSound?:Sound
+  resultSound?:Sound,watch?:Observer,company?:ShowSound,reaction?:Mood
 }
 const idle={frame:0,down:false,on:false,hit:false,key:''}
 
 // Une seule horloge pour la main, le poussoir mécanique et le son.
 // En attente du serveur, pas de minuterie en boucle ni de feu anticipé.
-function usePress({cue,attempt,sound,resultSound}:Props){
+function usePress({cue,attempt,sound,resultSound,company,reaction}:Props){
   const strike=press(cue,attempt)
   const key=strike?.key,light=strike?.light
   const [pose,setPose]=useState(idle)
@@ -42,6 +44,7 @@ function usePress({cue,attempt,sound,resultSound}:Props){
       if(state.on&&!take.heard){
         take.heard=true
         if(resultSound)sound?.play(resultSound)
+        if(reaction==='shock'||reaction==='laugh')company?.audience(reaction)
       }
       const hit=take.heard
       setPose(old=>old.key===key&&old.frame===state.frame&&old.on===state.on&&old.hit===hit?
@@ -52,7 +55,7 @@ function usePress({cue,attempt,sound,resultSound}:Props){
     }
     raf=requestAnimationFrame(step)
     return ()=>{cancelAnimationFrame(raf);window.clearTimeout(timer)}
-  },[key,light,sound,resultSound,attempt?.id])
+  },[key,light,sound,resultSound,attempt?.id,company,reaction])
   return {...(pose.key===key?pose:idle),light:pose.key===key&&pose.on?light:undefined}
 }
 
@@ -69,6 +72,14 @@ export function ReadyDesk({avatars}:{avatars:number[]}){
       image.src='/buzzer/'+id+'.webp'
       return image
     })
+    if(ids.split(',').length===2&&!(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData){
+      for(const id of ids.split(',')){
+        const pic=new Image()
+        pic.fetchPriority='low'
+        pic.src='/cast/watch/'+id+'/'+(window.matchMedia('(min-width: 941px)').matches?'close':'e')+'.webp'
+        art.push(pic)
+      }
+    }
     return ()=>{art.length=0}
   },[ids])
   return null
@@ -88,6 +99,7 @@ export const Buzzer=memo(function Buzzer(props:Props){
     data-motion={lean} data-frame={frame||undefined}>
     <div className="figurine">
       <Alien index={avatar} portrait motion={small?'mini':'stage'} pose={showPose?pose:undefined} stamp={showPose?cue?.at:undefined}/>
+      {props.watch&&!frame&&<Watch key={props.watch.key} id={actor.id} view={props.watch}/>}
       <div className="switchHousing" aria-hidden="true">
         {['up-'+color,'down-'+color,...lights].map(id=>
           <img alt="" key={id} src={'/buzzer/'+id+'.webp'} data-visible={src===id||undefined}
