@@ -2,11 +2,55 @@ import { useEffect, useRef, type CSSProperties } from 'react'
 import { Check, LayoutGrid } from 'lucide-react'
 import { cast } from '../game/cast.ts'
 
-type AlienProps = { index: number, portrait?: boolean }
-export function Alien({index,portrait=false}: AlienProps) {
+type AlienProps = { index: number, portrait?: boolean, motion?: 'stage'|'mini'|'still' }
+export function Alien({index,portrait=false,motion='mini'}: AlienProps) {
   const who = cast[index] ?? cast[0]
+  const poster='/cast/'+who.id+'.webp'
+  const image=useRef<HTMLImageElement>(null)
+
+  // Le portrait initial reste visible pendant le chargement de la boucle.
+  // Seuls les deux grands pupitres ont besoin de la version haute définition.
+  useEffect(()=>{
+    const node=image.current
+    const saver=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
+    if(!node||motion==='still'||saver)return
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
+    const desktop=window.matchMedia('(min-width: 741px)')
+    let visible=!('IntersectionObserver' in window)
+    let pending:HTMLImageElement|undefined
+    const update=()=>{
+      const size=motion==='stage'&&desktop.matches?'stage':'mini'
+      const src='/cast/'+size+'/'+who.id+'.webp'
+      if(pending) pending.onload=null
+      if(reduced.matches||!visible){
+        if(node.getAttribute('src')!==poster)node.src=poster
+        return
+      }
+      if(node.getAttribute('src')===src)return
+      const loop=new Image()
+      pending=loop
+      loop.fetchPriority=motion==='stage'?'auto':'low'
+      loop.onload=()=>{node.src=src}
+      loop.src=src
+    }
+    const observer=visible?null:new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting
+      update()
+    })
+    observer?.observe(node)
+    reduced.addEventListener('change',update)
+    if(motion==='stage')desktop.addEventListener('change',update)
+    update()
+    return ()=>{
+      observer?.disconnect()
+      reduced.removeEventListener('change',update)
+      desktop.removeEventListener('change',update)
+      if(pending)pending.onload=null
+      node.src=poster
+    }
+  },[motion,poster,who.id])
   return <span className={portrait?'alien portrait':'alien badge'} aria-hidden="true">
-    <img src={'/cast/'+who.id+'.webp'} width="960" height="960" alt="" decoding="sync" draggable={false}/>
+    <img key={who.id} ref={image} src={poster} width="960" height="960" alt="" decoding="async" draggable={false}/>
   </span>
 }
 export function Podium({index,nickname='',right=false}: {index:number,nickname?:string,right?:boolean}) {
@@ -26,7 +70,7 @@ export function Podium({index,nickname='',right=false}: {index:number,nickname?:
   },[label])
   return <div className={'act '+(right?'right':'left')}>
     <div className="figurine">
-      <Alien key={character.id} index={index} portrait/>
+      <Alien key={character.id} index={index} portrait motion="stage"/>
       <img alt="" className="desk" width="960" height="576" src={right?'/cast/rose.webp':'/cast/aqua.webp'} draggable={false}/>
     </div>
     <svg className="plate" viewBox="0 0 300 82" aria-hidden="true">
@@ -48,7 +92,7 @@ export function CharacterButton({index,open,disabled}: {index:number,open:()=>vo
     return ()=>{photos.length=0}
   },[])
   return <button type="button" className="pickAlien" disabled={disabled} onClick={open} aria-haspopup="dialog">
-    <Alien index={index} portrait/>
+    <Alien index={index} portrait motion="still"/>
     <span className="pickText"><small>Ton alien</small><strong>{cast[index]?.name}</strong></span>
     <span className="change"><LayoutGrid size={18} strokeWidth={2.6}/>Changer</span>
   </button>
@@ -70,7 +114,7 @@ export function Gallery({index,taken,select,busy,error}:GalleryProps) {
           style={{'--day':light,'--dusk':dark} as CSSProperties}
           className={'castCard'+(active?' selected':'')+(occupied?' occupied':'')}
           onClick={()=>select(i)}>
-          <Alien index={i} portrait/>
+          <Alien index={i} portrait motion={occupied?'still':'mini'}/>
           {active&&<span className="castCheck"><Check strokeWidth={3.5} size={16}/></span>}
           <span className="castLabel">{name}</span>
           {occupied&&<span className="reserved">Déjà pris</span>}

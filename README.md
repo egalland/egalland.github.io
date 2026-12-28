@@ -59,13 +59,19 @@ Tu peux changer d’alien dans le salon et entre les manches, sans perdre tes po
 
 Les douze figurines et les deux pupitres sont modélisés et éclairés dans Blender 4.5 avec Cycles. Le jeu charge les rendus transparents de `public/cast` pour limiter les calculs sur mobile. Les personnages sont définis dans `game/cast.ts` et affichés par `app/Characters.tsx`. Pour conserver les choix et les salons existants, garder les identifiants et l’ordre du tableau. Ajouter les nouveaux personnages à la fin.
 
-Le dépôt contient les rendus prêts à jouer. Pour les régénérer depuis la racine du projet avec Blender, utiliser cette commande.
+Les personnages clignent des yeux, tournent la tête et saluent avec des gestes propres à leur tenue. Pip peint avec son pinceau, Paprika ouvre sa pince et Mochi présente un cœur. Les mouvements du regard, du coude, du poignet et des accessoires sont animés dans Blender. Chaque boucle dure 3,2 secondes.
+
+Les grands pupitres utilisent les WebP animés de `public/cast/stage` (544 px, 20 images par seconde). Sur téléphone, dans la galerie, dans le salon et dans les classements, le jeu utilise les boucles de `public/cast/mini` (216 px, 15 images par seconde). Le portrait reste fixe si le navigateur signale une préférence pour moins d’animations ou pour l’économie de données, ou si le chargement de la boucle échoue.
+
+Les fichiers prêts à jouer sont fournis. Pour les recréer à la racine du projet avec Blender 4.5 puis Node.js et `sharp` 0.35.4, lancer les commandes suivantes après `npm ci`.
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --output public/cast --size 960 --samples 32
+blender --background --factory-startup --python-exit-code 1 --python tools/studio.py -- --motion --size 544 --samples 10 --output work/images --blend work/scenes
+node tools/loops.mjs work/images
 ```
 
-Ajouter `--only ziggy` pour limiter le rendu à Ziggy ou `--cpu` pour le calcul sur processeur.
+Pour ne produire que Ziggy, ajouter `--only ziggy` aux commandes Blender et `ziggy` à la commande Node. Utiliser `--cpu` pour le calcul sur processeur. L’option `--blend` enregistre chaque scène avec ses courbes d’animation. En ajoutant `--save-only`, on peut ouvrir les modèles dans Blender sans lancer le rendu.
 
 ## Enrichir les listes
 

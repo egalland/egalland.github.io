@@ -1,16 +1,20 @@
 """Green Room • figurines et pupitres. Blender 4.5 en mode arrière-plan.
 blender -b --factory-startup --python tools/studio.py -- --output public/cast
 """
-import bpy
-import os, sys, math, argparse, random
+import bpy, bmesh
+import sys, math, argparse
 from math import sin, cos, pi, sqrt, radians
-from mathutils import Vector, Euler
+from mathutils import Vector
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--output', type=Path, default=Path('public/cast'))
-parser.add_argument('--size', type=int, default=896)
-parser.add_argument('--samples', type=int, default=40)
+parser.add_argument('--size', type=int, default=960)
+parser.add_argument('--samples', type=int, default=32)
+parser.add_argument('--motion', action='store_true', help='Rendre les boucles en séquences PNG')
+parser.add_argument('--poses', type=str, default='', help='Images à vérifier, par exemple 1,16,32')
+parser.add_argument('--blend', type=Path, help='Dossier des scènes animées éditables')
+parser.add_argument('--save-only', action='store_true', help='Créer les scènes sans lancer de rendu')
 parser.add_argument('--only', type=str, default='')
 parser.add_argument('--png', action='store_true')
 parser.add_argument('--cpu', action='store_true')
@@ -29,10 +33,17 @@ if not args.cpu:
             if any(d.type==kind for d in addon.devices):
                 for d in addon.devices: d.use=(d.type==kind)
                 sc.cycles.device='GPU'
+                if kind=='OPTIX':sc.cycles.denoiser='OPTIX'
                 break
         except (TypeError,RuntimeError):
             continue
+sc.render.use_persistent_data=True
+sc.render.image_settings.compression=8
 sc.cycles.samples=args.samples
+sc.render.fps=20
+sc.frame_start=1
+sc.frame_end=64
+sc.render.use_file_extension=True
 sc.cycles.use_denoising=True
 sc.cycles.max_bounces=5
 sc.cycles.diffuse_bounces=2
@@ -45,14 +56,14 @@ sc.render.image_settings.color_mode='RGBA'
 sc.render.resolution_percentage=100
 sc.render.resolution_x=args.size
 sc.view_settings.view_transform='Khronos PBR Neutral'
-sc.view_settings.exposure=-.25
+sc.view_settings.exposure=-.28
 sc.render.image_settings.color_depth='8'
 sc.render.threads_mode='FIXED'
 sc.render.threads=6
 sc.world=bpy.data.worlds.new('Studio')
 sc.world.use_nodes=True
-sc.world.node_tree.nodes['Background'].inputs[0].default_value=(.51,.49,.79,1)
-sc.world.node_tree.nodes['Background'].inputs[1].default_value=.48
+sc.world.node_tree.nodes['Background'].inputs[0].default_value=(.46,.43,.70,1)
+sc.world.node_tree.nodes['Background'].inputs[1].default_value=.40
 cam=bpy.data.objects.new('Caméra',bpy.data.cameras.new('Portrait'))
 sc.collection.objects.link(cam)
 cam.data.type='ORTHO'
@@ -70,11 +81,11 @@ def lighting(name,pos,energy,size,tint):
     return obj
 
 spots=[
-    (lighting('Boîte à lumière',(-4.3,-5.7,8),730,5,(1,.89,.75)),(-4.3,-5.7,6)),
-    (lighting('Réflecteur',(4,-4,4),310,4.2,(.75,.84,1)),(4.5,-4,1.8)),
-    (lighting('Liseré rose',(3.6,2.4,6),940,3,(1,.35,.72)),(3.6,2.4,3.8)),
-    (lighting('Liseré glacier',(-4,1.4,4),790,2.8,(.38,.83,1)),(-4.2,1.6,2)),
-    (lighting('Rampe',(0,-4,1),90,3,(1,.72,.72)),(0,-4.5,-2.5))]
+    (lighting('Boîte à lumière',(-4.3,-5.7,8),806,4.6,(1,.905,.78)),(-4.3,-5.7,6)),
+    (lighting('Réflecteur',(4,-4,4),305,4.2,(.73,.85,1)),(4.5,-4,1.8)),
+    (lighting('Liseré rose',(3.6,2.4,6),1150,2.4,(1,.34,.64)),(3.6,2.4,3.8)),
+    (lighting('Liseré glacier',(-4,1.4,4),888,2.35,(.32,.81,1)),(-4.2,1.6,2)),
+    (lighting('Rampe',(0,-4,1),101,3.8,(1,.70,.65)),(0,-4.5,-2.5))]
 
 def frame(z=3.12,h=6.4):
     sc.render.resolution_y=round(args.size*h/6.4)
@@ -109,6 +120,17 @@ def material(code,rough=.37,metal=0,coat=.11,glow=0):
         mats[key]=m
     return mats[key]
 
+def velvet(code):
+    # Suédine des vestes. Les revers et le passepoil prennent la lumière autrement.
+    m=material(code,.67,0,.014)
+    shader=m.node_tree.nodes['Principled BSDF']
+    shader.inputs['Sheen Weight'].default_value=.21
+    shader.inputs['Sheen Tint'].default_value=srgb(code)
+    return m
+
+def satin(code):
+    return material(code,.43,.05,.18)
+
 def apply(o,col,parent=None,p=(0,0,0),r=(0,0,0)):
     if col is not None: o.data.materials.append(material(col) if isinstance(col,str) else col)
     o.parent=parent
@@ -116,8 +138,10 @@ def apply(o,col,parent=None,p=(0,0,0),r=(0,0,0)):
     o.rotation_euler=tuple(radians(a) for a in r)
     return o
 
-def group(parent=None,p=(0,0,0),r=(0,0,0)):
-    o=bpy.data.objects.new('Assemblage',None);sc.collection.objects.link(o)
+def group(parent=None,p=(0,0,0),r=(0,0,0),name='Assemblage'):
+    o=bpy.data.objects.new(name,None);sc.collection.objects.link(o)
+    o.empty_display_type='PLAIN_AXES'
+    o.empty_display_size=.18
     return apply(o,None,parent,p,r)
 
 def surface(points,faces,col,parent,p=(0,0,0),r=(0,0,0)):
@@ -130,17 +154,29 @@ def surface(points,faces,col,parent,p=(0,0,0),r=(0,0,0)):
 def round_edges(o,w):
     if w:
         mod=o.modifiers.new('Bords arrondis','BEVEL')
-        mod.width=w;mod.segments=5;mod.harden_normals=True
+        mod.width=w;mod.segments=14 if w>.34 else 5;mod.harden_normals=True
         n=o.modifiers.new('Reflets','WEIGHTED_NORMAL');n.keep_sharp=True
     return o
 
+def sphere_object(detail):
+    # Un seul gabarit par résolution. Les maillages restent éditables séparément.
+    if detail not in spheres:
+        mesh=bpy.data.meshes.new('Sphère')
+        bm=bmesh.new()
+        bmesh.ops.create_uvsphere(bm,u_segments=detail,v_segments=detail*2//3,radius=1)
+        bm.to_mesh(mesh)
+        bm.free()
+        for f in mesh.polygons:f.use_smooth=True
+        spheres[detail]=mesh
+    obj=bpy.data.objects.new('Volume',spheres[detail].copy())
+    sc.collection.objects.link(obj)
+    return obj
+
+spheres={}
 def ball(parent,p,s,c,r=(0,0,0)):
     size=(s,s,s) if isinstance(s,(float,int)) else s
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48 if max(size)>.19 else 24,ring_count=32 if max(size)>.19 else 16)
-    o=bpy.context.object
-    for v in o.data.vertices:
-        v.co.x*=size[0];v.co.y*=size[1];v.co.z*=size[2]
-    for f in o.data.polygons:f.use_smooth=True
+    o=sphere_object(48 if max(size)>.19 else 24)
+    o.scale=size
     return apply(o,c,parent,p,r)
 
 def box(parent,p,s,c,b=.06,r=(0,0,0)):
@@ -200,7 +236,7 @@ def lathe(parent,p,profile,c,r=(0,0,0),ratio=1):
     return o
 
 ink=material('211639',.32,0,.03)
-gold=material('ffb730',.27,.46,.32)
+gold=material('ffbd3c',.235,.57,.32)
 shine=material('fffdf4',.16,0,.24,.92)
 porcelain=material('fff5de',.32)
 navy='30254c'
@@ -208,27 +244,62 @@ rose='ff678e'
 red='ff4355'
 cream='fff4d2'
 
+# Tours, regards et clignements sont calculés dans des repères locaux distincts.
+def pivot(parent,point,name):
+    joint=group(parent,point,name=name)
+    local=group(joint,tuple(-v for v in point))
+    return joint,local
+
+def iris_color(code):
+    # Émail bicolore, foncé sous la paupière et translucide en bas.
+    m=material(code,.22,.19,.33)
+    nt=m.node_tree
+    if 'Rayon' not in nt.nodes:
+        pos=nt.nodes.new('ShaderNodeTexCoord');pos.location=(-900,250)
+        split=nt.nodes.new('ShaderNodeSeparateXYZ');split.location=(-695,250)
+        ramp=nt.nodes.new('ShaderNodeValToRGB');ramp.name='Rayon';ramp.location=(-490,250)
+        rgb=srgb(code)[:3]
+        ramp.color_ramp.elements[0].color=tuple(min(1,v*2.7+.072) for v in rgb)+(1,)
+        ramp.color_ramp.elements[1].color=tuple(v*.12 for v in rgb)+(1,)
+        ramp.color_ramp.elements.new(.42).color=tuple(v*1.04 for v in rgb)+(1,)
+        nt.links.new(pos.outputs['Generated'],split.inputs[0])
+        nt.links.new(split.outputs['Z'],ramp.inputs[0])
+        nt.links.new(ramp.outputs[0],nt.nodes['Principled BSDF'].inputs['Base Color'])
+    return m
+
 def eye(parent,x,y,z,size,color='19b0b4',look=0,brows=False,lash=False):
-    g=group(parent,(x,y,z),(-4,0,look))
-    g.scale=(size,)*3
+    axis=group(parent,(x,y,z),(-4,0,look),'Œil')
+    axis.scale=(size,)*3
+    sign=1 if x>=0 else -1
+    g=group(axis,name='Ouverture')
+    # Contour supérieur biseauté et cils plus effilés.
+    ball(g,(0,.012,.028),(.981,.662,1.058),ink)
+    ball(g,(0,-.044,0),(.971,.718,1.045),porcelain)
     if lash:
-        for a in [42,68,101,125]:
-            dx,dz=cos(radians(a)),sin(radians(a))
-            tube(g,[(dx*.72,-.34,dz*.82),(dx*.96,-.45,dz*1.1),(dx*1.16,-.5,dz*1.26,.78)],.068,ink,True)
-    ball(g,(0,0,0),(.96,.72,1.045),porcelain)
-    iris=group(g,(.03,-.57,.015),(-1,0,2))
-    ball(iris,(0,0,0),(.675,.276,.764),ink)
-    ball(iris,(0,-.045,0),(.62,.262,.710),material(color,.26,.12,.17))
-    ball(iris,(0,-.114,.062),(.532,.241,.598),material('141029',.16,.06,.36))
-    ball(iris,(-.23,-.332,.357),(.156,.045,.171),shine,(-14,0,-12))
-    ball(iris,(.249,-.324,-.11),(.071,.032,.078),shine)
+        for a in ([48,70,95] if x else [43,67,92,117,138]):
+            dx,dz=cos(radians(a))*sign,sin(radians(a))
+            tube(g,[(dx*.74,-.34,dz*.81),(dx*1.02,-.35,dz*1.102),
+                    (dx*1.33+sign*.042,-.30,dz*1.261,.31)],.077,ink,True)
+    socket=group(g,(0,-.078,0),name='Regard')
+    iris=group(socket,(.008,-.525,-.033),(-1,0,1.2-sign*1.6))
+    ball(iris,(0,0,0),(.72,.299,.817),ink)
+    ball(iris,(0,-.047,0),(.659,.281,.75),iris_color(color))
+    ball(iris,(0,-.126,.049),(.511,.25,.578),material('100d28',.16,.06,.36))
+    # Reflets des boîtes à lumière et éclat coloré dans l’iris.
+    ball(iris,(-.233,-.346,.353),(.178,.057,.195),shine,(-14,0,-12))
+    ball(iris,(.279,-.347,-.119),(.073,.035,.075),shine)
+    ball(iris,(-.355,-.255,-.397),(.097,.024,.044),material('fff3c6',.21,.12,.17,.22),(0,39,0))
+    lid=group(axis,(0,-.65,.025),name='Paupière')
+    arc=[(v,-.089*(1-v*v),.227-.367*v*v,.94-.36*v*v)
+         for v in [-.84,-.63,-.42,-.21,0,.21,.42,.63,.84]]
+    tube(lid,arc,.103,ink,True)
+    joints['eyes'].append((g,socket,lid,x))
     if brows:
-        sign=1 if x>=0 else -1
-        tube(g,[(-.39*sign,-.05,1.07,.6),(0,-.08,1.24),(.46*sign,.1,1.19,.6)],.095,ink,True)
+        tube(axis,[(-.39*sign,-.05,1.13,.6),(0,-.08,1.31),(.46*sign,.1,1.26,.45)],.091,ink,True)
 
 def smile(head,z,w,h,kind=0):
     dark=material('451531',.58,0,.01)
-    def line(x):return z+.13*x*x
+    def line(x):return z+.129*x*x+.024*x
     def border(x):return line(x)-h*(1-x*x)**.72
     def y(x,f):return -1.575*sqrt(max(.025,1-(x*w/headwidth)**2-((f-3.52)/headheight)**2))
     if kind==1:
@@ -246,10 +317,13 @@ def smile(head,z,w,h,kind=0):
                 if i and j:faces.append((k-10,k-9,k,k-1))
         obj=surface(verts,faces,c,head)
         obj.modifiers.new('Volume','SOLIDIFY').thickness=.016
+    # Bord arrondi pour que le sourire accroche la lumière à trois quarts.
+    for edge in (line,border):
+        tube(head,[(x*w,y(x,edge(x))-.021,edge(x)) for x in [i/16 for i in range(-16,17)]],.026,dark)
     patch(-1,1,line,border,dark,.026)
-    patch(-.68,.68,lambda x:border(x)+h*.42*(1-(x/.68)**2)**.78,border,material('ff6282',.44,0,0),.044)
+    patch(-.70,.70,lambda x:border(x)+h*.45*max(0,1-(x/.70)**2)**.78,border,material('ff5276',.44,0,0),.044)
     if kind==0:
-        patch(-.81,.81,line,lambda x:line(x)-.27*h*(1-(x/.81)**2)**.4,porcelain,.052)
+        patch(-.81,.81,line,lambda x:line(x)-.295*h*max(0,1-(x/.81)**2)**.4,porcelain,.052)
     if kind==2:
         for sign in [-1,1]:
             x=sign*.38
@@ -258,7 +332,8 @@ def smile(head,z,w,h,kind=0):
         ball(head,(x*w,y(x,line(x))-.023,line(x)),.047,dark)
 
 def cap(head,hue,trim,band):
-    c=group(head,(-.28,-.04,4.60),(0,-12,-15))
+    c=group(head,(-.29,-.04,4.659),(0,-12,-13))
+    hue=velvet(hue)
     lathe(c,(0,0,0),[(.15,-.09),(.99,-.08),(1.2,-.04),(1.21,.1),(1.16,.54),(.98,.85),(.53,1.11),(.16,1.16),(.01,1.16)],hue,ratio=.96)
     ring(c,(0,0,.01),1.16,.052,band,s=(1,.97,1))
     ball(c,(0,-.93,.038),(1.38,1.03,.115),band)
@@ -266,86 +341,207 @@ def cap(head,hue,trim,band):
     cyl(c,(0,0,1.181),.15,.095,trim,.04)
     for s in [-1,1]:
         tube(c,[(0,0,1.18),(s*.38,-.565,.97),(s*.615,-.89,.61),(s*.697,-.93,.16)],.016,band)
-    ball(c,(0,-1.007,.596),(.37,.065,.37),trim,(-25,0,0))
-    star(c,(0,-1.085,.64),.271,band,(-25,0,0))
+    # Visière surpiquée.
+    for j in range(23):
+        a=(j-11)*.097
+        x=1.227*sin(a);y=-.94-.915*cos(a)
+        ball(c,(x,y,.128),(.038,.013,.012),'ffb268',(0,0,math.degrees(a)*.77))
+    crest=group(c,(0,-1.037,.6),(-25,0,0))
+    cyl(crest,(0,0,0),.384,.104,trim,.04,(90,0,0))
+    ring(crest,(0,-.045,0),.361,.027,gold,(90,0,0))
+    star(crest,(0,-.067,0),.287,band)
+    for s in (-1,1):
+        for j in range(2):
+            ring(c,(s*(.864+.118*j),-.594+.15*j,.592),.045,.014,band,(68,0,s*(52+11*j)))
 
 def antenna(head,s,skin,end,z=5.28,x=2.00):
-    tube(head,[(s*.99,.03,4.10,1.4),(s*1.67,.02,4.56),(s*x,-.05,z,.76)],.115,skin)
-    ball(head,(s*x,-.05,z),.232,material(end,.26,0,.42,.09))
+    stem,anchor=pivot(head,(s*1.3,0,4.32),'Antenne')
+    joints['springs'].append((stem,s))
+    tube(anchor,[(s*.99,.03,4.10,1.4),(s*1.67,.02,4.56),(s*x,-.05,z,.76)],.115,skin)
+    ball(anchor,(s*x,-.05,z),.232,material(end,.22,0,.45,.07))
+    ring(anchor,(s*(x-.05),-.035,z-.211),.113,.029,gold,(0,s*21,0))
+    return anchor
 
 def ear(head,s,skin,pink):
     g=group(head,(s*1.97,-.03,3.32),(0,s*60,0))
     ball(g,(0,0,0),(.417,.306,.649),skin)
     ball(g,(0,-.238,.09),(.244,.081,.41),pink)
+    tube(g,[(-.158,-.282,.174,.37),(-.066,-.326,.024),(.057,-.326,-.111,.58)],.041,skin,True)
 
 def bow(parent,p,col):
-    g=group(parent,p,(0,-4,0))
+    g=group(parent,p,(0,-6,0))
     for s in [-1,1]:
-        ball(g,(s*.286,.04,0),(.306,.14,.245),col,(0,0,-s*14))
-        ball(g,(s*.29,.034,-.108),(.263,.126,.159),col,(0,0,-s*14))
-    ball(g,(0,-.078,0),(.175,.137,.178),col)
+        wing=group(g,(s*.286,.04,0),(0,0,-s*14))
+        wing.scale=(s,1,1)
+        shape=[(-.237,-.115),(.134,-.287),(.306,-.288),(.354,-.19),(.366,.185),(.303,.278),(.14,.274),(-.237,.113)]
+        part=surface([(x,y,z) for y in (-.141,.135) for x,z in shape],
+                     [tuple(range(8)),tuple(range(15,7,-1))]+[(j,j+8,(j+1)%8+8,(j+1)%8) for j in range(8)],
+                     satin(col),wing)
+        round_edges(part,.078)
+        for k in (-1,1):
+            tube(wing,[(-.211,-.151,0),(-.03,-.155,k*.052),(.202,-.144,k*.08,.17)],.025,col)
+    box(g,(0,-.094,0),(.329,.313,.39),satin(col),.117)
+    ring(g,(0,-.092,0),.167,.017,gold,(0,90,0),s=(1.08,.93,1))
+
+def lapel(root,s,trim):
+    # Revers cranté, incliné le long du buste.
+    outline=[(.15,.16),(.93,.978),(.807,1.087),(1.016,1.172),(.825,1.57),(.535,1.611)]
+    pts=[(x*s,-1.084+.115*x*x,z) for x,z in outline]
+    mesh=surface(pts,[tuple(range(len(pts))) if s>0 else tuple(reversed(range(len(pts))))],satin(trim),root)
+    mesh.modifiers.new('Doublure','SOLIDIFY').thickness=.118
+    round_edges(mesh,.037)
+    tube(root,[(s*x,-1.089+.115*x*x,z) for x,z in [(.219,.249),(.526,.589),(.851,.947)]],.013,cream,True)
 
 def shirt(root,cloth,trim,tie,style):
-    ball(root,(0,.02,.558),(1.47,.96,1.63),cloth)
-    ball(root,(0,-.809,.84),(.632,.197,1.114),cream)
-    for side in (-1,1):
-        s=side
-        ball(root,(s*.955,-.51,.714),(.562,.362,1.035),cloth,(0,-s*12,0))
-        ball(root,(s*.60,-.877,.97),(.222,.119,.841),trim,(0,s*22,s*19))
+    ball(root,(0,.02,.558),(1.47,.96,1.63),velvet(cloth))
+    ball(root,(0,-.809,.84),(.632,.197,1.114),velvet(cream))
+    for s in (-1,1):
+        ball(root,(s*.955,-.51,.714),(.562,.362,1.035),velvet(cloth),(0,-s*12,0))
         if style in (0,1):
-            box(root,(s*.356,-.93,1.408),(.601,.112,.522),cream,.055,(0,s*38,0))
-    if style in (0,1):star(root,(.93,-.957,.844),.168,gold,(0,13,16))
-    if style==0:bow(root,(0,-1.128,1.15),tie)
+            lapel(root,s,trim)
+            box(root,(s*.336,-1.01,1.406),(.521,.154,.487),cream,.056,(0,s*38,0))
+        if style==2:
+            ball(root,(s*.60,-.877,.97),(.222,.119,.841),trim,(0,s*22,s*19))
+    if style in (0,1):
+        cyl(root,(.878,-1.007,1.078),.185,.063,gold,.021,(90,0,10))
+        cyl(root,(.878,-1.043,1.078),.153,.033,cloth,.013,(90,0,10))
+        star(root,(.878,-1.077,1.078),.134,gold,(0,13,16))
+        tube(root,[(.88,-.895,.75),(1.059,-.9,.792),(1.25,-.84,.85)],.034,trim,True)
+        for j in range(2):
+            box(root,(1.007+.114*j,-.861,.887),(.164,.052,.131),tie,.02,(0,43,j*12))
+    if style==0:
+        bow(root,(0,-1.224,1.244),tie)
+        for j in range(2):ball(root,(0,-1.014,.762-.242*j),.063,gold)
     if style==1:
-        box(root,(0,-1.06,1.19),(.335,.147,.311),tie,.063,(0,45,0))
-        ball(root,(0,-1.028,.585),(.217,.138,.604),tie)
-        tube(root,[(-.17,-1.14,.582),(0,-1.173,.66),(.17,-1.14,.74)],.036,gold)
+        box(root,(0,-1.147,1.29),(.34,.21,.342),satin(tie),.065,(0,45,0))
+        ball(root,(0,-1.098,.617),(.217,.138,.604),satin(tie))
+        for j in range(2):
+            tube(root,[(-.17,-1.184,.54+j*.131),(0,-1.242,.618+j*.131),(.17,-1.184,.71+j*.131)],.032 if j else .021,gold)
     if style==2:
-        ball(root,(0,-.894,1.33),(1.05,.34,.335),tie)
-        ball(root,(.61,-1.03,.888),(.272,.168,.67),tie,(0,-17,0))
-        star(root,(-.92,-.94,.77),.194,gold,(0,6,-14))
+        ball(root,(0,-.894,1.381),(1.05,.34,.335),satin(tie))
+        ball(root,(.61,-1.03,.928),(.272,.168,.67),satin(tie),(0,-17,0))
+        star(root,(-.92,-.94,.885),.194,gold,(0,6,-14))
     if style==3:
-        ball(root,(0,-.852,.772),(.93,.257,.6),trim)
+        box(root,(0,-.921,.69),(1.756,.32,1.146),velvet(trim),.153)
         ring(root,(0,-.1,1.57),.88,.18,cream)
         for s in [-1,1]:
-            box(root,(s*.64,-.982,1.12),(.25,.187,1),trim,.066,(0,s*8,0))
-            ball(root,(s*.61,-1.113,1.02),(.10,.033,.1),gold)
-        star(root,(0,-1.152,.794),.247,tie)
+            box(root,(s*.64,-.982,1.245),(.262,.195,1.193),trim,.066,(0,s*8,0))
+            cyl(root,(s*.611,-1.102,1.126),.108,.061,gold,.018,(90,0,0))
+            ring(root,(s*.611,-1.139,1.126),.066,.009,cloth,(90,0,0))
+        tube(root,[(-.385,-1.101,.963),(0,-1.101,.937),(.385,-1.101,.963)],.019,cream,True)
+        star(root,(0,-1.126,.641),.21,tie)
 
-def arms(root,skin,cloth,style=0):
-    # Main droite au pupitre, main gauche levée.
-    tube(root,[(1.01,.02,1.29),(1.52,-.13,1.08),(1.76,-.665,.73),(1.64,-.91,.083)],.415,cloth,True)
-    tube(root,[(-.98,.02,1.25),(-1.6,-.105,.82),(-1.973,-.35,.725),(-2.282,-.67,1.42)],.396,cloth,True)
-    ring(root,(-2.282,-.684,1.56),.299,.106,cream,(14,-12,0))
-    tube(root,[(-2.29,-.69,1.43),(-2.35,-.73,1.98)],.259,skin,True)
-    g=group(root,(-2.345,-.8,2.102),(4,-11,0))
-    ball(g,(0,0,0),(.461,.31,.544),skin)
-    if style==0:
-        for px,h,a in [(-.30,.72,-.16),(-.012,.925,-.024),(.25,.752,.157)]:
-            tube(g,[(px*.79,-.025,.18,1.07),(px+a,-.01,h,.90)],.17,skin,True)
-        tube(g,[(.245,-.04,-.03),(.474,-.156,.116),(.645,-.19,.201,.85)],.177,skin,True)
-    elif style==1:
-        for px,h,a in [(-.19,1.01,-.208),(.12,1.02,.246)]:
-            tube(g,[(px*.76,0,.201),(px+a,0,h,.92)],.174,skin,True)
-        ball(g,(-.27,-.203,.144),(.195,.161,.28),skin)
-        tube(g,[(.36,-.016,-.05),(.315,-.2,.15),(.105,-.30,.25,.89)],.176,skin,True)
+def grip(hand,skin):
+    for j in range(3):
+        ball(hand,(.063,-.243,.254-.216*j),(.354-.021*j,.195,.145),skin,(0,-8+j*4,0))
+
+def prop(hand,i,tie):
+    # Les accessoires suivent le poignet et se déplacent réellement devant le corps.
+    item=group(hand,(.15,-.063,.127),(0,-13 if i==6 else -9,0),'Accessoire')
+    if i==6:
+        cyl(item,(0,0,.326),.071,1.59,navy)
+        for z in (-.39,.797,1.04):cyl(item,(0,0,z),.091,.102,gold,.018)
+        orb=group(item,(0,0,1.237),name='Étoile')
+        star(orb,(0,0,0),.414,gold)
+        star(orb,(0,-.094,0),.262,tie)
+        star(orb,(0,-.173,0),.144,shine,n=4)
+        joints['wand']=orb
+    elif i==7:
+        cyl(item,(0,0,.227),.077,1.543,'924333',top=.116)
+        cyl(item,(0,0,.92),.137,.342,gold)
+        for z in (.775,.851):ring(item,(0,0,z),.138,.014,navy)
+        lathe(item,(0,0,1.019),[(.11,0),(.195,.157),(.152,.377),(.08,.465),(.008,.585)],cream)
+        lathe(item,(0,0,1.318),[(.181,0),(.153,.144),(.07,.24),(.01,.321)],tie)
+        ball(item,(-.089,-.118,-.055+1.332),(.053,.056,.124),tie)
+    elif i==9:
+        cyl(item,(0,0,.45),.109,1.738,'ffb231',.016)
+        cyl(item,(0,0,1.405),.108,.272,'ffe1a3',.01,top=.035)
+        cyl(item,(0,0,1.594),.041,.149,ink,.009,top=.009)
+        cyl(item,(0,0,-.355),.122,.166,gold)
+        cyl(item,(0,0,-.471),.112,.161,rose)
+
+def arms(root,skin,cloth,trim,tie,i):
+    # Épaule, coude, poignet et manchette sont des articulations distinctes.
+    suit=velvet(cloth)
+    tube(root,[(1.01,.02,1.29),(1.52,-.13,1.08),(1.76,-.665,.73),(1.64,-.91,.083)],.415,suit,True)
+    tube(root,[(-.98,.02,1.25),(-1.575,-.105,.857),(-1.97,-.35,.777)],.4,suit,True)
+    elbow,lower=pivot(root,(-1.97,-.35,.777),'Coude')
+    joints['elbow']=elbow
+    tube(lower,[(-1.97,-.35,.777),(-2.191,-.524,1.119),(-2.263,-.671,1.447)],.386,suit,True)
+    cuff=group(lower,(-2.271,-.684,1.5),(16,-11,0))
+    cyl(cuff,(0,0,-.014),.414,.284,satin(trim),.073)
+    cyl(cuff,(0,0,.137),.367,.149,cream,.041)
+    ring(cuff,(0,0,-.097),.397,.026,gold)
+    ball(cuff,(.086,-.388,.015),(.081,.031,.081),gold)
+    tube(lower,[(-2.29,-.69,1.53),(-2.345,-.8,1.98)],.259,skin,True)
+    wrist=group(lower,(-2.334,-.783,1.793),name='Poignet')
+    joints['wrist']=wrist
+    tilt=[-6,-7,-7,4,-2,-6,5,4,-5,3,-6,-5][i]
+    g=group(wrist,(0,-.033,.283),(4,tilt,0),'Main')
+    if i==8:
+        ball(g,(0,0,.066),(.48,.326,.56),skin)
+        for s in [-1,1]:
+            jaw=group(g,(s*.19,0,.303),name='Pince')
+            joints['claw'].append((jaw,s))
+            tube(jaw,[(0,0,-.084,1.03),(s*.107,0,.305,.88),(-s*.041,-.044,.734,.234)],.232,skin,True)
+            ball(jaw,(-s*.04,-.048,.348),(.105,.103,.119),cream)
+        return
+    if i==10:
+        box(g,(0,0,.055),(.861,.545,.812),skin,.207)
+        box(g,(0,-.227,.061),(.675,.146,.623),trim,.072)
+        star(g,(0,-.316,.108),.198,shine,n=4)
+        for s in [-1,1]:
+            digit=group(g,(s*.154,0,.351),(0,20*s,0))
+            for j in range(2):
+                box(digit,(0,0,.184+j*.364),(.278,.309,.356),skin,.095)
+                cyl(digit,(0,0,.362*j),.141,.082,navy,.013)
+        box(g,(.344,-.265,.042),(.307,.229,.372),skin,.103,(0,-29,0))
+        return
+    ball(g,(0,0,0),(.448,.294,.47),skin)
+    if i in (0,11):
+        for px,h,a in [(-.284,.697,-.138),(-.012,.887,.011),(.254,.704,.167)]:
+            tube(g,[(px*.79,-.025,.12,1.11),(px+a*.59,.009,h*.71,.88),(px+a,-.027,h,.97)],.16,skin,True)
+        tube(g,[(.201,-.047,-.103,1.199),(.359,-.143,.025),(.595,-.169,.206,.84)],.176,skin,True)
+        if i==11:
+            for j in range(10):
+                a=2*pi*j/10
+                ball(g,(.301*cos(a),.258*sin(a),-.32),.112,gold if j%2 else tie)
+    elif i in (1,4):
+        for px,h,a in [(-.163,1.002,-.202),(.126,1.01,.229)][:2 if i==1 else 1]:
+            tube(g,[(px*.76,0,.159),(px+a*.53,0,h*.686,.88),(px+a,.011,h,.965)],.177,skin,True)
+        ball(g,(-.205,-.207,.185),(.195,.171,.249),skin)
+        if i==4:ball(g,(.023,-.209,.233),(.181,.166,.246),skin)
+        tube(g,[(.36,-.016,-.05),(.324,-.24,.088),(.12,-.346,.156,.89)],.176,skin,True)
+    elif i in (2,5):
+        grip(g,skin)
+        tube(g,[(-.196,.02,.035),(-.283,-.022,.484),(-.232,-.04,.876,.879)],.209,skin,True)
     else:
-        for z in (-.22,.047,.298):ball(g,(.095,-.19,z),(.409,.199,.151),skin)
-        tube(g,[(-.172,.02,.035),(-.277,-.022,.5),(-.222,-.04,.916,.885)],.201,skin,True)
+        grip(g,skin)
+        tube(g,[(.364,.002,-.124),(.364,-.251,.065),(.175,-.36,.218,.85)],.16,skin,True)
+        if i==3:
+            heart=group(g,(0,0,.606),(0,-13,-6),'Cœur')
+            joints['heart']=heart
+            for s in (-1,1):ball(heart,(s*.147,0,.059),(.237,.215,.384),material('ff3866',.21,.2,.34),(0,38*s,0))
+            ball(heart,(-.208,-.201,.19),(.069,.034,.037),shine,(0,-21,0))
+        else:prop(g,i,tie)
 
 def base(root,i,palette):
     global headwidth,headheight
     skin,tone,cheek,cloth,trim,tie,iris=palette
     headwidth=[1.93,1.97,1.76,1.98,1.86,1.822,1.792,1.92,1.932,1.905,1.914,1.964][i]
     headheight=[1.603,1.59,1.674,1.54,1.61,1.57,1.61,1.593,1.469,1.635,1.622,1.54][i]
-    head=group(root,(0,0,0),(0,0,5))
-    ball(head,(0,0,3.52),(headwidth,1.575,headheight),skin)
-    for s in [-1,1]:
-        for x,z,d in [(1.449,3.083,.112),(1.569,3.301,.072),(1.274,2.985,.069)]:
-            y=-1.574*sqrt(1-(x/headwidth)**2-((z-3.52)/headheight)**2)
-            ball(head,(s*x,y,z),(d,d*.51,d),cheek,(0,0,s*43))
+    joint,head=pivot(root,(0,0,3.124),'Tête')
+    joints['head']=joint
+    joint.rotation_euler.z=radians(4)
+    if i!=10:
+        ball(head,(0,0,3.52),(headwidth,1.575,headheight),material(skin,.414,0,.16))
+        for s in [-1,1]:
+            for x,z,d in [(1.449,3.083,.112),(1.569,3.301,.072),(1.274,2.985,.069)]:
+                y=-1.574*sqrt(1-(x/headwidth)**2-((z-3.52)/headheight)**2)
+                ball(head,(s*x,y,z),(d,d*.51,d),cheek,(0,0,s*43))
+    cyl(root,(0,0,1.941),.514,.98,skin,.156)
     shirt(root,cloth,trim,tie,[1,0,2,3,1,2,0,3,2,0,3,0][i])
-    arms(root,skin,cloth,[0,1,2,0,1,2,0,1,2,0,1,0][i])
+    arms(root,skin,cloth,trim,tie,i)
     return head
 
 def ziggy(root,i,pal):
@@ -415,7 +611,12 @@ def orbit(root,i,pal):
         box(h,(s*.208,-1.029,5.068),(.26,.177,.604),trim,.047,(-42,0,0))
     eye(h,0,-1.352,3.625,1.008,iris)
     smile(h,2.473,.385,.222,3)
-    for j in range(3):box(root,(-.296+j*.208,-1.108,.705),(.145,.044,.121),[trim,navy,tie][j],.022)
+    box(root,(-.044,-1.04,.792),(.877,.241,.414),navy,.093)
+    for j in range(3):box(root,(-.286+j*.235,-1.179,.801),(.143,.056,.182),[material('49ffff',.16,.1,.13,.8),trim,cream][j],.023)
+    for s in (-1,1):
+        for j in range(3):
+            a=s*(1.09+j*.139)
+            ball(helmet,(1.857*sin(a),-.921,1.857*cos(a)-.064),(.039,.039,.079),navy,(0,math.degrees(a),0))
 
 def mochi(root,i,pal):
     skin,tone,cheek,cloth,trim,tie,iris=pal
@@ -486,8 +687,8 @@ def cosmo(root,i,pal):
     skin,tone,cheek,cloth,trim,tie,iris=pal
     h=base(root,i,pal)
     for s in [-1,1]:
-        antenna(h,s,skin,tone,5.008,1.782)
-        star(h,(s*1.808,-.303,5.016),.37,gold,(0,s*15,0))
+        branch=antenna(h,s,skin,tone,5.008,1.782)
+        star(branch,(s*1.808,-.303,5.016),.37,gold,(0,s*15,0))
         ear(h,s,skin,tone)
     eye(h,0,-1.388,3.576,.997,iris,lash=True)
     smile(h,2.565,.494,.299,3)
@@ -512,16 +713,20 @@ def pip(root,i,pal):
         cyl(g,(0,-.17,.09),.443,.891,tone,.14,top=.069)
         ball(g,(0,0,.725),.126,tone)
         eye(h,s*.779,-1.233,3.575,.616,iris,8*s)
+        ball(h,(.261*s,-1.341,2.944),(.401,.182,.276),'fff1bf',(0,0,9*s))
         for j in range(2):
             z=2.949+j*.166
             tube(h,[(s*1.174,-1.135,z),(s*1.696,-1.124,z+j*.111-.094),(s*2.045,-1,z+j*.161-.13,.5)],.044,navy,True)
-        tube(h,[(0,-1.524,2.964),(.272*s,-1.425,2.817),(.513*s,-1.388,2.974)],.048,ink,True)
-    ball(h,(0,-1.532,3.022),(.185,.103,.119),tone)
+        tube(h,[(0,-1.553,2.964),(.272*s,-1.531,2.817),(.513*s,-1.481,2.974)],.048,ink,True)
+    ball(h,(0,-1.567,3.022),(.185,.103,.119),tone)
     g=group(h,(-.295,-.211,4.985),(0,-13,-6))
     cyl(g,(0,0,0),1.043,.252,navy,.088)
     ball(g,(0,0,.225),(1.392,1.091,.414),tie)
     tube(g,[(0,0,.566),(-.085,0,.799)],.083,tie,True)
-    for j in range(3):ball(root,(-.371+j*.281,-1.096,.76+.147*sin(j*4)),(.067,.041,.086),[tone,tie,'fff038'][j])
+    for j in range(3):ball(root,(-.463+j*.431,-1.096,.775+.092*sin(j*4)),(.067,.041,.085),[tone,tie,'fff038'][j])
+    for s in (-1,1):
+        for j in range(2):
+            tube(root,[(s*.916,-.86,1.202-j*.263),(s*1.18,-.846,1.205-j*.263),(s*1.404,-.712,1.166-j*.263)],.049,trim,True)
 
 def paprika(root,i,pal):
     skin,tone,cheek,cloth,trim,tie,iris=pal
@@ -535,6 +740,9 @@ def paprika(root,i,pal):
             ball(h,(s*(.87+.226*j),-1.189+.123*j,3.615-.123*j),(.089,.073,.097),cheek)
         ball(h,(s*.59,-1.466,3.611),(.388,.175,.094),tone,(0,s*13,0))
     smile(h,3.216,.956,.622,0)
+    for s in (-1,1):
+        for j in range(2):
+            ball(root,(s*.266,-1.013,.917-j*.282),(.072,.037,.072),navy)
     # Toque de cuisine à bord côtelé
     g=group(h,(-.08,-.067,4.73),(0,-5,0))
     cyl(g,(0,0,.205),.958,.676,'fff8dc',.061,top=1.074)
@@ -580,20 +788,35 @@ def pixel(root,i,pal):
     for s in [-1,1]:
         box(g,(s*1.997,0,.118),(.558,1.132,1.245),tone,.244)
         box(g,(s*2.198,0,.116),(.341,.798,.964),tie,.146)
-        ball(g,(.697*s,-1.688,.216),(.262,.103,.487),light)
+        screen=group(g,(.697*s,-1.688,.216),name='Diode')
+        joints['screens'].append((screen,s))
+        ball(screen,(0,0,0),(.262,.103,.461),light)
+        ball(screen,(-.077,-.096,.18),(.071,.027,.107),shine)
+        for k in range(3):
+            box(g,(s*2.23,-.398,-.051+.16*k),(.14,.059,.059),cream,.018)
+        cyl(g,(s*1.379,-1.646,.885),.082,.041,tone,.019,(90,0,0))
+        box(g,(s*1.379,-1.677,.885),(.114,.022,.031),skin,.009,(0,s*29,0))
         for j in range(3):
             box(g,(s*(.878+.116*j),-1.691,-.309),(.066,.081,.224),rose,.032,(0,20,0))
         box(g,(s*.988,-.69,1.391),(.368,.22,.186),trim,.052)
     tube(g,[(-.461,-1.709,-.394),(0,-1.727,-.589),(.461,-1.709,-.394)],.071,light,True)
-    cyl(g,(0,0,1.683),.074,.588,navy)
+    stem,anchor=pivot(g,(0,0,1.563),'Antenne')
+    joints['springs'].append((stem,1))
+    cyl(anchor,(0,0,1.783),.074,.574,navy)
     cyl(g,(0,0,1.522),.238,.154,tone)
-    ball(g,(0,0,2.062),.254,tie)
+    ring(g,(0,0,1.591),.182,.034,light)
+    ball(anchor,(0,0,2.062),.254,material(tie,.18,.27,.39,.39))
+    ball(anchor,(-.083,-.211,2.149),.056,shine)
+    for j in range(3):
+        box(root,(-.193+j*.193,-1.112,1.109),(.111,.081,.111),[tie,light,cream][j],.033)
 
 def lune(root,i,pal):
     skin,tone,cheek,cloth,trim,tie,iris=pal
     h=base(root,i,pal)
     for s in [-1,1]:
-        g=group(h,(s*1.185,.198,5.028),(0,s*27,0))
+        ear_joint,anchor=pivot(h,(s*.877,.198,4.234),'Oreille')
+        joints['springs'].append((ear_joint,s))
+        g=group(anchor,(s*1.185,.198,5.028),(0,s*27,0))
         ball(g,(0,0,0),(.467,.373,1.219),skin)
         ball(g,(0,-.29,.073),(.278,.129,.938),tone)
         ring(g,(0,0,.721),.36,.053,gold,s=(1.12,1,1))
@@ -604,7 +827,11 @@ def lune(root,i,pal):
             ball(h,(x,-.927+.035*j,4.827-.052*j),.147+.015*sin(j*3),gold)
         star(h,(s*.677,-.962,4.921),.217,gold,(0,12*s,0),4)
     star(h,(0,-1.022,5.126),.546,gold,(0,0,0),4)
-    ball(h,(0,-1.094,5.132),(.139,.086,.213),tie)
+    ball(h,(0,-1.148,5.132),(.145,.118,.217),material(tie,.117,.29,.45,.264))
+    ball(h,(-.038,-1.257,5.20),(.033,.016,.045),shine)
+    for s in (-1,1):
+        star(h,(s*.449,-1.082,4.683),.109,shine,n=4)
+        ball(h,(s*.502,-1.079,4.847),.081,tie)
     smile(h,2.835,.398,.255,3)
 
 # Corps, oreille, taches, veste, revers, accessoire et iris.
@@ -623,6 +850,118 @@ cast=[
  ('lune',lune,['fff3e1','ff94b6','f797b4','8849bf','a685ec','3dd4df','2584d1']),
 
 ]
+def animate(i,root,j):
+    # Boucle sans arrêt en fin de cycle. L'image 65 est la clef de raccord,
+    # les 64 précédentes sont exportées. Les impulsions ont une attaque douce.
+    length=sc.frame_end
+    def pulse(t,center,width):
+        d=(t-center+.5)%1-.5
+        return .5+.5*cos(pi*d/width) if abs(d)<width else 0
+    def pose(o,angles):
+        o.rotation_euler=tuple(radians(a) for a in angles)
+        o.keyframe_insert(data_path='rotation_euler',frame=f)
+    def shift(o,pos):
+        o.location=pos
+        o.keyframe_insert(data_path='location',frame=f)
+    def resize(o,scale):
+        o.scale=scale
+        o.keyframe_insert(data_path='scale',frame=f)
+
+    for f in range(1,length+2):
+        t=(f-1)/length
+        a=t*2*pi
+        phase=(i*.137)%1
+        q=a+phase*2*pi
+        sway=sin(q)
+        accent=pulse(t,.284+.031*(i%5),.265)
+        glance=pulse(t,.698+.033*(i%4),.214)
+        beat=sin(4*a)
+        breath=sin(2*q-.47)
+        # Approche, salutation et petite reprise du regard vers le voisin.
+        bob=.047*breath+.051*accent
+        roll=2.06*sway+[-4,3,-2,5,4,-3,4,-4,3,-4,-3,3][i]*accent
+        nod=1.5*breath-3.1*accent
+        if i==4:
+            bob+=.071*beat
+            roll+=4.2*cos(a*2)
+            nod+=3.8*beat
+        elif i in (2,5,9):
+            nod-=5.42*pulse(t,.455,.12)
+        elif i==11:
+            bob*=.53
+            roll*=.68
+        shift(root,(0,0,.027*breath))
+        shift(j['head'],(.039*sway,0,3.124+bob))
+        pose(j['head'],(nod,roll,3.6+3.1*cos(q)+6*glance))
+        for stem,s in j['springs']:
+            tip=(5.4 if i==11 else 11)*s
+            pose(stem,(2.3*sin(2*q-.6),tip*(.4*sin(2*q-.83)+.59*accent*sin(a*3-.43)),0))
+        blink_center=[.625,.78,.26,.655,.734,.446,.72,.642,.71,.536,.693,.736][i]
+        blink=min(1,1.42*pulse(t,blink_center,.049))
+        gaze=pulse(t,.655+.033*(i%4),.19)
+        for opening,socket,lid,x in j['eyes']:
+            wink=min(1,1.23*pulse(t,.321,.091)) if i in (0,1,7,11) and x<0 else 0
+            closed=max(blink,wink)
+            aperture=1-closed
+            width=.001 if aperture<.32 else 1-.061*closed
+            resize(opening,(width,width,max(.001,aperture)))
+            visible=1 if aperture<.32 else .001
+            resize(lid,(visible,visible,visible))
+            pose(socket,(-2.2*breath-2*accent,0,6.6*gaze-3.3*accent))
+        for screen,s in j['screens']:
+            resize(screen,(1+.22*blink,1,1-.87*blink))
+            shift(screen,(.697*s+.077*gaze,-1.688,.216+.031*breath))
+        # Un mouvement par métier, autour du coude puis du poignet.
+        salute=sin(5*a-.15)*accent
+        elbow=1.29*sin(2*q)+1.62*accent
+        wrist=2.1*sin(q-.46)
+        lift=.081*accent
+        if i in (0,1,11):
+            wrist+=11*accent+(18 if i==0 else 12)*salute
+            elbow+=2.4*salute
+        elif i in (2,5):
+            lift=.177*accent+.084*salute
+            wrist+=8.7*salute
+        elif i==3:
+            lift=.14*accent
+            resize(j['heart'],(1+.169*accent+.068*salute,)*3)
+            wrist+=4.8*salute
+        elif i==4:
+            lift=.108*beat
+            wrist=9+11.5*cos(2*a)
+            elbow=2.6*cos(2*a-.485)
+        elif i==7:
+            wrist=-3+5.9*sin(2*a)
+        elif i in (6,9):
+            wrist+=5*(1+sin(q))+.5+6.9*salute
+            if 'wand' in j:pose(j['wand'],(0,27*sin(2*a),9*sin(q)))
+        elif i==8:
+            for jaw,s in j['claw']:
+                pose(jaw,(0,s*(6.4+5.9*sin(a*3)+5.2*accent),0))
+            lift+=.063*sin(3*a)
+        elif i==10:
+            wrist=round(4+7.7*sin(2*a))
+        shift(j['elbow'],(-1.967,-.35,.777+lift))
+        pose(j['elbow'],(3.2*breath,elbow,1.76*sway))
+        pose(j['wrist'],(18+3*accent if i==7 else -5.3*accent,wrist,6*sin(q)-5*salute))
+    sc.frame_set(1)
+
+def save_scene(key):
+    # Sauvegarder une vraie scène Blender, caméra et courbes d’animation incluses.
+    args.blend.mkdir(parents=True,exist_ok=True)
+    sc.name=key.capitalize()
+    sc.render.filepath='//rendu/'+key+'-'
+    for area in bpy.context.screen.areas:
+        if area.type=='VIEW_3D':
+            view=area.spaces.active
+            view.region_3d.view_perspective='CAMERA'
+            view.overlay.show_overlays=False
+            view.shading.color_type='MATERIAL'
+            view.region_3d.view_camera_zoom=12
+    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=str(args.blend.resolve()/(key.capitalize()+'.blend')),compress=True,copy=True)
+
 def render(key):
     sc.render.filepath=str(args.output.resolve()/(key+('.png' if args.png else '.webp')))
     bpy.ops.render.render(write_still=True)
@@ -631,15 +970,29 @@ for i,(key,build,pal) in enumerate(cast):
     if args.only and key not in args.only.split(','):continue
     print('Création de',key,flush=True)
     frame()
-    root=group(r=(0,0,args.angle))
+    root=group(r=(0,0,args.angle),name=key.capitalize())
+    joints={'eyes':[],'springs':[],'claw':[],'screens':[]}
+    spheres.clear()
     build(root,i,pal)
-    render(key)
+    animate(i,root,joints)
+    if args.blend:save_scene(key)
+    if args.motion or args.poses:
+        sc.render.image_settings.file_format='PNG'
+        folder=args.output.resolve()/key
+        folder.mkdir(parents=True,exist_ok=True)
+        for f in (map(int,args.poses.split(',')) if args.poses else range(1,sc.frame_end+1)):
+            sc.frame_set(f)
+            sc.render.filepath=str(folder/f'{f:03d}.png')
+            bpy.ops.render.render(write_still=True)
+    elif not args.save_only:
+        render(key)
     bpy.data.batch_remove([x for x in sc.objects if x.type not in ('LIGHT','CAMERA')])
     bpy.data.orphans_purge(do_recursive=True)
 
 # Un pupitre par côté. Le nom du joueur est ajouté dans le jeu.
 for key,strip,neon in [('aqua','1388c7','35f9e3'),('rose','d13081','ff6dac')]:
     if args.only and key not in args.only.split(','):continue
+    if args.motion or args.poses or args.save_only:continue
     print('Création de',key,flush=True)
     frame(-.96,3.84)
     body=material('312561',.27,.28,.18)

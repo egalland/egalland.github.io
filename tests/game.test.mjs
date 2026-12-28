@@ -55,6 +55,23 @@ test('douze candidats avec leurs rendus et deux pupitres en WebP',()=>{
    assert.equal(bytes.readUInt32LE(4)+8,bytes.length)
  }
 })
+test('chaque alien possède deux animations transparentes de 3,2 secondes en boucle',async()=>{
+ const {default:sharp}=await import('sharp')
+ for(const {id} of cast)for(const [folder,size,frames] of [['stage',544,64],['mini',216,48]]){
+   const url=new URL('../public/cast/'+folder+'/'+id+'.webp',import.meta.url)
+   const data=readFileSync(url)
+   const meta=await sharp(data,{animated:true}).metadata()
+   assert.equal(meta.format,'webp',id)
+   assert.equal(meta.hasAlpha,true,id)
+   assert.deepEqual([meta.width,meta.pageHeight,meta.pages,meta.loop],[size,size,frames,0],id)
+   assert.equal(meta.delay.reduce((a,b)=>a+b,0),3200,id)
+   const sample=page=>sharp(data,{page}).resize(72).raw().toBuffer()
+   const start=await sample(0)
+   const gesture=await sample(Math.floor(frames/3))
+   const changed=gesture.reduce((n,value,k)=>n+Number(Math.abs(start[k]-value)>25),0)
+   assert.ok(changed>200,id+' doit changer de pose')
+ }
+})
 test('réservation, choix simultanés, libération et reconnexion',()=>{
  const {r,players,act}=salon()
  assert.throws(()=>admit(r,{name:'Sam',character:'inconnu'},101),/liste/)
