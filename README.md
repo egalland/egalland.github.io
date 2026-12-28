@@ -18,7 +18,7 @@ Après modification de la sélection, exécuter `node scripts/build-portfolio.mj
 
 ## Green Room
 
-[Jouer à Green Room](https://egalland.github.io/games/greenroom/) ouvre le jeu directement sur le portfolio. Les joueurs du [site d’origine](https://green-room.emmanuel-galland117.chatgpt.site/) et de GitHub Pages peuvent rejoindre le même salon. Le serveur du jeu valide les mots, synchronise les manches et calcule les raretés. Les statistiques personnelles restent dans le navigateur, séparément sur chaque site.
+[Jouer à Green Room](https://egalland.github.io/games/greenroom/) ouvre le jeu directement sur le portfolio. Lance une manche en solo, rejoins un salon libre sans code ou crée un salon privé sur invitation. Les joueurs du [site d’origine](https://green-room.emmanuel-galland117.chatgpt.site/) et de GitHub Pages partagent la même liste de salons libres. Le serveur du jeu valide les mots, synchronise les manches et calcule les raretés. Les statistiques personnelles restent dans le navigateur, séparément sur chaque site.
 
 Le dossier `games/greenroom/` contient le client compilé depuis [egalland/green-room](https://github.com/egalland/green-room). Pour le régénérer, lancer `npm ci` puis `node tools/pages/build.mjs` dans le dépôt du jeu avec Node.js 24 et reprendre le contenu de `out/games/greenroom/`. Le code source et son historique complet restent disponibles dans le dépôt du jeu.
 
