@@ -38,6 +38,7 @@ const counter=browse.querySelector('.counter');
 const deck=document.querySelector('.deck');
 const canHover=matchMedia('(any-hover:hover) and (any-pointer:fine)');
 let visible=covers, active=null, pointed=null, frame=0, x=0, y=0;
+let hoverTimer, hoverOrigin, hoverX=0, hoverY=0;
 
 
 function updateCounter(){
@@ -50,6 +51,7 @@ function preview(card,announceChange=false){
   if(card===active){updateCounter();return}
   active?.removeAttribute('aria-current');
   active=card;
+  hoverOrigin=null;
   card.setAttribute('aria-current','true');
   feature.className='feature '+card.dataset.color;
   title.textContent=card.querySelector('h2').textContent;
@@ -91,7 +93,37 @@ function reveal(card){
   const distance=box.top<clearance ? box.top-clearance : Math.max(0,box.bottom-innerHeight+18);
   if(distance)window.scrollBy({top:distance,behavior:'instant'});
 }
+function clearHover(){
+  clearTimeout(hoverTimer);
+  hoverTimer=undefined;
+}
+// Entre la cartouche et le bouton, laisser le temps de traverser les autres rangées.
+function headingToLaunch(x,y){
+  if(!hoverOrigin||y>=hoverOrigin.y-4)return false;
+  const target=launch.getBoundingClientRect();
+  const fraction=(y-hoverOrigin.y)/(target.top+target.height/2-hoverOrigin.y);
+  if(fraction<=0||fraction>1)return false;
+  const center=hoverOrigin.x+fraction*(target.left+target.width/2-hoverOrigin.x);
+  return Math.abs(x-center)<=24+fraction*(target.width/2+24);
+}
+function schedulePreview(card,event){
+  if(card===active){
+    hoverOrigin={x:event.clientX,y:event.clientY};
+    return;
+  }
+  if(hoverTimer!==undefined && Math.hypot(event.clientX-hoverX,event.clientY-hoverY)<5)return;
+  clearHover();
+  hoverX=event.clientX;
+  hoverY=event.clientY;
+  hoverTimer=setTimeout(()=>{
+    hoverTimer=undefined;
+    if(pointed!==card)return;
+    preview(card);
+    hoverOrigin={x:hoverX,y:hoverY};
+  },headingToLaunch(hoverX,hoverY)?420:70);
+}
 function reset(){
+  clearHover();
   cancelAnimationFrame(frame);
   frame=0;
   if(pointed){
@@ -102,6 +134,7 @@ function reset(){
 }
 function filterGames(mode){
   reset();
+  hoverOrigin=null;
   for(const button of filters) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
   for(const cover of covers)cover.hidden=mode!=='all' && !cover.dataset.modes.split(' ').includes(mode);
   visible=covers.filter(item=>!item.hidden);
@@ -111,6 +144,7 @@ function filterGames(mode){
 }
 for(const button of filters)button.addEventListener('click',()=>filterGames(button.dataset.mode));
 function shiftGame(n){
+  clearHover();
   const next=visible[(visible.indexOf(active)+n+visible.length)%visible.length];
   preview(next,true);
   reveal(next);
@@ -121,6 +155,7 @@ browse.querySelector('.previous').addEventListener('click',()=>shiftGame(-1));
 document.addEventListener('keydown',event=>{
   if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.defaultPrevented)return;
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+  clearHover();
   const current=visible.indexOf(document.activeElement);
   const tab=filters.indexOf(document.activeElement);
   const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
@@ -174,23 +209,29 @@ for(const card of covers){
     previewOnTap=false;
   });
   card.addEventListener('focus',()=>{
-    if(!previewOnTap){preview(card);reveal(card)}
+    if(!previewOnTap){
+      clearHover();
+      preview(card);
+      if(card.matches(':focus-visible'))reveal(card);
+    }
   });
   card.addEventListener('pointerenter',event=>{
     if(event.pointerType==='touch'||!canHover.matches)return;
     reset();
     pointed=card;
     card.setAttribute('data-pointed','');
-    preview(card);
   });
   card.addEventListener('pointermove',event=>{
-    if(pointed!==card||motion.paused||event.pointerType==='touch')return;
+    if(pointed!==card||event.pointerType==='touch')return;
+    schedulePreview(card,event);
+    if(motion.paused)return;
     x=event.clientX;
     y=event.clientY;
     if(!frame)frame=requestAnimationFrame(draw);
   },{passive:true});
   for(const event of ['pointerleave','pointercancel'])card.addEventListener(event,()=>{if(card===pointed)reset()});
 }
+launch.addEventListener('pointerenter',()=>{hoverOrigin=null;clearHover()});
 addEventListener('blur',reset);
 addEventListener('pagehide',reset);
 canHover.addEventListener('change',reset);

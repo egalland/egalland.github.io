@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
+import vm from 'node:vm';
 import {arcade,arcadeCardsHtml,onlineCount} from '../scripts/arcade.mjs';
 import {catalogue} from '../scripts/selection.mjs';
 
@@ -81,4 +82,31 @@ test('les cartouches conservent leurs textes et alimentent un aperçu illustré 
     assert.ok(item.includes('id="'+game.id+'-action"'));
   }
   assert.match(read('games/arcade.js'),/motion\.paused/);
+});
+
+test('un trajet vers Jouer conserve la sélection en traversant une autre cartouche',()=>{
+  const script=read('games/arcade.js');
+  const handlers=script.slice(script.indexOf('function clearHover()'),script.indexOf('function reset()'));
+  const selected={},other={};
+  let timer,chosen;
+  const context={
+    active:selected,pointed:selected,hoverTimer:undefined,hoverOrigin:null,hoverX:0,hoverY:0,
+    launch:{getBoundingClientRect:()=>({left:50,top:330,width:200,height:60})},
+    setTimeout(run,delay){return timer={run,delay}},
+    clearTimeout(){timer=undefined},
+    preview(card){chosen=card}
+  };
+  vm.runInNewContext(handlers,context);
+  context.schedulePreview(selected,{clientX:1250,clientY:720});
+  context.pointed=other;
+  context.schedulePreview(other,{clientX:700,clientY:720});
+  const ordinary=timer.delay;
+  context.schedulePreview(other,{clientX:700,clientY:540});
+  assert.ok(timer.delay>ordinary);
+  context.clearHover();
+  assert.equal(timer,undefined);
+  assert.equal(chosen,undefined);
+  context.schedulePreview(other,{clientX:700,clientY:540});
+  timer.run();
+  assert.equal(chosen,other);
 });
