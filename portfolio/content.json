@@ -10,21 +10,25 @@
     "github": "https://github.com/egalland"
   },
   "hero": {
-    "eyebrowHtml": "JEUX DE MOTS <span class=\"slash\">/</span> IMAGES EN MOUVEMENT <span class=\"slash\">/</span> OUTILS SUR MESURE",
+    "eyebrowHtml": "JEUX WEB <span class=\"slash\">/</span> EXPÉRIENCES INTERACTIVES <span class=\"slash\">/</span> OUTILS MÉTIER",
     "titleHtml": "Emmanuel<br><span class=\"muted\">Galland.</span>",
     "actions": [
       {
-        "label": "Voir les 32 projets",
+        "label": "Voir les projets",
         "href": "#work",
         "external": false
       },
       {
-        "label": "Pratiques",
+        "label": "Savoir-faire",
         "href": "#about",
         "external": false
       }
     ],
     "metrics": [
+      {
+        "label": "JOUER",
+        "value": "Jeux web"
+      },
       {
         "label": "CONCEVOIR",
         "value": "Outils métier"
@@ -34,22 +38,38 @@
         "value": "Automatisation"
       },
       {
-        "label": "STRUCTURER",
-        "value": "Données & référentiels"
-      },
-      {
-        "label": "EXPÉRIMENTER",
-        "value": "Expériences web"
+        "label": "EXPLORER",
+        "value": "Données et 3D"
       }
     ]
   },
   "projects": [
     {
+      "id": "kikalmo",
+      "category": "JEU WEB",
+      "status": "● À JOUER",
+      "title": "Kikalmo",
+      "description": "Retrouver les voyelles avant les autres dans les salons de Kikalmo, tenter le quiz ou résoudre le mot du jour.",
+      "tags": [
+        "Jeu de lettres",
+        "Multijoueur",
+        "Avatars"
+      ],
+      "links": [
+        {
+          "label": "Jouer à Kikalmo",
+          "href": "https://kikalmo.fr/",
+          "external": true
+        }
+      ],
+      "details": false
+    },
+    {
       "id": "market-plus",
       "category": "OUTIL MÉTIER",
       "status": "● INTERNE",
       "title": "Market Plus",
-      "description": "Assembler tickets Jira, simulations et variations de prix pour préparer le point marché.",
+      "description": "Croiser tickets Jira, simulations et variations de prix pour préparer le point marché.",
       "tags": [
         "Automatisation",
         "Imports de données",
@@ -67,26 +87,6 @@
         "title": "Point marché",
         "caption": "Schéma d’interface · aucune donnée métier affichée"
       }
-    },
-    {
-      "id": "kikalmo",
-      "category": "JEU WEB",
-      "status": "● À JOUER",
-      "title": "Kikalmo",
-      "description": "Retrouver les voyelles d’un mot avant les autres joueurs.",
-      "tags": [
-        "Jeu de lettres",
-        "Multijoueur",
-        "Avatars"
-      ],
-      "links": [
-        {
-          "label": "Jouer à Kikalmo",
-          "href": "https://kikalmo.fr/",
-          "external": true
-        }
-      ],
-      "details": false
     },
     {
       "id": "maison",
@@ -108,7 +108,7 @@
         {
           "label": "Tableau 3D",
           "href": "/elec/",
-          "external": true
+          "external": false
         }
       ],
       "details": false
@@ -252,5 +252,5 @@
     "href": "/inktober-2026/",
     "titleHtml": "Le calendrier<br><span class=\"muted\">des ombres.</span>"
   },
-  "metaDescription": "Le portfolio interactif d’Emmanuel Galland. Jeux de mots, images en mouvement, critiques de cinéma et outils sur mesure."
+  "metaDescription": "Portfolio interactif d’Emmanuel Galland. Jeux en solo et à plusieurs, outils métier, création web et projets 3D."
 }

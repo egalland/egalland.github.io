@@ -4,7 +4,7 @@
  const url=new URL(location.href);
  if(url.searchParams.has('projets')){
   const family=url.searchParams.get('projets');
-  const first={jeux:'koban',cinema:'plan-large',maison:'strate-3d',metier:'market-plus',automatisation:'fusion',cartes:'atlas',donnees:'bodyos',atelier:'inktober'};
+  const first={jeux:'kikalmo',cinema:'la-commune',maison:'strate-3d',metier:'market-plus',automatisation:'fusion',cartes:'atlas',donnees:'bodyos',atelier:'inktober'};
   url.hash=Object.hasOwn(first,family)?first[family]:'work';
   url.searchParams.delete('projets');
   history.replaceState(history.state,'',url.href);

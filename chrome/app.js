@@ -1,12 +1,12 @@
 import {motion} from '/portfolio-assets/motion.mjs?v=nav2';
 import {enableStripScroll} from './strip-scroll.mjs';
-import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=nav2';
-import {setChromeType,lightType} from './chrome-type.js?v=nav2';
-import {chapters as entries,chapterFromHash,renderChapters} from './chapters.js?v=nav2';
-import {makeChainMenu} from './chain-menu.js?v=nav2';
+import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=games1';
+import {setChromeType,lightType} from './chrome-type.js?v=games1';
+import {chapters as entries,chapterFromHash,renderChapters} from './chapters.js?v=games1';
+import {makeChainMenu} from './chain-menu.js?v=games1';
 import {makeFlecks} from './chrome-flecks.js';
 import {makeChain} from './chain.js?v=nav2';
-import {drawCast,emblem} from './sculpture.js?v=nav2';
+import {drawCast,emblem} from './sculpture.js?v=games1';
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),strip=$('#strip'),rail=$('#rail'),dialog=$('#sheet');
 renderChapters(strip,document.querySelector('footer nav'));
@@ -192,7 +192,7 @@ function motionControl(){
 motion.subscribe(motionControl);motionControl();
 function goLink(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();goto(chapterFromHash(this.hash))}
 nav.forEach(a=>a.addEventListener('click',goLink));$('.bar-brand').addEventListener('click',goLink);
-$('.inline-practices').addEventListener('click',goLink);$('.bar-work').addEventListener('click',goLink);$('#prev').addEventListener('click',()=>goto(destination()-1));$('#next').addEventListener('click',()=>goto(destination()+1));
+$('.inline-practices').addEventListener('click',goLink);$('#prev').addEventListener('click',()=>goto(destination()-1));$('#next').addEventListener('click',()=>goto(destination()+1));
 const tip=$('.rail-tip');
 let tipIndex=-1,draggingRail=false;
 function previewRail(at){

@@ -3,8 +3,8 @@ export const mix=(a,b,t)=>a+(b-a)*t;
 export const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 // Each group owns consecutive tableaux between the opening and closing scenes.
 export const PROJECT_GROUPS = [
- {id:'market-plus', count:10}, {id:'kikalmo', count:7}, {id:'maison', count:4},
- {id:'bodyos', count:5}, {id:'pills', count:4}, {id:'livre', count:5},
+ {id:'kikalmo', count:8}, {id:'market-plus', count:10}, {id:'maison', count:4},
+ {id:'bodyos', count:5}, {id:'pills', count:3}, {id:'livre', count:5},
  {id:'inktober', count:4}, {id:'about', count:1}
 ];
 export const PROJECT_STARTS = [];

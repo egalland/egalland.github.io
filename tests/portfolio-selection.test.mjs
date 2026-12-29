@@ -17,12 +17,16 @@ test('Les huit familles présentent les projets une seule fois',()=>{
  for(const p of records){
   assert.ok(p.summary && p.title && p.tags.length);
   assert.deepEqual(p.tags,['Dev','3D'].filter(t=>p.tags.includes(t)));
-  if(p.cover)assert.ok(existsSync(new URL('.'+p.cover,root)),p.cover);
+  assert.ok(p.cover,p.id);
+  assert.ok(existsSync(new URL('.'+p.cover,root)),p.cover);
   if(p.restricted)assert.ok(!p.href&&!p.source);
   else assert.ok(p.href||p.source);
   if(p.source)assert.match(p.source,/^https:\/\/github\.com\/egalland\//);
   if(p.href)assert.match(p.href,/^(?:https:\/\/|\/(?=[a-z]))/);
  }
+ assert.deepEqual(groups.find(g=>g.id==='jeux').projects.map(p=>p.id),
+   ['kikalmo','green-room','koban','plan-large','cineboom','spectra']);
+ assert.ok(!records.some(p=>['maille-city','cubora'].includes(p.id)));
  assert.deepEqual(records.find(p=>p.id==='strate-3d').tags,['Dev','3D']);
  assert.equal(records.find(p=>p.id==='tableau').href,'/elec/');
  assert.equal(records.find(p=>p.id==='green-room').href,'/games/greenroom/');
@@ -61,7 +65,7 @@ for (const file of ['index.html','points/index.html','chrome/index.html','dossie
   const html=read(file).replace(/\r\n/g,'\n');
   assert.ok(html.includes(selectionHtml));
   assert.equal((html.match(/data-theme-choice=/g)||[]).length,4);
-  assert.match(html,/class="project-finder" role="search"/);
+  assert.match(html,/<dialog class="project-finder" id="finder"[^>]*>\s*<form role="search"/);
   assert.match(html,/href="\/portfolio-assets\/selection.css\?v=/);
   assert.doesNotMatch(html,/work-index|work-launch|\{\{|\&lt;article class=/);
   if(file==='chrome/index.html'){

@@ -1,0 +1,177 @@
+[
+  {
+    "id": "green-room",
+    "color": "mint",
+    "players": "1 à 8 joueurs",
+    "genre": "Quiz",
+    "summary": "Trouve dix réponses sur un thème. Les plus rares valent le plus de points.",
+    "modes": [
+      "solo",
+      "multi"
+    ]
+  },
+  {
+    "id": "koban",
+    "color": "gold",
+    "players": "1 à 6 joueurs",
+    "genre": "Coopération",
+    "summary": "Mise tes pièces sur les trappes et sauve ton trésor en huit questions.",
+    "modes": [
+      "solo",
+      "multi"
+    ]
+  },
+  {
+    "id": "plan-large",
+    "color": "pink",
+    "players": "Solo",
+    "genre": "Observation",
+    "summary": "Repère les indices et retrouve les dix titres cachés dans chaque fresque.",
+    "modes": [
+      "solo"
+    ]
+  },
+  {
+    "id": "kikalmo",
+    "color": "lilac",
+    "players": "Solo ou multi",
+    "genre": "Lettres",
+    "summary": "Ajoute les voyelles avant tes amis ou tente le mot du jour sur kikalmo.fr.",
+    "modes": [
+      "solo",
+      "multi"
+    ]
+  },
+  {
+    "id": "cineboom",
+    "color": "lime",
+    "players": "2 à 8 joueurs",
+    "genre": "Cinéma",
+    "summary": "Cite un film ou un acteur et passe la bombe avant qu’elle explose.",
+    "modes": [
+      "multi"
+    ]
+  },
+  {
+    "id": "spectra",
+    "color": "ice",
+    "players": "1 ou 2 joueurs",
+    "genre": "Déduction",
+    "summary": "Suis les cristaux de couleur pour couler trois bateaux en une minute.",
+    "modes": [
+      "solo",
+      "multi"
+    ]
+  },
+  {
+    "id": "dames-de-porcelaine",
+    "title": "Dames de porcelaine",
+    "href": "https://dames-de-porcelaine.emmanuel-galland117.chatgpt.site/",
+    "color": "gold",
+    "players": "1 ou 2 joueurs",
+    "genre": "Stratégie",
+    "summary": "Défie un ami aux dames ou collectionne des pouvoirs au fil de cinq duels.",
+    "modes": [
+      "solo",
+      "multi"
+    ]
+  },
+  {
+    "id": "labyrinthe-mouvant",
+    "title": "Labyrinthe mouvant",
+    "color": "lilac",
+    "players": "Solo",
+    "genre": "Logique",
+    "summary": "Récupère les trois fragments. À chaque pas, les portes changent de place.",
+    "modes": [
+      "solo"
+    ]
+  },
+  {
+    "id": "cactocalypse",
+    "title": "Cactocalypse",
+    "color": "lime",
+    "players": "Solo",
+    "genre": "Survie",
+    "summary": "Fais muter ton cactus et résiste aux hordes de monstres du désert.",
+    "modes": [
+      "solo"
+    ]
+  },
+  {
+    "id": "ghost-slap",
+    "title": "Ghost Slap",
+    "color": "pink",
+    "players": "Solo",
+    "genre": "Réflexes",
+    "summary": "Chasse les fantômes en 45 secondes, au toucher ou avec la caméra.",
+    "modes": [
+      "solo"
+    ]
+  },
+  {
+    "id": "pas-maladroits",
+    "title": "Pas maladroits",
+    "color": "ice",
+    "players": "Solo",
+    "genre": "Adresse",
+    "summary": "Ajuste tes enjambées pour traverser la rivière sans mouiller tes chaussures.",
+    "modes": [
+      "solo"
+    ]
+  },
+  {
+    "id": "la-fronde-de-cthulhu",
+    "title": "La fronde de Cthulhu",
+    "color": "mint",
+    "players": "Solo",
+    "genre": "Précision",
+    "summary": "Vise les remparts et lance tes créatures pour les faire tomber.",
+    "modes": [
+      "solo"
+    ]
+  },
+  {
+    "id": "le-garde-du-pont",
+    "title": "Le garde du pont",
+    "color": "gold",
+    "players": "Solo",
+    "genre": "Aventure",
+    "summary": "Négocie avec l’ogre Bröm pour passer le pont. Cinq fins sont à découvrir.",
+    "modes": [
+      "solo"
+    ]
+  },
+  {
+    "id": "one-more-thing",
+    "title": "One More Thing",
+    "color": "lilac",
+    "players": "Solo",
+    "genre": "Gestion",
+    "summary": "Lance tes premiers ordinateurs et réécris l’histoire d’Apple.",
+    "modes": [
+      "solo"
+    ]
+  },
+  {
+    "id": "engin-dispano",
+    "title": "Engin · Dispano Tycoon",
+    "color": "mint",
+    "players": "Solo",
+    "genre": "Simulation",
+    "summary": "Organise ton entrepôt de bois, gère les stocks et livre tes commandes.",
+    "modes": [
+      "solo"
+    ]
+  },
+  {
+    "id": "reliquaire",
+    "color": "ice",
+    "players": "En équipe",
+    "genre": "Sur place",
+    "summary": "Une enquête privée à La Défense. Découvre le parcours et le code du jeu.",
+    "modes": [
+      "terrain"
+    ]
+  }
+]

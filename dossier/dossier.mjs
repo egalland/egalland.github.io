@@ -1,5 +1,5 @@
 import {motion as preference} from '/portfolio-assets/motion.mjs?v=nav2';
-import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=nav2';
+import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=games1';
 
 const root = document.documentElement;
 const cabin = document.querySelector('.lift-opening');
@@ -87,7 +87,7 @@ const arrivalObjects = {
  home: 'profile',
  parcours: 'experience-1',
  competences: 'skill-3',
- work: 'market-plus',
+ work: 'kikalmo',
  atelier: 'livre',
  about: 'practice-1',
  contact: 'contact-intro'
@@ -416,7 +416,7 @@ function select(hash, options = {}) {
 addEventListener('findproject', event => {
  event.preventDefault();
  if (shell.dataset.console) setConsole(false);
- select('#' + event.detail, {reveal: true});
+ select('#' + event.detail, {reveal: true, moveFocus: true});
 });
 
 function stepFloor(step, moveFocus = false) {
@@ -431,7 +431,7 @@ document.addEventListener('click', event => {
  const link = event.target.closest('a[href^="#"]');
  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
  event.preventDefault();
- if (panel.contains(link) || link.matches('.bar-brand,.bar-work,.lift-projects')) {
+ if (panel.contains(link) || link.matches('.bar-brand,.lift-projects')) {
   setConsole(false);
   select(link.hash);
  } else if (link.classList.contains('skip')) {

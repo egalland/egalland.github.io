@@ -1,26 +1,25 @@
 [
   {
     "id": "jeux",
-    "title": "Jeux et mondes virtuels",
+    "title": "Jeux",
     "icon": "game",
     "projects": [
       {
-        "id": "koban",
-        "title": "Kōban",
-        "summary": "Dans ce quiz à six, chaque joueur mise avant de répondre. Genzō, le maître du jeu, réagit aux mises et annonce le verdict.",
+        "id": "kikalmo",
+        "title": "Kikalmo",
+        "summary": "Retrouver les voyelles avant les autres dans les salons de Kikalmo, tenter le quiz ou résoudre le mot du jour.",
         "tags": [
-          "Dev",
-          "3D"
+          "Dev"
         ],
-        "cover": "/portfolio-assets/selection/koban.webp",
-        "href": "/games/koban/",
+        "cover": "/portfolio-assets/selection/kikalmo.webp",
+        "href": "https://kikalmo.fr/",
         "action": "Jouer",
-        "source": "https://github.com/egalland/koban"
+        "source": "https://github.com/egalland/kikalmo"
       },
       {
         "id": "green-room",
         "title": "Green Room",
-        "summary": "Choisir son personnage, défier un autre joueur au buzzer et trouver les dix réponses avant lui.",
+        "summary": "Trouver dix réponses sur un thème, en solo ou jusqu’à huit. Les réponses les plus rares rapportent le plus de points.",
         "tags": [
           "Dev",
           "3D"
@@ -31,53 +30,22 @@
         "source": "https://github.com/egalland/green-room"
       },
       {
-        "id": "kikalmo",
-        "title": "Kikalmo",
-        "summary": "Retrouver les voyelles avant les autres, puis changer de rythme avec un quiz ou une mission hebdomadaire.",
+        "id": "koban",
+        "title": "Kōban",
+        "summary": "Répartir le trésor du shōgun sur les trappes du plateau. Huit questions pour sauver ses pièces, seul ou en équipe.",
         "tags": [
-          "Dev"
+          "Dev",
+          "3D"
         ],
-        "cover": "/portfolio-assets/selection/kikalmo.webp",
-        "href": "https://kikalmo.fr/",
+        "cover": "/portfolio-assets/selection/koban.webp",
+        "href": "/games/koban/",
         "action": "Jouer",
-        "source": "https://github.com/egalland/kikalmo"
+        "source": "https://github.com/egalland/koban"
       },
-      {
-        "id": "maille-city",
-        "title": "Maille City",
-        "summary": "Les avatars de Kikalmo se retrouvent dans une ville en laine, avec ses rues, ses véhicules et ses passants.",
-        "tags": [
-          "Dev",
-          "3D"
-        ],
-        "cover": "/portfolio-assets/selection/maille-city.webp",
-        "href": "https://maille-city-kikalmo.emmanuel-galland117.chatgpt.site",
-        "action": "Explorer",
-        "source": "https://github.com/egalland/maille-city-kikalmo"
-      },
-      {
-        "id": "cubora",
-        "title": "Cubora",
-        "summary": "Creuser un monde de cubes, extraire de l’or et du pétrole, puis gérer les ressources de son exploitation.",
-        "tags": [
-          "Dev",
-          "3D"
-        ],
-        "icon": "cube",
-        "href": "https://cubora.emmanuel-galland117.chatgpt.site",
-        "action": "Jouer"
-      }
-    ]
-  },
-  {
-    "id": "cinema",
-    "title": "Cinéma et salons partagés",
-    "icon": "film",
-    "projects": [
       {
         "id": "plan-large",
         "title": "Plan Large",
-        "summary": "Soixante fresques cachent des indices sur 600 films, séries et jeux vidéo. Un détail suffit parfois pour retrouver un titre.",
+        "summary": "Repérer les indices cachés dans 80 fresques et retrouver les 800 films, séries, jeux vidéo et œuvres d’animation.",
         "tags": [
           "Dev"
         ],
@@ -87,82 +55,29 @@
         "source": "https://github.com/egalland/plan-large"
       },
       {
-        "id": "la-commune",
-        "title": "La commune",
-        "summary": "Un salon synchronise la lecture à distance. Les spectateurs peuvent dessiner et annoter la même image sur un tableau partagé.",
+        "id": "cineboom",
+        "title": "CinéBoom",
+        "summary": "Citer un film, un acteur ou un réalisateur avant l’explosion. À chaque bonne réponse, la bombe change de main.",
         "tags": [
           "Dev"
         ],
-        "icon": "screen",
-        "href": "https://projection-commune.emmanuel-galland117.chatgpt.site",
-        "action": "Ouvrir",
-        "source": "https://github.com/egalland/projection-commune"
+        "icon": "bomb",
+        "cover": "/portfolio-assets/selection/cineboom.webp",
+        "href": "https://cineboom.emmanuel-galland117.chatgpt.site/",
+        "action": "Jouer",
+        "source": "https://github.com/egalland/cineboom"
       },
       {
-        "id": "double-programme",
-        "title": "Double Programme",
-        "summary": "Comparer deux profils Letterboxd pour repérer les films vus en commun, les désaccords et les envies de séance.",
+        "id": "spectra",
+        "title": "Spectra",
+        "summary": "Déduire la position des navires à partir des cristaux de couleur. Trois bateaux à couler en une minute, en solo ou en duel.",
         "tags": [
           "Dev"
         ],
-        "cover": "/portfolio-assets/selection/double-programme.webp",
-        "href": "https://double-programme.emmanuel-galland117.chatgpt.site",
-        "action": "Comparer"
-      }
-    ]
-  },
-  {
-    "id": "maison",
-    "title": "Maison et fabrication 3D",
-    "icon": "box",
-    "projects": [
-      {
-        "id": "strate-3d",
-        "title": "Strate 3D",
-        "summary": "De l’import d’un modèle au suivi des bobines, le site et un relais sur PC rassemblent préparation, stock et journal des impressions.",
-        "tags": [
-          "Dev",
-          "3D"
-        ],
-        "cover": "/portfolio-assets/selection/printer.svg",
-        "source": "https://github.com/egalland/strate-3d"
-      },
-      {
-        "id": "renovation",
-        "title": "Atelier Rénovation",
-        "summary": "Tracer une pièce à l’échelle, déplacer les meubles et prévoir les réseaux et les quantités de matériaux.",
-        "tags": [
-          "Dev",
-          "3D"
-        ],
-        "icon": "ruler",
-        "href": "https://configurateur-cuisine-emmanuel.emmanuel-galland117.chatgpt.site",
-        "action": "Dessiner",
-        "source": "https://github.com/egalland/atelier-renovation"
-      },
-      {
-        "id": "habitat",
-        "title": "Atelier Habitat",
-        "summary": "Transformer un entrepôt en habitation sur plan et comparer les volumes, l’isolation et le budget.",
-        "tags": [
-          "Dev",
-          "3D"
-        ],
-        "icon": "home",
-        "restricted": true
-      },
-      {
-        "id": "tableau",
-        "title": "Tableau électrique 3D",
-        "summary": "Disposer les modules sur des rails et observer l’agencement du tableau sous plusieurs angles.",
-        "tags": [
-          "Dev",
-          "3D"
-        ],
-        "icon": "panel",
-        "href": "/elec/",
-        "action": "Configurer",
-        "source": "https://github.com/egalland/elec"
+        "icon": "gem",
+        "cover": "/portfolio-assets/selection/spectra.webp",
+        "href": "https://spectra.emmanuel-galland117.chatgpt.site/",
+        "action": "Jouer"
       }
     ]
   },
@@ -174,7 +89,7 @@
       {
         "id": "market-plus",
         "title": "Market Plus",
-        "summary": "Croiser les tickets Jira, les simulations et les variations de prix pour préparer un point marché. La carte interactive montre comment les composants communiquent.",
+        "summary": "Croiser tickets Jira, simulations et variations de prix pour préparer le point marché.",
         "tags": [
           "Dev",
           "3D"
@@ -191,7 +106,8 @@
           "Dev"
         ],
         "icon": "clock",
-        "restricted": true
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/promesses.webp"
       },
       {
         "id": "trame",
@@ -201,7 +117,8 @@
           "Dev"
         ],
         "icon": "files",
-        "restricted": true
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/trame.webp"
       },
       {
         "id": "controle-sap",
@@ -211,33 +128,35 @@
           "Dev"
         ],
         "icon": "check",
-        "restricted": true
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/controle-sap.webp"
       },
       {
         "id": "recap",
         "title": "Équipe Tarif · Récap 2026",
-        "summary": "Raconter une année de travail avec un bilan animé et un classeur qui permet de retrouver le détail des indicateurs.",
+        "summary": "Retracer une année de travail avec un bilan animé et retrouver chaque indicateur dans un classeur.",
         "tags": [
           "Dev"
         ],
         "icon": "bars",
-        "restricted": true
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/recap.webp"
       }
     ]
   },
   {
     "id": "automatisation",
-    "title": "Excel et automatisation",
+    "title": "Automatisation",
     "icon": "sheet",
     "projects": [
       {
         "id": "fusion",
         "title": "Fusion de fichiers Excel",
-        "summary": "Consolider des classeurs de formats différents dans un tableau commun, même quand les colonnes changent de place ou restent vides.",
+        "summary": "Réunir plusieurs classeurs dans un même tableau, même si les colonnes changent de place ou restent vides.",
         "tags": [
           "Dev"
         ],
-        "cover": "/portfolio-assets/selection/sheets.svg",
+        "cover": "/portfolio-assets/selection/fusion.webp",
         "restricted": true
       },
       {
@@ -248,7 +167,8 @@
           "Dev"
         ],
         "icon": "link",
-        "restricted": true
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/macros-sap.webp"
       },
       {
         "id": "simulations",
@@ -258,7 +178,8 @@
           "Dev"
         ],
         "icon": "sliders",
-        "restricted": true
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/simulations.webp"
       },
       {
         "id": "courriels",
@@ -268,7 +189,149 @@
           "Dev"
         ],
         "icon": "mail",
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/courriels.webp"
+      }
+    ]
+  },
+  {
+    "id": "maison",
+    "title": "Maison et impression 3D",
+    "icon": "box",
+    "projects": [
+      {
+        "id": "strate-3d",
+        "title": "Strate 3D",
+        "summary": "Préparer les modèles, suivre les bobines et tenir le journal des impressions grâce à un relais sur PC.",
+        "tags": [
+          "Dev",
+          "3D"
+        ],
+        "cover": "/portfolio-assets/selection/strate-3d.webp",
+        "source": "https://github.com/egalland/strate-3d"
+      },
+      {
+        "id": "renovation",
+        "title": "Atelier Rénovation",
+        "summary": "Tracer une pièce à l’échelle, déplacer les meubles et prévoir les réseaux et les quantités de matériaux.",
+        "tags": [
+          "Dev",
+          "3D"
+        ],
+        "icon": "ruler",
+        "href": "https://configurateur-cuisine-emmanuel.emmanuel-galland117.chatgpt.site",
+        "action": "Dessiner",
+        "source": "https://github.com/egalland/atelier-renovation",
+        "cover": "/portfolio-assets/selection/renovation.webp"
+      },
+      {
+        "id": "habitat",
+        "title": "Atelier Habitat",
+        "summary": "Transformer un entrepôt en habitation sur plan et comparer les volumes, l’isolation et le budget.",
+        "tags": [
+          "Dev",
+          "3D"
+        ],
+        "icon": "home",
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/habitat.webp"
+      },
+      {
+        "id": "tableau",
+        "title": "Tableau électrique 3D",
+        "summary": "Disposer les modules sur des rails et observer l’agencement du tableau sous plusieurs angles.",
+        "tags": [
+          "Dev",
+          "3D"
+        ],
+        "icon": "panel",
+        "href": "/elec/",
+        "action": "Configurer",
+        "source": "https://github.com/egalland/elec",
+        "cover": "/portfolio-assets/selection/tableau.webp"
+      }
+    ]
+  },
+  {
+    "id": "donnees",
+    "title": "Données et simulation",
+    "icon": "pulse",
+    "projects": [
+      {
+        "id": "bodyos",
+        "title": "BodyOS",
+        "summary": "Consigner ses séances sur mobile et sur montre, visualiser les muscles sollicités et comparer sa progression d’un entraînement à l’autre.",
+        "tags": [
+          "Dev",
+          "3D"
+        ],
+        "cover": "/portfolio-assets/selection/pulse.svg",
         "restricted": true
+      },
+      {
+        "id": "conseil",
+        "title": "Le Conseil",
+        "summary": "Huit conseillers virtuels votent sur des décisions simulées. Un journal permet de rejouer le scénario inverse.",
+        "tags": [
+          "Dev"
+        ],
+        "icon": "vote",
+        "source": "https://github.com/egalland/le-conseil",
+        "cover": "/portfolio-assets/selection/conseil.webp"
+      },
+      {
+        "id": "kline",
+        "title": "Kline · Forecast Lab",
+        "summary": "Superposer des cours et des scénarios en 3D pour examiner les trajectoires qui divergent au fil du temps.",
+        "tags": [
+          "Dev",
+          "3D"
+        ],
+        "icon": "trend",
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/kline.webp"
+      },
+      {
+        "id": "bilans",
+        "title": "Bilans de code",
+        "summary": "Lire ensemble les lignes de code, les changements Git et les durées estimées pour distinguer volume de travail et taille du projet.",
+        "tags": [
+          "Dev"
+        ],
+        "icon": "code",
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/bilans.webp"
+      }
+    ]
+  },
+  {
+    "id": "cinema",
+    "title": "Cinéma et vidéo",
+    "icon": "film",
+    "projects": [
+      {
+        "id": "la-commune",
+        "title": "La commune",
+        "summary": "Regarder une vidéo ensemble à distance, synchroniser la lecture et annoter la même image sur un tableau partagé.",
+        "tags": [
+          "Dev"
+        ],
+        "icon": "screen",
+        "href": "https://projection-commune.emmanuel-galland117.chatgpt.site",
+        "action": "Ouvrir",
+        "source": "https://github.com/egalland/projection-commune",
+        "cover": "/portfolio-assets/selection/la-commune.webp"
+      },
+      {
+        "id": "double-programme",
+        "title": "Double Programme",
+        "summary": "Comparer deux profils Letterboxd pour repérer les films vus en commun, les désaccords et les envies de séance.",
+        "tags": [
+          "Dev"
+        ],
+        "cover": "/portfolio-assets/selection/double-programme.webp",
+        "href": "https://double-programme.emmanuel-galland117.chatgpt.site",
+        "action": "Comparer"
       }
     ]
   },
@@ -298,66 +361,19 @@
           "3D"
         ],
         "icon": "mountain",
-        "restricted": true
+        "restricted": true,
+        "cover": "/portfolio-assets/selection/arda.webp"
       },
       {
         "id": "reliquaire",
         "title": "Le Reliquaire",
-        "summary": "Une enquête géolocalisée conduit les équipes dans six lieux de La Défense. Le meneur de jeu suit leur progression.",
+        "summary": "Résoudre six énigmes en équipe dans les rues de La Défense. La partie se joue sur invitation avec un maître de jeu.",
         "tags": [
           "Dev"
         ],
         "icon": "pin",
-        "source": "https://github.com/egalland/le-reliquaire"
-      }
-    ]
-  },
-  {
-    "id": "donnees",
-    "title": "Suivi et simulation",
-    "icon": "pulse",
-    "projects": [
-      {
-        "id": "bodyos",
-        "title": "BodyOS",
-        "summary": "Consigner ses séances sur mobile et sur montre, visualiser les muscles sollicités et comparer sa progression d’un entraînement à l’autre.",
-        "tags": [
-          "Dev",
-          "3D"
-        ],
-        "cover": "/portfolio-assets/selection/pulse.svg",
-        "restricted": true
-      },
-      {
-        "id": "conseil",
-        "title": "Le Conseil",
-        "summary": "Huit conseillers virtuels votent sur des décisions simulées. Un journal permet de rejouer le scénario inverse.",
-        "tags": [
-          "Dev"
-        ],
-        "icon": "vote",
-        "source": "https://github.com/egalland/le-conseil"
-      },
-      {
-        "id": "kline",
-        "title": "Kline · Forecast Lab",
-        "summary": "Superposer des cours et des scénarios en 3D pour examiner les trajectoires qui divergent au fil du temps.",
-        "tags": [
-          "Dev",
-          "3D"
-        ],
-        "icon": "trend",
-        "restricted": true
-      },
-      {
-        "id": "bilans",
-        "title": "Bilans de code",
-        "summary": "Lire ensemble les lignes de code, les changements Git et les durées estimées pour distinguer volume de travail et taille du projet.",
-        "tags": [
-          "Dev"
-        ],
-        "icon": "code",
-        "restricted": true
+        "source": "https://github.com/egalland/le-reliquaire",
+        "cover": "/portfolio-assets/selection/reliquaire.webp"
       }
     ]
   },
@@ -369,7 +385,7 @@
       {
         "id": "inktober",
         "title": "Inktober 2026",
-        "summary": "Un mot par jour pendant le mois d’octobre. Le calendrier rassemble les jeux, illustrations et expériences web imaginés à partir de ces 31 thèmes.",
+        "summary": "Explorer les jeux, illustrations et expériences web imaginés à partir des 31 thèmes du mois d’octobre.",
         "tags": [
           "Dev"
         ],
@@ -388,7 +404,8 @@
         "icon": "code",
         "href": "/py/",
         "action": "Essayer",
-        "source": "https://github.com/egalland/egalland.github.io/tree/master/py"
+        "source": "https://github.com/egalland/egalland.github.io/tree/master/py",
+        "cover": "/portfolio-assets/selection/python-fm.webp"
       },
       {
         "id": "etiquette",
@@ -411,7 +428,8 @@
           "3D"
         ],
         "icon": "window",
-        "source": "https://github.com/egalland/egalland.github.io"
+        "source": "https://github.com/egalland/egalland.github.io",
+        "cover": "/portfolio-assets/selection/portfolio.webp"
       }
     ]
   }

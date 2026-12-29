@@ -1,8 +1,8 @@
 import {motion} from '/portfolio-assets/motion.mjs?v=nav2';
-import {themeSwitch,themeUrl} from './theme-switch.mjs?v=nav2';
-import './portfolio-content.mjs?v=nav2';
+import {themeSwitch,themeUrl} from './theme-switch.mjs?v=games1';
+import './portfolio-content.mjs?v=games1';
 import {THEMES,normalizeTheme,createThemeManager} from './theme-manager.mjs?v=crew2';
-import {createPortfolioMenu} from './context-menu.mjs?v=nav2';
+import {createPortfolioMenu} from './context-menu.mjs?v=games1';
 
 const root=document.documentElement,status=document.querySelector('#theme-status');
 let started=false,selected='curseurs',projectMenu=null;
@@ -91,6 +91,9 @@ addEventListener('findproject',event=>{
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
  updateLinks(id);
  const target=project.querySelector('.inktober-layout')||project;
+ const focus=project.matches('.related-piece,a')?project:target.querySelector('h2,h3')||project;
+ if(!focus.matches('a'))focus.tabIndex=-1;
+ focus.focus({preventScroll:true});
  const block=target.getBoundingClientRect().height>innerHeight-120?'start':'center';
  target.scrollIntoView({block,behavior:motion.paused?'instant':'smooth'});
  requestAnimationFrame(syncSwitch);

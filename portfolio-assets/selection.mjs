@@ -1,55 +1,87 @@
-import {searchProjects} from './project-search.mjs?v=nav2';
+import {searchProjects} from './project-search.mjs?v=games1';
 
-// La recherche déplace la lecture dans le parcours en cours.
-const form=document.querySelector('.project-finder');
-const input=form.querySelector('input'),space=form.querySelector('.find-space');
-const count=form.querySelector('.find-matches');
-const previous=form.querySelector('.find-prev'),next=form.querySelector('.find-next');
-let matches=[],at=-1;
-function status(){
- count.textContent=matches.length?(at<0?String(matches.length):(at+1)+'/'+matches.length):'Aucun';
- previous.disabled=next.disabled=!matches.length;
+// La recherche reste dans Parcours. Les résultats suivent le thème actif.
+const finder=document.querySelector('#finder');
+const input=finder.querySelector('input');
+const results=finder.querySelector('.find-results');
+const status=finder.querySelector('.find-status');
+const pathButton=document.querySelector('.bar-path');
+let matches=[],opener;
+
+function openFinder(){
+ if(finder.open||document.querySelector('dialog[open]'))return;
+ const menu=document.querySelector(':popover-open,.lift[data-console="expanded"] .lift-console');
+ opener=menu?pathButton:document.activeElement;
+ if(menu)menu.querySelector('.close-menu,.core-close,.console-close')?.click();
+ finder.showModal();
+ input.focus({preventScroll:true});
 }
-function find(){
- matches=searchProjects(input.value,space.getAttribute('aria-pressed')==='true');
- at=-1;
- status();
+function list(){
+ const text=input.value.trim();
+ matches=/[\p{L}\p{N}]/u.test(text)?searchProjects(text):[];
+ const rows=matches.map(project=>{
+  const button=document.createElement('button');
+  button.type='button';
+  const name=document.createElement('span'),family=document.createElement('small');
+  name.textContent=project.title;
+  family.textContent=project.family;
+  button.append(name,family);
+  button.addEventListener('click',()=>go(project));
+  return button;
+ });
+ results.replaceChildren(...rows);
+ results.scrollTop=0;
+ status.textContent=!text?'':matches.length?'':'Aucun résultat';
 }
-function jump(step){
- if(!matches.length)return;
- at=at<0?(step>0?0:matches.length-1):(at+step+matches.length)%matches.length;
- const {anchor}=matches[at];
- status();
+function go({anchor}){
+ opener=null;
+ finder.close();
  const handled=!window.dispatchEvent(new CustomEvent('findproject',{cancelable:true,detail:anchor}));
  if(!handled){
-  // Une navigation native vers un fragment enlèverait le focus de la recherche.
   const oldURL=location.href;
   if(location.hash!=='#'+anchor)history.pushState(null,'','#'+anchor);
   window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:location.href}));
  }
 }
-function close(){
- input.value='';space.setAttribute('aria-pressed','false');find();
- document.activeElement?.blur();
-}
-form.querySelector('.find-close').addEventListener('click',close);
-// Dans Safari, toucher un bouton retire le focus du champ avant le clic.
-// Garder le formulaire déployé jusqu'à la fin de l'interaction.
-function keepSearchOpen(event){
- if(event.target.closest('button')&&form.matches(':focus-within'))event.preventDefault();
-}
-form.addEventListener('mousedown',keepSearchOpen);
-form.addEventListener('keydown',e=>{
- e.stopPropagation();
- if(e.key==='Escape'){e.preventDefault();close()}
- if(e.target===input&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();jump(e.key==='ArrowDown'?1:-1)}
+
+document.addEventListener('click',event=>{
+ if(event.target.closest('.find-open'))openFinder();
 });
-input.addEventListener('input',find);
-form.addEventListener('submit',e=>{e.preventDefault();jump(1)});
-space.addEventListener('click',()=>{
- space.setAttribute('aria-pressed',String(space.getAttribute('aria-pressed')!=='true'));
- find();
- if(space.getAttribute('aria-pressed')==='true')jump(1);
+document.addEventListener('keydown',event=>{
+ if(event.defaultPrevented||event.isComposing||event.altKey)return;
+ if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+ // La barre oblique s’obtient avec Maj sur un clavier AZERTY.
+ const shortcut=event.ctrlKey||event.metaKey;
+ if(shortcut?!event.shiftKey&&event.key.toLowerCase()==='k':event.key==='/'){
+  event.preventDefault();
+  openFinder();
+ }
 });
-previous.addEventListener('click',()=>jump(-1));
-find();
+finder.querySelector('.find-close').addEventListener('click',()=>finder.close());
+finder.addEventListener('click',event=>{
+ if(event.target!==finder)return;
+ const r=finder.getBoundingClientRect();
+ if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)finder.close();
+});
+finder.addEventListener('close',()=>{
+ input.value='';
+ list();
+ if(opener?.isConnected)opener.focus({preventScroll:true});
+});
+finder.addEventListener('keydown',event=>{
+ event.stopPropagation();
+ if(event.key==='Escape'){
+  event.preventDefault();
+  finder.close();
+ }else if(['ArrowDown','ArrowUp'].includes(event.key)&&matches.length){
+  event.preventDefault();
+  const rows=[input,...results.children];
+  const current=Math.max(0,rows.indexOf(document.activeElement));
+  rows[(current+(event.key==='ArrowDown'?1:-1)+rows.length)%rows.length].focus();
+ }
+});
+finder.querySelector('form').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(matches.length)go(matches[0]);
+});
+input.addEventListener('input',list);

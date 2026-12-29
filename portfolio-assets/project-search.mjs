@@ -1,8 +1,10 @@
-import catalogue from './selection-data.mjs';
+import catalogue from './selection-data.mjs?v=games1';
 
 const clean=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const index=catalogue.map(item=>{
  const titles=[item.title,item.short,item.id].map(clean);
+ if(item.id==='kikalmo')titles.push('kickalmo');
+ if(item.section==='jeux')titles.push('games');
  // La saisie « strate3d » doit aussi trouver « Strate 3D ».
  titles.push(...titles.map(title=>title.replaceAll(' ','')));
  return {item,titles,all:clean([...titles,item.family,item.summary,...item.tags].join(' '))};

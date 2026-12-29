@@ -78,7 +78,10 @@ test('la sélection conserve trois outils et donne une section et une entrée pr
   assert.match(html,/<section[^>]*id="inktober"/);assert.ok(html.includes('href="/inktober-2026/"'));
  }
  assert.ok(!/<a class="lab-card[^>]*id="inktober"/.test(page));
- for(const axis of data.hero.metrics)for(const html of [page,read('points/index.html')])assert.ok(text(html).includes(axis.value),axis.value);
+ const intro=text(read('points/index.html'));
+ for(const axis of data.hero.metrics)assert.ok(intro.includes(axis.value),axis.value);
+ assert.match(page,/<a class="arcade-banner" href="\/games\/">[\s\S]*?Voir les jeux[\s\S]*?<\/a>/);
+ assert.match(page,/<a class="open-arcade" href="\/games\/">/);
 });
 test('tous les groupes et le dernier tableau Points suivent les scènes réellement générées',()=>{
  const html=read('points/index.html');

@@ -1,8 +1,8 @@
 import {motion} from '/portfolio-assets/motion.mjs?v=nav2';
-import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=nav2';
-import {magneticDestination,formationProgress,cursorForce,springStep,projectFor,nextProjectFor,PROJECT_STARTS,LAST_SCENE} from './motion-core.mjs?v=inline1';
+import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=games1';
+import {magneticDestination,formationProgress,cursorForce,springStep,projectFor,nextProjectFor,PROJECT_STARTS,LAST_SCENE} from './motion-core.mjs?v=games1';
 import {resamplePoints,particlePosition} from './point-motion.mjs';
-import catalogue from '../portfolio-assets/selection-data.mjs';
+import catalogue from '../portfolio-assets/selection-data.mjs?v=games1';
 import imageAssets from './assets/images.mjs';
 const $ = (s) => document.querySelector(s);
 const updateLinks=themeSwitch();
@@ -405,7 +405,7 @@ $('#motionButton').addEventListener('click',motion.toggle);
 motion.subscribe(()=>{reduced=motion.reduced;paused=motion.paused;updateMotion()});
 $('#nextFrame').addEventListener('click',()=>goScene(activeScene+1));$('#previousFrame').addEventListener('click',()=>goScene(activeScene-1));$('#nextProject').addEventListener('click',()=>goScene(nextProjectFor(activeScene)));
 function sceneForHash(hash){
- const id=({parcours:'about',tableau:'maison-reseaux',work:'market-plus',renovation:'maison'})[hash.slice(1)]||hash.slice(1);
+ const id=({parcours:'about',tableau:'maison-reseaux',work:'kikalmo',renovation:'maison'})[hash.slice(1)]||hash.slice(1);
  return sections.findIndex(section=>section.id===id);
 }
 addEventListener('hashchange',()=>{

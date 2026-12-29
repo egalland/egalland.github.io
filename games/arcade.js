@@ -19,17 +19,98 @@ share.addEventListener('click',async ()=>{
   }catch{window.prompt('Copie le lien de la salle de jeux',url)}
 });
 
-const covers=[...document.querySelectorAll('.cover')];
+const grid=document.querySelector('.games');
+const covers=[...grid.querySelectorAll('.cover')];
+const picker=document.querySelector('.mode-picker');
+const filters=[...picker.querySelectorAll('button')];
+const results=document.querySelector('#results');
+let visible=covers;
+picker.hidden=false;
 document.querySelector('.keys').hidden=false;
+
+function filterGames(mode){
+  for(const button of filters) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+  for(const cover of covers){
+    cover.hidden=mode!=='all' && !cover.dataset.modes.split(' ').includes(mode);
+  }
+  visible=covers.filter(item=>!item.hidden);
+  results.textContent=visible.length+' jeux affichés';
+}
+for(const button of filters)button.addEventListener('click',()=>filterGames(button.dataset.mode));
+
 document.addEventListener('keydown',event=>{
-  if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
-  const step = event.key==='ArrowRight' ? 1 : event.key==='ArrowLeft' ? -1 : 0;
-  if(!step)return;
+  if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.defaultPrevented)return;
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+  const current=visible.indexOf(document.activeElement);
+  const tab=filters.indexOf(document.activeElement);
+  const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  const length=visible.length;
+  if(tab>=0&&['ArrowLeft','ArrowRight'].includes(event.key)){
+    event.preventDefault();
+    const next=filters[(tab+(event.key==='ArrowRight'?1:-1)+filters.length)%filters.length];
+    next.focus();
+    next.click();
+    return;
+  }
+  if(current<0 && tab<0 && document.activeElement!==document.body)return;
+  if(current<0 && event.key==='ArrowUp')return;
+  if(current<0 && tab<0 && event.key==='ArrowDown' && scrollY>0)return;
   event.preventDefault();
-  const i=covers.indexOf(document.activeElement);
-  const index=i===-1?(step===1?0:covers.length-1):(i+step+covers.length)%covers.length;
-  covers[index].focus();
+  let next;
+  if(current<0)next=event.key==='ArrowLeft'?length-1:0;
+  else if(event.key==='ArrowUp'){
+    if(current<columns){picker.querySelector('[aria-pressed="true"]').focus();return}
+    next=current-columns;
+  }else if(event.key==='ArrowDown'){
+    next=current+columns;
+    if(next>=length)next=Math.floor(current/columns)===Math.floor((length-1)/columns)?current%columns:length-1;
+  }else next=(current+(event.key==='ArrowRight'?1:-1)+length)%length;
+  const card=visible[next];
+  card.focus({preventScroll:true});
+  const rect=card.getBoundingClientRect();
+  if(rect.top<20||rect.bottom>innerHeight-20)card.scrollIntoView({block:'center'});
 });
+
+// L'ancre reste immobile. Seule la surface de l'affiche suit le pointeur.
+const canHover=matchMedia('(any-hover:hover) and (any-pointer:fine)');
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+let selected=null,frame=0,x=0,y=0;
+function reset(){
+  cancelAnimationFrame(frame);
+  frame=0;
+  if(selected){
+    for(const key of ['--x','--y'])selected.style.removeProperty(key);
+    selected.removeAttribute('data-pointed');
+    selected=null;
+  }
+}
+function draw(){
+  frame=0;
+  if(!selected)return;
+  const box=selected.getBoundingClientRect();
+  const axis=v=>Math.min(1,Math.max(-1,v*2-1)).toFixed(3);
+  selected.style.setProperty('--x',axis((x-box.left)/box.width));
+  selected.style.setProperty('--y',axis((y-box.top)/box.height));
+}
+for(const card of covers){
+  card.addEventListener('pointerenter',event=>{
+    if(event.pointerType==='touch'||!canHover.matches)return;
+    reset();
+    selected=card;
+    card.setAttribute('data-pointed','');
+  });
+  card.addEventListener('pointermove',event=>{
+    if(selected!==card||reduced.matches||event.pointerType==='touch')return;
+    x=event.clientX;
+    y=event.clientY;
+    if(!frame)frame=requestAnimationFrame(draw);
+  },{passive:true});
+  for(const event of ['pointerleave','pointercancel'])card.addEventListener(event,()=>{if(card===selected)reset()});
+}
+addEventListener('blur',reset);
+addEventListener('pagehide',reset);
+canHover.addEventListener('change',reset);
+reduced.addEventListener('change',reset);
 
 // Pixel art drawn at the scale of the viewport, with no animation loop.
 // Keep the stars and the skyline in place when the page is repainted.

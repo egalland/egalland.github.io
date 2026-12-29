@@ -6,19 +6,29 @@ Le [portfolio d’Emmanuel](https://egalland.github.io/) s’ouvre sur Curseur. 
 
 [Voir les réalisations](https://egalland.github.io/#work). Curseur réunit les projets voisins dans la page. Points les fait défiler sous forme de tableaux. Chrome leur donne à chacun un maillon. Dans Tour, les projets associés apparaissent à la suite de la réalisation principale, au même étage.
 
-Les quatre vues partagent la barre de navigation. **eg.** ramène à l’accueil, **Projets** rejoint les réalisations et **Parcours** ouvre le sommaire de la vue. La pause reste active en changeant de vue et au prochain chargement. Le réglage de réduction des animations du système reste prioritaire.
+Les quatre vues ont la même barre de navigation. **eg.** ramène à l’accueil, **Parcours** ouvre le sommaire de la vue et **[Games](https://egalland.github.io/games/)** donne accès à la salle d’arcade. La pause reste active en changeant de vue et au prochain chargement. Le réglage de réduction des animations du système reste prioritaire.
 
-La loupe cherche par nom ou par sujet, avec ou sans accents. Elle reconnaît aussi bien « strate3d » que « Strate 3D ». Entrée et les flèches haut et bas parcourent les résultats. Échap ferme la recherche et réinitialise les filtres. Le filtre **3D** inclut les projets mixtes. Les liens directs, par exemple [Strate 3D](https://egalland.github.io/#strate-3d), permettent de changer de thème en gardant le projet courant. Les anciennes adresses par famille restent utilisables.
+Ouvre **Parcours → Rechercher** ou utilise **Ctrl + K**, **⌘ + K** ou **/**. Saisis un nom ou un sujet, avec ou sans accents. La recherche reconnaît « strate3d », « 3D », « Games » et « Kickalmo ». Les résultats apparaissent dès la saisie. Les flèches haut et bas déplacent le focus, Entrée ouvre le projet et Échap ferme la recherche. Les liens directs, comme [Strate 3D](https://egalland.github.io/#strate-3d), permettent de changer de thème en gardant le projet courant. Les anciennes adresses par famille restent utilisables.
 
-Les huit familles réunissent les [jeux](https://egalland.github.io/#koban), le [cinéma](https://egalland.github.io/#plan-large), la [maison et la fabrication 3D](https://egalland.github.io/#strate-3d), les [outils tarifaires](https://egalland.github.io/#market-plus), les [automatisations](https://egalland.github.io/#fusion), les [cartes](https://egalland.github.io/#atlas), le [suivi et la simulation](https://egalland.github.io/#bodyos) et la [création](https://egalland.github.io/#inktober).
+Les huit familles réunissent les [jeux](https://egalland.github.io/#kikalmo), les [outils tarifaires](https://egalland.github.io/#market-plus), les [automatisations](https://egalland.github.io/#fusion), la [maison et l’impression 3D](https://egalland.github.io/#strate-3d), les [données et simulations](https://egalland.github.io/#bodyos), le [cinéma et la vidéo](https://egalland.github.io/#la-commune), les [cartes et l’exploration](https://egalland.github.io/#atlas) et la [création](https://egalland.github.io/#inktober).
 
-`portfolio/selection.json` contient uniquement les textes et liens destinés aux visiteurs. Les applications internes sont présentées par leur usage. Les schémas sont illustratifs. Les démos et dépôts accessibles sont indiqués séparément. La liste est éditoriale et indépendante des favoris du navigateur.
+`portfolio/selection.json` rassemble les textes, les liens publics et les illustrations des 32 projets. Les outils internes sont présentés par leur usage, avec des illustrations originales sans données métier. Les démos et les dépôts accessibles sont indiqués séparément.
 
-Après modification de la sélection, exécuter `node scripts/build-portfolio.mjs` pour reconstruire les pages et le catalogue. Si les titres de Chrome ont changé, relancer `python scripts/render-chrome-titles.py`. Vérifier ensuite les quatre parcours avec `node --test tests/portfolio-selection.test.mjs tests/portfolio-navigation.test.mjs`.
+## Games
 
-## Salle d’arcade
+[Choisis ton jeu](https://egalland.github.io/games/) parmi les 15 jeux en ligne. Utilise les filtres **Solo** ou **À plusieurs**, survole les affiches à la souris ou parcours-les avec les flèches. Un clic, un toucher ou la touche Entrée ouvre le jeu. Le bouton **Partager** permet de copier ou d’envoyer l’adresse de la salle.
 
-[Choisis ton jeu](https://egalland.github.io/games/) parmi les trois jeux du dossier [games](games/). Clique sur une affiche ou sélectionne-la avec les flèches du clavier et appuie sur Entrée. Le bouton « Partager » permet d’envoyer l’adresse de la salle.
+La [fiche Kikalmo](https://egalland.github.io/#kikalmo) propose une mini-démo. Son bouton et l’affiche de Games ouvrent directement [kikalmo.fr](https://kikalmo.fr/). [CinéBoom](https://egalland.github.io/#cineboom), [Spectra](https://egalland.github.io/#spectra) et [Dames de porcelaine](https://egalland.github.io/games/#dames-de-porcelaine) renvoient eux aussi vers leurs sites respectifs.
+
+La salle inclut également les jeux du [calendrier Inktober](https://egalland.github.io/inktober-2026/), dont [Labyrinthe mouvant](https://egalland.github.io/labyrinthe-mouvant/) et [Engin · Dispano Tycoon](https://egalland.github.io/engin-dispano/), ce dernier publié depuis son propre dépôt. Une seizième affiche présente [Le Reliquaire](https://egalland.github.io/#reliquaire), une enquête sur place réservée aux équipes invitées.
+
+### Mise à jour du catalogue
+
+Les modes de jeu, les descriptions des affiches et les jeux supplémentaires sont dans `portfolio/games.json`. Pour les jeux communs aux deux pages, `scripts/arcade.mjs` reprend le titre et l’adresse du portfolio. Les visuels se trouvent dans `portfolio-assets/selection/` et les dossiers des jeux.
+
+Après une modification, exécuter `node scripts/build-portfolio.mjs` pour reconstruire les quatre parcours et Games. Si les titres de Chrome ont changé, relancer `python scripts/render-chrome-titles.py`. Vérifier ensuite les pages avec `node --test tests/*.test.mjs`.
+
+### Jeux hébergés dans le dossier games
 
 | Jeu | Joueurs | Source et historique |
 | --- | --- | --- |
@@ -26,7 +36,7 @@ Après modification de la sélection, exécuter `node scripts/build-portfolio.mj
 | [Kōban](https://egalland.github.io/games/koban/) | 1 à 6 | [egalland/koban](https://github.com/egalland/koban) |
 | [Plan Large](https://egalland.github.io/games/plan-large/) | Solo | [egalland/plan-large](https://github.com/egalland/plan-large) |
 
-GitHub Pages héberge les interfaces statiques et les illustrations. Chaque jeu utilise sa propre API ChatGPT Sites et sa base existante. Les dossiers publiés ne contiennent ni données de joueurs ni secrets. Conserve les trois répertoires lors d’une mise à jour, la page de sélection réutilise leurs images et polices.
+GitHub Pages héberge les interfaces statiques et les illustrations de ces trois jeux. Chacun utilise sa propre API ChatGPT Sites et sa base existante. Les dossiers publiés ne contiennent ni données de joueurs ni secrets. Conserve les trois répertoires lors d’une mise à jour, la page de sélection réutilise leurs images et polices.
 
 ### Kōban
 

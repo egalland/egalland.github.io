@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0925">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="description" content="Joue à Green Room, Kōban ou Plan Large en solo ou entre amis, directement dans ton navigateur.">
-  <title>EG Arcade • Choisis ton jeu</title>
+  <meta name="description" content="Retrouve Kikalmo, Green Room, Plan Large, Kōban et tous les jeux d’Emmanuel Galland, en solo ou entre amis.">
+  <title>Games · EG Arcade — Emmanuel Galland</title>
   <link rel="icon" type="image/svg+xml" href="manette.svg">
   <link rel="canonical" href="https://egalland.github.io/games/">
-  <link rel="stylesheet" href="arcade.css">
-  <script src="arcade.js" defer></script>
+  <link rel="stylesheet" href="arcade.css?v=games1">
+  <script src="arcade.js?v=games1" defer></script>
 </head>
 <body>
   <canvas aria-hidden="true" id="night"></canvas>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
     <symbol id="players" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3.5 3.5 0 0 1 0 6.5m2 3a5 5 0 0 1 4 5V20"/></symbol>
     <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.6 20v-1.6a5.6 5.6 0 0 1 5.6-4.4h3.6a5.6 5.6 0 0 1 5.6 4.4V20"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1.4 1.4 0 0 1 2.2-1.1l12 8a1.37 1.37 0 0 1 0 2.2l-12 8A1.4 1.4 0 0 1 6 20Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="star" viewBox="0 0 16 16"><path d="M7 0h2v4h2v2h2v1h3v2h-4v2h-2v2H9v3H7v-4H5v-2H3V9H0V7h4V5h2V3h1z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
@@ -24,48 +25,230 @@
   <header>
     <a class="brand" href="../" aria-label="Portfolio d’Emmanuel Galland"><img src="manette.svg" alt="" width="44" height="30">EG<span>ARCADE</span></a>
     <div class="actions">
-      <button id="sharePage" hidden><svg aria-hidden="true"><use href="#share"/></svg><span>Partager</span></button>
+      <a class="back" href="../">Portfolio</a>
+      <button id="sharePage" aria-label="Partager la salle de jeux" hidden><svg aria-hidden="true"><use href="#share"/></svg><span>Partager</span></button>
       <output id="message" aria-live="polite"></output>
     </div>
   </header>
   <main>
     <h1><svg aria-hidden="true"><use href="#star"/></svg>Choisis ton jeu<svg aria-hidden="true"><use href="#star"/></svg></h1>
-    <div class="games">
-      <a class="cover green" href="greenroom/" aria-labelledby="greenTitle greenPlay" aria-describedby="greenInfo">
-        <h2 class="sr" id="greenTitle">Green Room</h2>
-        <div class="art" aria-hidden="true"><img class="alien purple" src="greenroom/cast/cosmo.webp" alt=""><img class="alien rose" src="greenroom/cast/mochi.webp" alt=""><img class="alien blue" src="greenroom/cast/bulle.webp" alt=""><img class="logo" src="greenroom/studio/logo.webp" alt=""></div>
-        <div class="panel">
-          <div id="greenInfo">
-            <div class="type"><span><svg aria-hidden="true"><use href="#players"/></svg>1 à 8 joueurs</span><b>·</b><span class="genre">Culture générale</span><span class="short">Quiz</span></div>
-            <p>Trouve 10 réponses sur un thème. Les plus rares rapportent le plus de points.</p>
+    <div class="mode-picker" role="group" aria-label="Mode de jeu" hidden>
+      <button type="button" data-mode="all" aria-pressed="true" aria-controls="games">Tous les jeux</button>
+      <button type="button" data-mode="solo" aria-pressed="false" aria-controls="games"><svg aria-hidden="true"><use href="#user"/></svg>Solo</button>
+      <button type="button" data-mode="multi" aria-pressed="false" aria-controls="games"><svg aria-hidden="true"><use href="#players"/></svg>À plusieurs</button>
+    </div>
+    <span class="sr" role="status" id="results"></span>
+    <div class="games" id="games">
+      <a class="cover mint" href="greenroom/" id="green-room" data-modes="solo multi" aria-labelledby="green-room-title green-room-action" aria-describedby="green-room-details">
+        <h2 class="sr" id="green-room-title">Green Room</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="alien cosmo" src="greenroom/cast/cosmo.webp" alt="" draggable="false" decoding="async"><img class="alien mochi" src="greenroom/cast/mochi.webp" alt="" draggable="false" decoding="async"><img class="alien bulle" src="greenroom/cast/bulle.webp" alt="" draggable="false" decoding="async"><img class="logo" src="greenroom/studio/logo.webp" alt="" draggable="false" decoding="async"></div>
+          <div class="panel">
+            <div id="green-room-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#players"/></svg><span>1 à 8<span class="players-label"> joueurs</span></span></span><b>·</b><span>Quiz</span></div>
+              <p>Trouve dix réponses sur un thème. Les plus rares valent le plus de points.</p>
+            </div>
+            <span class="cta" id="green-room-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
           </div>
-          <span class="cta" id="greenPlay"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
         </div>
       </a>
-      <a class="cover gold" href="koban/" aria-labelledby="goldTitle goldPlay" aria-describedby="goldInfo">
-        <h2 class="sr" id="goldTitle">Kōban</h2>
-        <div class="art" aria-hidden="true"><img class="genzo" src="koban/genzo.webp" alt=""><div class="paper"></div><img class="logo" src="koban/koban.webp" alt=""></div>
-        <div class="panel">
-          <div id="goldInfo">
-            <div class="type"><span><svg aria-hidden="true"><use href="#players"/></svg>1 à 6 joueurs</span><b>·</b><span class="genre">Quiz coopératif</span><span class="short">Coop</span></div>
-            <p>Répartis tes pièces sur les trappes et sauve ton trésor en 8 questions.</p>
+      <a class="cover gold" href="koban/" id="koban" data-modes="solo multi" aria-labelledby="koban-title koban-action" aria-describedby="koban-details">
+        <h2 class="sr" id="koban-title">Kōban</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="koban/genzo.webp" alt="" draggable="false" decoding="async"><div class="paper"></div><img class="logo" src="koban/koban.webp" alt="" draggable="false" decoding="async"></div>
+          <div class="panel">
+            <div id="koban-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#players"/></svg><span>1 à 6<span class="players-label"> joueurs</span></span></span><b>·</b><span>Coopération</span></div>
+              <p>Mise tes pièces sur les trappes et sauve ton trésor en huit questions.</p>
+            </div>
+            <span class="cta" id="koban-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
           </div>
-          <span class="cta" id="goldPlay"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
         </div>
       </a>
-      <a class="cover pink" href="plan-large/" aria-labelledby="pinkTitle pinkPlay" aria-describedby="pinkInfo">
-        <h2 class="sr" id="pinkTitle">Plan Large</h2>
-        <div class="art" aria-hidden="true"><img class="city" src="../portfolio-assets/selection/plan-large.webp" alt=""><div class="poster">PLAN<br><span>LARGE</span></div></div>
-        <div class="panel">
-          <div id="pinkInfo">
-            <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg>Solo</span><b>·</b>Observation</div>
-            <p>Retrouve les 10 titres cachés dans chacune des 80 fresques.</p>
+      <a class="cover pink" href="plan-large/" id="plan-large" data-modes="solo" aria-labelledby="plan-large-title plan-large-action" aria-describedby="plan-large-details">
+        <h2 class="sr" id="plan-large-title">Plan Large</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="../portfolio-assets/selection/plan-large.webp" alt="" draggable="false" decoding="async"><div class="poster">Plan<br><span>Large</span></div></div>
+          <div class="panel">
+            <div id="plan-large-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg><span>Solo</span></span><b>·</b><span>Observation</span></div>
+              <p>Repère les indices et retrouve les dix titres cachés dans chaque fresque.</p>
+            </div>
+            <span class="cta" id="plan-large-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
           </div>
-          <span class="cta" id="pinkPlay"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+        </div>
+      </a>
+      <a class="cover lilac" href="https://kikalmo.fr/" id="kikalmo" data-modes="solo multi" aria-labelledby="kikalmo-title kikalmo-action" aria-describedby="kikalmo-details">
+        <h2 class="sr" id="kikalmo-title">Kikalmo</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="puppet" src="../portfolio-assets/selection/kikalmo-avatar.webp" alt="" draggable="false" decoding="async"><img class="logo" src="../portfolio-assets/selection/kikalmo.webp" alt="" draggable="false" decoding="async"></div>
+          <div class="panel">
+            <div id="kikalmo-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#players"/></svg><span>Solo ou multi</span></span><b>·</b><span>Lettres</span></div>
+              <p>Ajoute les voyelles avant tes amis ou tente le mot du jour sur kikalmo.fr.</p>
+            </div>
+            <span class="cta" id="kikalmo-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover lime" href="https://cineboom.emmanuel-galland117.chatgpt.site/" id="cineboom" data-modes="multi" aria-labelledby="cineboom-title cineboom-action" aria-describedby="cineboom-details">
+        <h2 class="sr" id="cineboom-title">CinéBoom</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="clap" src="../portfolio-assets/selection/clap.webp" alt="" draggable="false" loading="lazy" decoding="async"><img class="popcorn" src="../portfolio-assets/selection/popcorn.webp" alt="" draggable="false" loading="lazy" decoding="async"><img class="logo" src="../portfolio-assets/selection/cineboom.webp" alt="" draggable="false" loading="lazy" decoding="async"></div>
+          <div class="panel">
+            <div id="cineboom-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#players"/></svg><span>2 à 8<span class="players-label"> joueurs</span></span></span><b>·</b><span>Cinéma</span></div>
+              <p>Cite un film ou un acteur et passe la bombe avant qu’elle explose.</p>
+            </div>
+            <span class="cta" id="cineboom-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover ice" href="https://spectra.emmanuel-galland117.chatgpt.site/" id="spectra" data-modes="solo multi" aria-labelledby="spectra-title spectra-action" aria-describedby="spectra-details">
+        <h2 class="sr" id="spectra-title">Spectra</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="../portfolio-assets/selection/spectra.webp" alt="" draggable="false" loading="lazy" decoding="async"><img class="gem red" src="../portfolio-assets/selection/gem-red.svg" alt="" draggable="false" loading="lazy" decoding="async"><img class="gem blue" src="../portfolio-assets/selection/gem-blue.svg" alt="" draggable="false" loading="lazy" decoding="async"><img class="gem yellow" src="../portfolio-assets/selection/gem-yellow.svg" alt="" draggable="false" loading="lazy" decoding="async"><img class="gem white" src="../portfolio-assets/selection/gem-white.svg" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">Spectra</div></div>
+          <div class="panel">
+            <div id="spectra-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#players"/></svg><span>1 ou 2<span class="players-label"> joueurs</span></span></span><b>·</b><span>Déduction</span></div>
+              <p>Suis les cristaux de couleur pour couler trois bateaux en une minute.</p>
+            </div>
+            <span class="cta" id="spectra-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover gold" href="https://dames-de-porcelaine.emmanuel-galland117.chatgpt.site/" id="dames-de-porcelaine" data-modes="solo multi" aria-labelledby="dames-de-porcelaine-title dames-de-porcelaine-action" aria-describedby="dames-de-porcelaine-details">
+        <h2 class="sr" id="dames-de-porcelaine-title">Dames de porcelaine</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="../portfolio-assets/selection/dames.webp" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">Dames de<br><span>porcelaine</span></div></div>
+          <div class="panel">
+            <div id="dames-de-porcelaine-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#players"/></svg><span>1 ou 2<span class="players-label"> joueurs</span></span></span><b>·</b><span>Stratégie</span></div>
+              <p>Défie un ami aux dames ou collectionne des pouvoirs au fil de cinq duels.</p>
+            </div>
+            <span class="cta" id="dames-de-porcelaine-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover lilac" href="../labyrinthe-mouvant/" id="labyrinthe-mouvant" data-modes="solo" aria-labelledby="labyrinthe-mouvant-title labyrinthe-mouvant-action" aria-describedby="labyrinthe-mouvant-details">
+        <h2 class="sr" id="labyrinthe-mouvant-title">Labyrinthe mouvant</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="../portfolio-assets/selection/labyrinthe-mouvant.webp" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">Labyrinthe<br><span>mouvant</span></div></div>
+          <div class="panel">
+            <div id="labyrinthe-mouvant-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg><span>Solo</span></span><b>·</b><span>Logique</span></div>
+              <p>Récupère les trois fragments. À chaque pas, les portes changent de place.</p>
+            </div>
+            <span class="cta" id="labyrinthe-mouvant-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover lime" href="../cactocalypse/" id="cactocalypse" data-modes="solo" aria-labelledby="cactocalypse-title cactocalypse-action" aria-describedby="cactocalypse-details">
+        <h2 class="sr" id="cactocalypse-title">Cactocalypse</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="beetle" src="../portfolio-assets/selection/scarabee.webp" alt="" draggable="false" loading="lazy" decoding="async"><img class="scorpion" src="../portfolio-assets/selection/scorpion.webp" alt="" draggable="false" loading="lazy" decoding="async"><img class="cactus" src="../portfolio-assets/selection/cactocalypse.webp" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">Cactocalypse</div></div>
+          <div class="panel">
+            <div id="cactocalypse-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg><span>Solo</span></span><b>·</b><span>Survie</span></div>
+              <p>Fais muter ton cactus et résiste aux hordes de monstres du désert.</p>
+            </div>
+            <span class="cta" id="cactocalypse-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover pink" href="../ghost-slap/" id="ghost-slap" data-modes="solo" aria-labelledby="ghost-slap-title ghost-slap-action" aria-describedby="ghost-slap-details">
+        <h2 class="sr" id="ghost-slap-title">Ghost Slap</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="ghosts" src="../portfolio-assets/selection/ghost-slap.webp" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">Ghost<br><span>Slap</span></div></div>
+          <div class="panel">
+            <div id="ghost-slap-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg><span>Solo</span></span><b>·</b><span>Réflexes</span></div>
+              <p>Chasse les fantômes en 45 secondes, au toucher ou avec la caméra.</p>
+            </div>
+            <span class="cta" id="ghost-slap-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover ice" href="../pas-maladroits/" id="pas-maladroits" data-modes="solo" aria-labelledby="pas-maladroits-title pas-maladroits-action" aria-describedby="pas-maladroits-details">
+        <h2 class="sr" id="pas-maladroits-title">Pas maladroits</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="../portfolio-assets/selection/pas-maladroits.webp" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">Pas<br><span>maladroits</span></div></div>
+          <div class="panel">
+            <div id="pas-maladroits-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg><span>Solo</span></span><b>·</b><span>Adresse</span></div>
+              <p>Ajuste tes enjambées pour traverser la rivière sans mouiller tes chaussures.</p>
+            </div>
+            <span class="cta" id="pas-maladroits-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover mint" href="../la-fronde-de-cthulhu/" id="la-fronde-de-cthulhu" data-modes="solo" aria-labelledby="la-fronde-de-cthulhu-title la-fronde-de-cthulhu-action" aria-describedby="la-fronde-de-cthulhu-details">
+        <h2 class="sr" id="la-fronde-de-cthulhu-title">La fronde de Cthulhu</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="../portfolio-assets/selection/rlyeh.webp" alt="" draggable="false" loading="lazy" decoding="async"><img class="ancient" src="../portfolio-assets/selection/ancien.webp" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">La fronde de<br><span>Cthulhu</span></div></div>
+          <div class="panel">
+            <div id="la-fronde-de-cthulhu-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg><span>Solo</span></span><b>·</b><span>Précision</span></div>
+              <p>Vise les remparts et lance tes créatures pour les faire tomber.</p>
+            </div>
+            <span class="cta" id="la-fronde-de-cthulhu-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover gold" href="../le-garde-du-pont/" id="le-garde-du-pont" data-modes="solo" aria-labelledby="le-garde-du-pont-title le-garde-du-pont-action" aria-describedby="le-garde-du-pont-details">
+        <h2 class="sr" id="le-garde-du-pont-title">Le garde du pont</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="../portfolio-assets/selection/garde.webp" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">Le garde<br><span>du pont</span></div></div>
+          <div class="panel">
+            <div id="le-garde-du-pont-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg><span>Solo</span></span><b>·</b><span>Aventure</span></div>
+              <p>Négocie avec l’ogre Bröm pour passer le pont. Cinq fins sont à découvrir.</p>
+            </div>
+            <span class="cta" id="le-garde-du-pont-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover lilac" href="../one-more-thing/" id="one-more-thing" data-modes="solo" aria-labelledby="one-more-thing-title one-more-thing-action" aria-describedby="one-more-thing-details">
+        <h2 class="sr" id="one-more-thing-title">One More Thing</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="../portfolio-assets/selection/one-more-thing.webp" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">One More<br><span>Thing</span></div></div>
+          <div class="panel">
+            <div id="one-more-thing-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg><span>Solo</span></span><b>·</b><span>Gestion</span></div>
+              <p>Lance tes premiers ordinateurs et réécris l’histoire d’Apple.</p>
+            </div>
+            <span class="cta" id="one-more-thing-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover mint" href="../engin-dispano/" id="engin-dispano" data-modes="solo" aria-labelledby="engin-dispano-title engin-dispano-action" aria-describedby="engin-dispano-details">
+        <h2 class="sr" id="engin-dispano-title">Engin · Dispano Tycoon</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="../portfolio-assets/selection/engin-dispano.webp" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">Engin<br><span>Dispano Tycoon</span></div></div>
+          <div class="panel">
+            <div id="engin-dispano-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#user"/></svg><span>Solo</span></span><b>·</b><span>Simulation</span></div>
+              <p>Organise ton entrepôt de bois, gère les stocks et livre tes commandes.</p>
+            </div>
+            <span class="cta" id="engin-dispano-action"><svg aria-hidden="true"><use href="#play"/></svg>Jouer</span>
+          </div>
+        </div>
+      </a>
+      <a class="cover ice" href="../#reliquaire" id="reliquaire" data-modes="terrain" aria-labelledby="reliquaire-title reliquaire-action" aria-describedby="reliquaire-details">
+        <h2 class="sr" id="reliquaire-title">Le Reliquaire</h2>
+        <div class="face">
+          <div class="art" aria-hidden="true"><img class="scene" src="../portfolio-assets/selection/reliquaire.webp" alt="" draggable="false" loading="lazy" decoding="async"><div class="poster">Le<br><span>Reliquaire</span></div></div>
+          <div class="panel">
+            <div id="reliquaire-details">
+              <div class="type"><span><svg aria-hidden="true"><use href="#pin"/></svg><span>En équipe</span></span><b>·</b><span>Sur place</span></div>
+              <p>Une enquête privée à La Défense. Découvre le parcours et le code du jeu.</p>
+            </div>
+            <span class="cta" id="reliquaire-action"><svg aria-hidden="true"><use href="#pin"/></svg>Voir la fiche</span>
+          </div>
         </div>
       </a>
     </div>
-    <div class="keys" hidden><span><kbd>←</kbd><kbd>→</kbd> Choisir</span><span><kbd>Entrée</kbd> Jouer</span></div>
+    <div class="keys" hidden><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> Choisir</span><span><kbd>Entrée</kbd> Ouvrir</span></div>
   </main>
 </body>
 </html>

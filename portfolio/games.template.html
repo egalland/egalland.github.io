@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0925">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="Retrouve Kikalmo, Green Room, Plan Large, Kōban et tous les jeux d’Emmanuel Galland, en solo ou entre amis.">
+  <title>Games · EG Arcade — Emmanuel Galland</title>
+  <link rel="icon" type="image/svg+xml" href="manette.svg">
+  <link rel="canonical" href="https://egalland.github.io/games/">
+  <link rel="stylesheet" href="arcade.css?v=games1">
+  <script src="arcade.js?v=games1" defer></script>
+</head>
+<body>
+  <canvas aria-hidden="true" id="night"></canvas>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="players" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3.5 3.5 0 0 1 0 6.5m2 3a5 5 0 0 1 4 5V20"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.6 20v-1.6a5.6 5.6 0 0 1 5.6-4.4h3.6a5.6 5.6 0 0 1 5.6 4.4V20"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1.4 1.4 0 0 1 2.2-1.1l12 8a1.37 1.37 0 0 1 0 2.2l-12 8A1.4 1.4 0 0 1 6 20Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="star" viewBox="0 0 16 16"><path d="M7 0h2v4h2v2h2v1h3v2h-4v2h-2v2H9v3H7v-4H5v-2H3V9H0V7h4V5h2V3h1z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="../" aria-label="Portfolio d’Emmanuel Galland"><img src="manette.svg" alt="" width="44" height="30">EG<span>ARCADE</span></a>
+    <div class="actions">
+      <a class="back" href="../">Portfolio</a>
+      <button id="sharePage" aria-label="Partager la salle de jeux" hidden><svg aria-hidden="true"><use href="#share"/></svg><span>Partager</span></button>
+      <output id="message" aria-live="polite"></output>
+    </div>
+  </header>
+  <main>
+    <h1><svg aria-hidden="true"><use href="#star"/></svg>Choisis ton jeu<svg aria-hidden="true"><use href="#star"/></svg></h1>
+    <div class="mode-picker" role="group" aria-label="Mode de jeu" hidden>
+      <button type="button" data-mode="all" aria-pressed="true" aria-controls="games">Tous les jeux</button>
+      <button type="button" data-mode="solo" aria-pressed="false" aria-controls="games"><svg aria-hidden="true"><use href="#user"/></svg>Solo</button>
+      <button type="button" data-mode="multi" aria-pressed="false" aria-controls="games"><svg aria-hidden="true"><use href="#players"/></svg>À plusieurs</button>
+    </div>
+    <span class="sr" role="status" id="results"></span>
+    <div class="games" id="games">
+{{arcadeCardsHtml}}
+    </div>
+    <div class="keys" hidden><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> Choisir</span><span><kbd>Entrée</kbd> Ouvrir</span></div>
+  </main>
+</body>
+</html>

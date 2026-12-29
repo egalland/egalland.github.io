@@ -1,9 +1,9 @@
-import {setChromeType} from './chrome-type.js?v=nav2';
-import data from '../portfolio-assets/content.mjs?v=nav2';
-import catalogue from '../portfolio-assets/selection-data.mjs';
+import {setChromeType} from './chrome-type.js?v=games1';
+import data from '../portfolio-assets/content.mjs?v=games1';
+import catalogue from '../portfolio-assets/selection-data.mjs?v=games1';
 
 const originals=[
- {id:'chrome',group:'Accueil',title:data.profile.name,short:'Chrome',type:'Portfolio · Chrome',copy:'Jeux de mots · Images en mouvement · Outils sur mesure',features:data.hero.metrics.map(item=>item.label.toLowerCase()+' — '+item.value),action:data.hero.actions[0].label},
+ {id:'chrome',group:'Accueil',title:data.profile.name,short:'Chrome',type:'Portfolio · Chrome',copy:'Jeux web · Expériences interactives · Outils métier',features:data.hero.metrics.map(item=>item.label.toLowerCase()+' — '+item.value),action:data.hero.actions[0].label},
  ...data.projects.map(project=>{
   const details=project.id==='market-plus'?data.details.market:data.details[project.id];
   return {id:project.id,group:'Projets',title:project.title,type:project.category,copy:project.description,status:project.status.replace('● ',''),
@@ -20,16 +20,16 @@ const originals=[
 export const chapters=originals.flatMap(chapter=>{
  const featured=catalogue.find(p=>p.anchor===chapter.id);
  const others=catalogue.filter(p=>p.parent===chapter.id&&p.anchor!==chapter.id);
- const first=featured?{...chapter,inline:true,type:chapter.type+' · '+featured.tags.join(' + '),links:featured.links,tags:featured.tags}:chapter;
+ const first=featured?{...chapter,inline:true,type:chapter.type,links:featured.links,tags:featured.tags}:chapter;
  return [first,...others.map(p=>({
   id:p.id,title:p.short,full:p.title,short:p.short,group:chapter.group,inline:true,added:true,
-  type:p.family+' · '+p.tags.join(' + '),copy:p.summary,tags:p.tags,links:p.links
+  type:p.family,copy:p.summary,tags:p.tags,links:p.links
  }))];
 });
 export const groups=[...new Set(chapters.map(c=>c.group))];
 export function chapterFromHash(hash){
  const id=decodeSafe(hash.replace(/^#/,''));
- const aliases={'maison-reseaux':'tableau',home:'chrome',work:'market-plus',atelier:'livre',parcours:'about'};
+ const aliases={'maison-reseaux':'tableau',home:'chrome',work:'kikalmo',atelier:'livre',parcours:'about'};
  return chapters.findIndex(item=>item.id===(aliases[id]||id));
 }
 function decodeSafe(value){try{return decodeURIComponent(value)}catch{return value}}
@@ -60,13 +60,13 @@ export function renderChapters(strip,nav){
    }
    const links=document.createElement('div');links.className='chain-links';
    for(const action of item.links){
-    const a=document.createElement('a');a.textContent=action.label+' ↗';a.href=action.href;a.rel='noopener noreferrer';a.target='_blank';links.append(a);
+    const a=document.createElement('a');a.textContent=action.label;a.href=action.href;if(action.external){a.rel='noopener noreferrer';a.target='_blank';}links.append(a);
    }
    if(links.childElementCount)copy.append(links);
   }else if(item.id==='contact'){
    const link=document.createElement('a');link.className='visit';link.href=item.links[0].href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.links[0].label;link.append(icon);copy.append(link);
   }else{if(i)action.setAttribute('aria-label',(item.action||'Ouvrir la fiche')+' · '+item.title);copy.append(action)}
-  if(!i){const practices=document.createElement('a');practices.href='#about';practices.className='inline-practices';practices.textContent='Pratiques';copy.append(practices)}
+  if(!i){const practices=document.createElement('a');practices.href='#about';practices.className='inline-practices';practices.textContent='Savoir-faire';copy.append(practices)}
   strip.append(section);
  });
  for(const group of groups){

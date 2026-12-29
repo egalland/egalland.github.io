@@ -1,7 +1,7 @@
 import {enableTouchIndex} from './touch-index.js';
-import {emblem,drawCast} from './sculpture.js?v=nav2';
+import {emblem,drawCast} from './sculpture.js?v=games1';
 import {makeLinkRenderer} from './chain.js?v=nav2';
-import {chapters} from './chapters.js?v=nav2';
+import {chapters} from './chapters.js?v=games1';
 
 export function makeChainMenu({go,current,blocked,animated}){
  const panel=document.querySelector('#chain-index'),trigger=document.querySelector('#index-trigger');

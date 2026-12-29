@@ -2,23 +2,23 @@
 <html lang="fr" data-view="dossier">
 <head>
  <meta charset="utf-8">
- <script src="/portfolio-assets/theme-route.js?v=inline1" data-view="dossier"></script>
+ <script src="/portfolio-assets/theme-route.js?v=games1" data-view="dossier"></script>
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <meta name="theme-color" content="#10120f">
  <link rel="icon" href="/dossier/favicon.png" type="image/png" sizes="64x64">
  <meta name="description" content="Le CV interactif d’Emmanuel Galland, analyste Tarif & Référentiel et développeur web. Parcours, compétences et projets.">
  <link rel="canonical" href="https://egalland.github.io/?theme=dossier">
- <link rel="stylesheet" href="/portfolio-assets/theme-switch.css?v=nav3">
+ <link rel="stylesheet" href="/portfolio-assets/theme-switch.css?v=games1">
  <link rel="stylesheet" href="/dossier/dossier.css?v=nav2">
  <link rel="stylesheet" href="/dossier/cover.css">
  <link rel="stylesheet" href="/dossier/scenes.css?v=nav2">
- <script type="module" src="/dossier/dossier.mjs?v=nav2"></script>
+ <script type="module" src="/dossier/dossier.mjs?v=games1"></script>
  <title>Tour — Emmanuel Galland</title>
-<link rel="stylesheet" href="/portfolio-assets/selection.css?v=nav2">
+<link rel="stylesheet" href="/portfolio-assets/selection.css?v=games1">
 </head>
 <body>
  <a class="skip" href="#home">Aller au contenu</a>
- <header class="portfolio-bar dossier-bar">{{brandHtml}}{{themeSwitchHtml}}{{barActionsHtml}}{{selectionLinkHtml}}</header>
+ <header class="portfolio-bar dossier-bar">{{brandHtml}}{{themeSwitchHtml}}{{barActionsHtml}}</header>
  <main class="dossier-layout">
   <div class="lift">
    <button class="console-backdrop" type="button" hidden aria-label="Quitter les commandes"></button>
@@ -31,7 +31,7 @@
     <button class="lift-step" type="button" data-step="-1" aria-label="Descendre d’un étage"><span aria-hidden="true">↓</span></button>
    </div>
    <aside class="lift-console" id="lift-panel" aria-label="Commandes de l’ascenseur">
-    <div class="console-heading"><span>Plan de la tour</span><button class="console-close" type="button" hidden aria-label="Revenir à la cabine">×</button></div>
+    <div class="console-heading"><span>Plan de la tour</span>{{searchButtonHtml}}<button class="console-close" type="button" hidden aria-label="Revenir à la cabine">×</button></div>
     <nav class="lift-buttons" aria-label="Choisir un étage">
      <a href="#contact" data-floor="5" data-level="5" data-room-name="Terrasse"><b>5</b><span>Terrasse · Contact</span></a>
      <a href="#about" data-floor="4" data-level="4" data-room-name="Studio"><b>4</b><span>Studio · Pratiques</span></a>
@@ -46,7 +46,7 @@
     <div class="lift-header">
      <h1 class="floor-label">Rez-de-chaussée · Atrium</h1>
      <span class="lift-brandplate">{{profile.name}}</span>
-     <a class="lift-projects" href="#work">Voir les 32 projets <span aria-hidden="true">→</span></a>
+     <a class="lift-projects" href="#work">Voir les projets <span aria-hidden="true">→</span></a>
     </div>
     <div class="lift-stage">
      <div class="lift-room" hidden>

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
+import {arcade,arcadeCardsHtml,onlineCount} from '../scripts/arcade.mjs';
 import {catalogue} from '../scripts/selection.mjs';
 
 const root=new URL('../',import.meta.url);
@@ -8,16 +9,44 @@ const read=file=>readFileSync(new URL(file,root),'utf8');
 const portal=read('games/index.html');
 const slugs=['greenroom','koban','plan-large'];
 
-test('La salle propose les trois jeux et leurs adresses sur le portfolio',()=>{
-  const links=[...portal.matchAll(/class="cover [^"]+" href="([^"]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(links,slugs.map(slug=>slug+'/'));
-  assert.ok(read('index.html').includes('href="/games/"'));
-  for(const match of portal.matchAll(/(?:src|href)="([^"#]+)"/g)){
-    if(match[1].startsWith('https:'))continue;
-    assert.ok(statSync(new URL('games/'+match[1],root)).size>0||match[1].endsWith('/'));
+test('La salle publie les jeux du portfolio, les jeux indépendants et une seule fiche sur place',()=>{
+  const base='https://egalland.github.io/games/';
+  const links=[...portal.matchAll(/class="cover [^"]+" href="([^"]+)" id="([^"]+)"/g)].map(([,href,id])=>[id,new URL(href,base).href]);
+  const byId=new Map(links);
+  assert.equal(links.length,16);
+  assert.equal(byId.size,links.length);
+  assert.equal(new Set(byId.values()).size,links.length);
+  assert.ok(portal.replaceAll('\r\n','\n').includes(arcadeCardsHtml));
+  assert.equal(onlineCount,15);
+  assert.equal((portal.match(/<\/svg>Jouer<\/span>/g)||[]).length,onlineCount);
+  assert.ok(read('index.html').includes(onlineCount+' jeux en solo'));
+  for(const p of catalogue.filter(p=>p.section==='jeux')){
+    assert.equal(byId.get(p.id),new URL(p.href,base).href,p.title);
   }
-  for(const match of read('games/arcade.css').matchAll(/url\(([^)]+)\)/g))
-    assert.ok(statSync(new URL('games/'+match[1],root)).isFile());
+  assert.equal(byId.get('kikalmo'),'https://kikalmo.fr/');
+  assert.equal(byId.get('reliquaire'),'https://egalland.github.io/#reliquaire');
+  assert.match(portal,/id="reliquaire-action"[^>]*>.*Voir la fiche/);
+  assert.deepEqual(arcade.filter(g=>g.modes.includes('multi')).map(g=>g.id),
+    ['green-room','koban','kikalmo','cineboom','spectra','dames-de-porcelaine']);
+  assert.equal(arcade.filter(g=>g.modes.includes('solo')).length,14);
+  for(const mode of ['all','solo','multi'])assert.ok(portal.includes('data-mode="'+mode+'"'));
+  for(const {id,field,modes} of arcade){
+    assert.ok(modes.length&&modes.every(mode=>['solo','multi','terrain'].includes(mode)),id);
+    assert.equal(field,id==='reliquaire');
+    assert.match(portal,new RegExp('id="'+id+'-title">[^<]+</h2>'));
+  }
+});
+
+test('Les affiches et les jeux locaux de Games ont des fichiers publiables',()=>{
+  for(const [,path] of portal.matchAll(/(?:src|href)="([^"#]+)(?:#[^"]*)?"/g)){
+    // Site Pages indépendant, publié par le dépôt engin-dispano.
+    if(path.startsWith('https:')||path==='../engin-dispano/')continue;
+    const url=new URL(path,'https://egalland.github.io/games/');
+    const file=url.pathname.slice(1)+(url.pathname.endsWith('/')?'index.html':'');
+    assert.ok(statSync(new URL(file,root)).size>0,path);
+  }
+  for(const [,path] of read('games/arcade.css').matchAll(/url\(([^)]+)\)/g))
+    assert.ok(statSync(new URL('games/'+path,root)).isFile(),path);
 });
 
 for(const slug of slugs)test(slug+' reste jouable à son adresse Pages avec le serveur ChatGPT',()=>{
