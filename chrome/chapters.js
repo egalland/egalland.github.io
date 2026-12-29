@@ -26,14 +26,13 @@ export const chapters=originals.flatMap(chapter=>{
   type:p.family,copy:p.summary,tags:p.tags,links:p.links
  }))];
 });
-export const groups=[...new Set(chapters.map(c=>c.group))];
 export function chapterFromHash(hash){
  const id=decodeSafe(hash.replace(/^#/,''));
  const aliases={'maison-reseaux':'tableau',home:'chrome',work:'kikalmo',atelier:'livre',parcours:'about'};
  return chapters.findIndex(item=>item.id===(aliases[id]||id));
 }
 function decodeSafe(value){try{return decodeURIComponent(value)}catch{return value}}
-export function renderChapters(strip,nav){
+export function renderChapters(strip){
  chapters.forEach((item,i)=>{
   const section=document.createElement('section');section.id=item.id;
   const copy=document.createElement('div');copy.className='copy';section.append(copy);
@@ -69,7 +68,4 @@ export function renderChapters(strip,nav){
   if(!i){const practices=document.createElement('a');practices.href='#about';practices.className='inline-practices';practices.textContent='Savoir-faire';copy.append(practices)}
   strip.append(section);
  });
- for(const group of groups){
-  const a=document.createElement('a');a.href='#'+chapters.find(c=>c.group===group).id;a.textContent=group;nav.append(a);
- }
 }

@@ -48,17 +48,21 @@ export const arcadeCardsHtml=arcade.map((g,index)=>{
  const action=field?'Voir la fiche':'Jouer';
  const headcount=esc(players).replace(/ joueurs$/,'<span class="players-label"> joueurs</span>');
  const symbol=field?'pin':modes.includes('multi')?'players':'user';
- return `      <a class="cover ${g.color}" href="${esc(href)}" id="${id}" data-modes="${modes.join(' ')}" aria-labelledby="${id}-title ${id}-action" aria-describedby="${id}-details">
-        <h2 class="sr" id="${id}-title">${esc(title)}</h2>
-        <div class="face">
-          <div class="art" aria-hidden="true">${art(g,index)}</div>
-          <div class="panel">
-            <div id="${id}-details">
-              <div class="type"><span>${icon(symbol)}<span>${headcount}</span></span><b>·</b><span>${esc(genre)}</span></div>
-              <p>${esc(summary)}</p>
-            </div>
-            <span class="cta" id="${id}-action">${icon(field?'pin':'play')}${action}</span>
+ return `      <a class="cover ${g.color}" href="${esc(href)}" id="${id}" data-modes="${modes.join(' ')}" data-color="${g.color}" aria-labelledby="${id}-title ${id}-action" aria-describedby="${id}-details">
+        <div class="face" aria-hidden="true">
+          <div class="spine"><span>${esc(title)}</span></div>
+          <div class="front">
+            <div class="seal"><img src="manette.svg" alt="" width="24" height="16"> EG ARCADE <span>${String(index+1).padStart(2,'0')}</span></div>
+            <div class="art">${art(g,index)}</div>
           </div>
+        </div>
+        <div class="caption">
+          <h2 id="${id}-title">${esc(title)}</h2>
+          <div id="${id}-details">
+            <div class="type"><span>${icon(symbol)}<span>${headcount}</span></span><b>·</b><span>${esc(genre)}</span></div>
+            <p>${esc(summary)}</p>
+          </div>
+          <span class="cta" id="${id}-action">${icon(field?'pin':'play')}${action}</span>
         </div>
       </a>`;
 }).join('\n');

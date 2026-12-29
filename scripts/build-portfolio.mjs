@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {journeyHtml,extraCovers} from './journey.mjs';
 import {PROJECT_GROUPS} from '../points/motion-core.mjs';
 import {gamepad, searchButton, selectionHtml, catalogue, related, cluster, relatedHtml, subjectsHtml} from './selection.mjs';
 
@@ -26,7 +27,9 @@ function withSource(id,links){
  const source=highlights[id]?.source;
  return source?[...links,{label:'Code source',href:source,external:true}]:links;
 }
-const chapters=[];
+save('portfolio-assets/content.mjs','export default '+JSON.stringify(data).replaceAll('<','\\u003c')+';\n');
+const {chapters:chromeChapters}=await import('../chrome/chapters.js');
+const chapters=[],pointsFrames=[{id:'home',title:'Accueil'}];
 function addProjects(parent){
  for(const entry of related(parent,true)){
   const words=entry.short.split(' ');
@@ -39,6 +42,7 @@ function addProjects(parent){
 }
 function chapter({id,formation,label,title,description='',category='',links=[],extra='',cursor=id,theme=formation,sharp=false,className=''}){
  const i=chapters.length;
+ pointsFrames.push({id,title:label});
  const featured=highlights[id==='maison-reseaux'?'tableau':id];
  if(featured&&className!=='piece-chapter'){
   links=withSource(featured.anchor,links);
@@ -74,11 +78,9 @@ const practices = data.about.practices.map(({verb,words,project,href}) =>
 ).join('');
 chapter({id:'about',formation:16,label:'Pratiques',title:data.about.titleHtml.replace('class="muted"','class="point-accent"'),extra:`<ul class="practice-list" id="parcours">${practices}</ul>`,theme:0,className:'practices-chapter'});
 chapter({id:'contact',formation:12,label:'GitHub',title:data.contact.titleHtml.replace('class="muted"','class="point-accent"'),links:data.contact.links,theme:0,className:'outro'});
-const groupLabels=new Map(data.projects.map(({id,title})=>[id,title]));
-groupLabels.set('kikalmo','Jeux').set('livre','L’atelier').set('inktober','Inktober').set('about','Pratiques');
-const dockHtml=`<nav class="project-dock" aria-label="Accès direct aux projets">${PROJECT_GROUPS.map(({id,count},i)=>`<a href="#${id}" data-project="${i}"><span class="dock-name">${escape(groupLabels.get(id))}</span><i>${'<b></b>'.repeat(count)}</i></a>`).join('')}<button class="dock-next" id="nextProject" aria-label="Passer au projet suivant">↗</button></nav>`;
-const positions=[[18,18],[50,8],[82,18],[86,50],[82,82],[50,92],[18,82],[14,50]];
-const nodes=PROJECT_GROUPS.map(({id},i)=>`<a class="particle-destination" href="#${id}" style="--nx:${positions[i][0]}%;--ny:${positions[i][1]}%;--order:${i}"><span class="particle-cluster" aria-hidden="true">${Array.from({length:9},(_,n)=>`<i style="--dot:${n}"></i>`).join('')}</span><span>${escape(groupLabels.get(id))}</span></a>`).join('');
+const dockHtml=journeyHtml(pointsFrames);
+const positions=[[17,14],[50,6],[82,14],[85,39],[85,64],[81,88],[50,94],[18,88],[15,64],[15,39]];
+const nodes=PROJECT_GROUPS.map(({id,label},i)=>`<a class="particle-destination" href="#${id}" style="--nx:${positions[i][0]}%;--ny:${positions[i][1]}%;--order:${i}"><span class="particle-cluster" aria-hidden="true">${Array.from({length:9},(_,n)=>`<i style="--dot:${n}"></i>`).join('')}</span><span>${escape(label)}</span></a>`).join('');
 const menuHtml=`<div id="projectMenu" popover="auto" role="region" aria-label="Constellation des projets"><div class="constellation-heading mono"><span>Parcours</span>${searchButton}<button class="close-menu" aria-label="Fermer la navigation">×</button></div><nav class="constellation" aria-label="Projets et pratiques"><div class="constellation-orbit" aria-hidden="true"></div><div class="constellation-dust" aria-hidden="true">${Array.from({length:25},(_,i)=>`<i style="--x:${(i*37+13)%100}%;--y:${(i*53+7)%100}%;--delay:${-i*.37}s"></i>`).join('')}</div>${nodes}<a class="constellation-home" href="#home" aria-label="Retour à l’accueil"><span>eg.</span><small>ACCUEIL</small></a></nav><div class="constellation-tools"><button id="restartButton">↺ Recommencer</button><button id="motionButton" aria-pressed="false">Ⅱ Pause</button></div></div>`;
 const themes = {curseurs:'Curseur', points:'Points', chrome:'Chrome', dossier:'Tour'};
 function themeSwitchHtml(current) {
@@ -106,25 +108,14 @@ function headerFields(theme) {
  const brandHtml = `<a class="bar-brand" href="${home}" aria-label="Emmanuel Galland, accueil"><b aria-hidden="true">eg.</b><span>Emmanuel Galland</span></a>`;
  return {brandHtml,barActionsHtml:barActions(theme),highlights, themeSwitchHtml:themeSwitchHtml(theme),searchButtonHtml:searchButton,onlineCount,selectionHtml,relatedHtml,subjectsHtml};
 }
-save('chrome/index.html',render(fs.readFileSync(path.join(root,'portfolio/chrome.template.html'),'utf8'),headerFields('chrome')));
-save('points/index.html',render(fs.readFileSync(path.join(root,'portfolio/points.template.html'),'utf8'),{...headerFields('points'),chaptersHtml:chapters.join('\n'),dockHtml,menuHtml,maxScene:chapters.length,metaDescription:data.metaDescription}));
+save('chrome/index.html',render(fs.readFileSync(path.join(root,'portfolio/chrome.template.html'),'utf8'),{...headerFields('chrome'),dockHtml:journeyHtml(chromeChapters,true)}));
+save('points/index.html',render(fs.readFileSync(path.join(root,'portfolio/points.template.html'),'utf8'),{...headerFields('points'),chaptersHtml:chapters.join('\n'),dockHtml,menuHtml,metaDescription:data.metaDescription}));
 save('index.html',render(fs.readFileSync(path.join(root,'portfolio/page.template.html'),'utf8'),{...data,...headerFields('curseurs')}));
 save('portfolio-assets/content.js','window.PORTFOLIO_CONTENT='+JSON.stringify(data).replaceAll('<','\\u003c')+';\n');
-save('portfolio-assets/content.mjs','export default '+JSON.stringify(data).replaceAll('<','\\u003c')+';\n');
 const cv = JSON.parse(fs.readFileSync(path.join(root, 'portfolio/cv.json'), 'utf8'));
 const experienceHtml = cv.experience.map((item, index) => `<li id="experience-${index + 1}"><span class="period">${escape(item.period)}</span><div><h3>${escape(item.role)}</h3>${item.organization ? `<p class="organization">${escape(item.organization)}</p>` : ''}<p>${escape(item.description)}</p></div></li>`).join('\n');
 const skillsHtml = cv.skills.map((item, index) => `<div id="skill-${index + 1}"><dt>${escape(item.name)}</dt><dd>${escape(item.tools)}</dd></div>`).join('\n');
 const educationHtml = cv.education.map(item => `<li><span class="period">${escape(item.year)}</span><br><strong>${escape(item.name)}</strong>${item.description ? `<p>${escape(item.description)}</p>` : ''}</li>`).join('\n');
-const projectScenes = {
- 'market-plus': ['work', 23],
- kikalmo: ['work', 59],
- maison: ['competences', 68],
- bodyos: ['work', 44],
- pills: ['work', 83],
- livre: ['atelier', 20],
- redim: ['atelier', 56],
- atlas: ['atelier', 100]
-};
 const projectNotices = {
  'market-plus': 'Réunion en cours. Les chiffres aussi.',
  kikalmo: 'Avis de recherche pour voyelles disparues.',
@@ -144,10 +135,10 @@ function reelEntry(project) {
   .map(p=>'<a href="#'+p.id+'">'+escape(p.family)+' ↓</a>').join('');
  const details = data.details[project.id === 'market-plus' ? 'market' : project.id];
  const features = details?.features.map(feature => `<li>${escape(feature)}</li>`).join('');
- const [scene, focus] = projectScenes[project.id] ?? [];
- const backdrop = scene ? '/dossier/scenes/' + scene + '-panorama.webp' : '/inktober-2026/woodland.webp';
+ const backdrop = highlights[project.id]?.cover || extraCovers[project.id];
+ if (!backdrop) throw Error('Illustration absente pour '+project.id);
  return `<article class="reel-entry" id="${project.id}" aria-labelledby="${project.id}-title">
-  <header class="project-screen" style="--screen-image:url('${backdrop}');--screen-focus:${focus ?? 50}%">
+  <header class="project-screen" style="--screen-image:url('${backdrop}')">
    <div class="project-plaque">
     <p class="eyebrow">${escape(project.category)}${project.status ? ' · ' + escape(project.status.replace('● ', '')) : ''}</p>
     <h3 id="${project.id}-title">${escape(project.title)}</h3>${notice ? `
@@ -168,10 +159,21 @@ const atelierEntries = [...data.atelier.projects, data.inktober].map(project => 
  links: [{label: project.id === 'inktober' ? 'Explorer le calendrier' : 'Ouvrir ' + project.title, href: project.href, external: project.href.startsWith('https://')}]
 }));
 const practicesHtml = data.about.practices.map((item, index) =>
- `<li id="practice-${index + 1}"><a href="${escape(item.href)}"><strong>${escape(item.verb)}</strong><span>${escape(item.words)}</span><small>${escape(item.project)} ↗</small></a></li>`
+ `<li id="practice-${index + 1}"><a href="${escape(item.href === '#home' ? '#portfolio' : item.href)}"><strong>${escape(item.verb)}</strong><span>${escape(item.words)}</span><small>${escape(item.project)} ↗</small></a></li>`
 ).join('\n');
+// La Tour présente aussi les trois réalisations d’origine qui ne figurent pas dans la sélection.
+const tourGroups = new Map();
+for (const project of catalogue) {
+ if (project.anchor==='atlas') tourGroups.set('Atelier',[livre,redim]);
+ if (!tourGroups.has(project.family)) tourGroups.set(project.family,project.parent==='pills'?[pills]:[]);
+ tourGroups.get(project.family).push(project);
+}
+const tourDirectoryHtml = [...tourGroups].map(([family,items]) =>
+ `<div><h2>${escape(family)}</h2>${items.map(project =>
+  `<a href="#${project.anchor || project.id}">${escape(project.title)}</a>`).join('')}</div>`).join('\n');
 save('dossier/index.html', render(fs.readFileSync(path.join(root, 'portfolio/dossier.template.html'), 'utf8'), {
  ...headerFields('dossier'),
+ tourDirectoryHtml,
  profile: data.profile,
  cv,
  experienceHtml,

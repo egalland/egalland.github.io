@@ -1,6 +1,6 @@
 # Projets d’Emmanuel
 
-Le [portfolio d’Emmanuel](https://egalland.github.io/) s’ouvre sur Curseur. Le sélecteur donne aussi accès à Points, [Chrome](https://egalland.github.io/?theme=chrome) et [Tour](https://egalland.github.io/?theme=dossier), le CV interactif présenté dans sept décors d’étage. La cabine ouvre le panorama horizontal de chaque rubrique, avec des points interactifs qui donnent accès à son contenu. Les quatre vues partagent la sélection de projets et les liens. Le [calendrier Inktober 2026](https://egalland.github.io/inktober-2026/) donne accès aux applications, statistiques et dépôts sources.
+Le [portfolio d’Emmanuel](https://egalland.github.io/) s’ouvre sur Curseur. Le sélecteur donne aussi accès à Points, [Chrome](https://egalland.github.io/?theme=chrome) et [Tour](https://egalland.github.io/?theme=dossier), le CV interactif présenté dans sept décors d’étage. Les sept boutons d’étage restent visibles, y compris pendant la lecture d’une fiche. Le rez-de-chaussée réunit le profil, l’accès aux projets et l’impression du CV. Les quatre vues partagent la sélection de projets et les liens. Le [calendrier Inktober 2026](https://egalland.github.io/inktober-2026/) donne accès aux applications, statistiques et dépôts sources.
 
 ## Les 32 projets dans les quatre parcours
 
@@ -16,7 +16,7 @@ Les huit familles réunissent les [jeux](https://egalland.github.io/#kikalmo), l
 
 ## Games
 
-[Choisis ton jeu](https://egalland.github.io/games/) parmi les 15 jeux en ligne. Utilise les filtres **Solo** ou **À plusieurs**, survole les affiches à la souris ou parcours-les avec les flèches. Un clic, un toucher ou la touche Entrée ouvre le jeu. Le bouton **Partager** permet de copier ou d’envoyer l’adresse de la salle.
+[Choisis ton jeu](https://egalland.github.io/games/) parmi les 15 jeux en ligne. Utilise les filtres **Solo** ou **À plusieurs**. Le survol d’une cartouche ou la navigation avec les flèches actualise l’illustration, le nombre de joueurs et le résumé. Un clic ou la touche Entrée lance le jeu. Sur écran tactile, touche une cartouche pour la sélectionner, puis **Jouer** ou la même cartouche pour l’ouvrir. Le bouton **Partager** permet de copier ou d’envoyer l’adresse de la salle.
 
 La [fiche Kikalmo](https://egalland.github.io/#kikalmo) propose une mini-démo. Son bouton et l’affiche de Games ouvrent directement [kikalmo.fr](https://kikalmo.fr/). [CinéBoom](https://egalland.github.io/#cineboom), [Spectra](https://egalland.github.io/#spectra) et [Dames de porcelaine](https://egalland.github.io/games/#dames-de-porcelaine) renvoient eux aussi vers leurs sites respectifs.
 
@@ -144,7 +144,9 @@ Le sélecteur conserve le projet consulté. Le paramètre `?theme=points` ouvre 
 
 **Chrome** présente 38 chapitres. On peut les parcourir au clavier, faire défiler la chaîne, déplacer le curseur de la réglette ou choisir un maillon du sommaire.
 
-**Tour** permet de se déplacer d’un étage à l’autre à l’aide du plan ou des flèches verticales. Les chevrons, les flèches horizontales et le glissement explorent la fresque. Les objets marqués d’un « + » ouvrent leur contenu à l’étage en cours.
+Dans **Points** et **Chrome**, la barre du bas affiche chaque étape, sa rubrique et sa position. La molette fait défiler les miniatures. Le bouton **Sommaire** ouvre la liste complète. Les flèches du clavier permettent de s’y déplacer.
+
+**Tour** garde les étages à droite sur ordinateur et en bas sur mobile. Les chevrons, les flèches horizontales et le glissement explorent le panorama. Les objets numérotés et les raccourcis sous le décor ouvrent les mêmes fiches. Le plan de la tour rassemble les 32 projets de la sélection, ainsi que Pills, Atelier du livre et Redim.
 
 La touche Échap ferme les menus. Le clic droit sur le fond ouvre le menu de la vue dans Curseur, Points et Chrome.
 

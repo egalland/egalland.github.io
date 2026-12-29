@@ -1,22 +1,24 @@
+import {connectJourney} from '/portfolio-assets/journey.mjs?v=steps1';
 import {motion} from '/portfolio-assets/motion.mjs?v=nav2';
 import {enableStripScroll} from './strip-scroll.mjs';
 import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=games1';
 import {setChromeType,lightType} from './chrome-type.js?v=games1';
-import {chapters as entries,chapterFromHash,renderChapters} from './chapters.js?v=games1';
-import {makeChainMenu} from './chain-menu.js?v=games1';
+import {chapters as entries,chapterFromHash,renderChapters} from './chapters.js?v=steps1';
+import {makeChainMenu} from './chain-menu.js?v=steps1';
 import {makeFlecks} from './chrome-flecks.js';
 import {makeChain} from './chain.js?v=nav2';
 import {drawCast,emblem} from './sculpture.js?v=games1';
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),strip=$('#strip'),rail=$('#rail'),dialog=$('#sheet');
-renderChapters(strip,document.querySelector('footer nav'));
+renderChapters(strip);
+const journey=connectJourney(goto);
 $('#total').textContent=String(entries.length).padStart(2,'0');
 rail.max=String((entries.length-1)*1000);
 const updateLinks=themeSwitch();
 const railControl=rail.parentElement;
 const railNotches=railControl.querySelector('.rail-notches');
 for(const entry of entries)railNotches.append(document.createElement('i'));
-const sections=[...strip.querySelectorAll('section')],nav=[...document.querySelectorAll('footer nav a')];
+const sections=[...strip.querySelectorAll('section')];
 const tags=entries.map((entry,i)=>{
  const tag=$('#tag-template').content.firstElementChild.cloneNode(true);
  tag.querySelector('.badgenum').textContent='EG / '+String(i+1).padStart(2,'0');
@@ -29,11 +31,12 @@ const drawChain=makeChain($('#metal'),(links,first,p,motion)=>{
  flecks(links,first,p,motion.phase,motion.stageBox,motion.spot,motion.enabled);
 });
 
+let draggingRail=false;
 let index=-1,w=1,h=1,mobile=false,lightX=0,lightY=-.12,x=0,y=-.12,phase=0,pull=0;
 let raf=0,timestamp=0,lastPosition=0,lastSynced=NaN,wheelGoal=null,previousFocus=null;
 let travel=null,spot=null,lastTypeSpot,lastTypePosition;
 
-const menu=makeChainMenu({go:goto,current:()=>Math.max(index,0),blocked:()=>dialog.open,animated});
+const menu=makeChainMenu({go:goto,current:()=>Math.max(index,0),blocked:()=>dialog.open||journey.open,animated});
 function animated(){return !motion.paused}
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 function queue(){if(!raf&&!document.hidden)raf=requestAnimationFrame(render)}
@@ -56,7 +59,7 @@ function sync(p){
  if(index!==next){
   index=next;
   $('#count').textContent=String(index+1).padStart(2,'0');
-  nav.forEach(a=>{if(a.textContent===entries[index].group)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')});
+  journey.activate(index,!travel&&!draggingRail);
   const anchor=entries[index].id==='chrome'?'home':entries[index].id;
   updateLinks(anchor);
   if(menu.isOpen())menu.refresh();
@@ -191,10 +194,10 @@ function motionControl(){
 }
 motion.subscribe(motionControl);motionControl();
 function goLink(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();goto(chapterFromHash(this.hash))}
-nav.forEach(a=>a.addEventListener('click',goLink));$('.bar-brand').addEventListener('click',goLink);
+$('.bar-brand').addEventListener('click',goLink);
 $('.inline-practices').addEventListener('click',goLink);$('#prev').addEventListener('click',()=>goto(destination()-1));$('#next').addEventListener('click',()=>goto(destination()+1));
 const tip=$('.rail-tip');
-let tipIndex=-1,draggingRail=false;
+let tipIndex=-1;
 function previewRail(at){
  const n=clamp(Math.round(at),0,entries.length-1);
  if(tipIndex!==n){
@@ -230,7 +233,7 @@ rail.addEventListener('keydown',e=>{
  goto(n);previewRail(n);
 });
 document.addEventListener('keydown',e=>{
- if(menu.isOpen()||dialog.open||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||e.target.closest('input,textarea,select'))return;
+ if(menu.isOpen()||dialog.open||journey.open||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||e.target.closest('input,textarea,select'))return;
  const current=destination();
  const keys={ArrowRight:current+1,ArrowDown:current+1,PageDown:current+1,ArrowLeft:current-1,ArrowUp:current-1,PageUp:current-1,Home:0,End:entries.length-1};
  if(!(e.key in keys))return;e.preventDefault();goto(keys[e.key]);
@@ -266,7 +269,7 @@ function openSheet(item){
  }
  travel=null;wheelGoal=null;dialog.showModal();dialog.scrollTop=0;$('#close').focus({preventScroll:true});
 }
-$('#guide').addEventListener('click',()=>openSheet({type:'Chrome',title:'Mode d’emploi',copy:'Fais défiler vers le bas ou vers la droite pour avancer le long de la chaîne. Sur téléphone, glisse vers le haut ou vers la gauche pour avancer. Le bouton Parcours donne accès aux maillons. Un appui long sur la scène ou un clic droit ouvre aussi ce menu. Les flèches et la réglette permettent de changer de projet.\n\nPasse sur un maillon pour soulever la chaîne. Effleure un badge pour le faire pivoter. Les liens de chaque réalisation apparaissent sous sa description. Dans Parcours, choisis un maillon pour rejoindre le projet.'}));
+$('#guide').addEventListener('click',()=>openSheet({type:'Chrome',title:'Mode d’emploi',copy:'Fais défiler vers le bas ou vers la droite pour avancer le long de la chaîne. Sur téléphone, glisse vers le haut ou vers la gauche pour avancer. En bas, choisis une rubrique ou une miniature. Sommaire affiche toutes les étapes de la visite. La réglette et les flèches permettent aussi de changer de projet.\n\nPasse sur un maillon pour soulever la chaîne. Effleure un badge pour le faire pivoter. Les liens de chaque réalisation apparaissent sous sa description. Dans Parcours, choisis un maillon pour rejoindre le projet. Un appui long sur la scène ou un clic droit ouvre aussi ce menu.'}));
 for(const btn of strip.querySelectorAll('[data-open]'))btn.addEventListener('click',()=>{const i=Number(btn.dataset.open);if(i===0)goto(1);else openSheet(entries[i])});
 $('#close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 dialog.addEventListener('close',()=>{timestamp=0;queue();previousFocus?.focus({preventScroll:true})});

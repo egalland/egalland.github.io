@@ -9,49 +9,71 @@
  <meta name="description" content="Le CV interactif d’Emmanuel Galland, analyste Tarif & Référentiel et développeur web. Parcours, compétences et projets.">
  <link rel="canonical" href="https://egalland.github.io/?theme=dossier">
  <link rel="stylesheet" href="/portfolio-assets/theme-switch.css?v=games1">
- <link rel="stylesheet" href="/dossier/dossier.css?v=nav2">
+ <link rel="stylesheet" href="/dossier/dossier.css?v=tour1">
  <link rel="stylesheet" href="/dossier/cover.css">
  <link rel="stylesheet" href="/dossier/scenes.css?v=nav2">
- <script type="module" src="/dossier/dossier.mjs?v=games1"></script>
+ <script type="module" src="/dossier/dossier.mjs?v=tour1"></script>
  <title>Tour — Emmanuel Galland</title>
 <link rel="stylesheet" href="/portfolio-assets/selection.css?v=games1">
+ <link rel="stylesheet" href="/dossier/tour.css?v=tour1">
 </head>
 <body>
  <a class="skip" href="#home">Aller au contenu</a>
  <header class="portfolio-bar dossier-bar">{{brandHtml}}{{themeSwitchHtml}}{{barActionsHtml}}</header>
  <main class="dossier-layout">
   <div class="lift">
-   <button class="console-backdrop" type="button" hidden aria-label="Quitter les commandes"></button>
-   <div class="lift-controls" role="group" aria-label="Commandes rapides de l’ascenseur" hidden>
-    <button class="lift-step" type="button" data-step="1" aria-label="Monter d’un étage"><span aria-hidden="true">↑</span></button>
-    <button class="lift-display" type="button" aria-label="Ouvrir le plan de la tour" aria-expanded="false" aria-controls="lift-panel" title="Ouvrir le plan de la tour">
-     <span class="lift-direction" aria-hidden="true">Plan</span>
-     <strong class="lift-number">R</strong>
-    </button>
-    <button class="lift-step" type="button" data-step="-1" aria-label="Descendre d’un étage"><span aria-hidden="true">↓</span></button>
-   </div>
+   <button class="console-backdrop" type="button" tabindex="-1" hidden aria-label="Quitter les commandes"></button>
    <aside class="lift-console" id="lift-panel" aria-label="Commandes de l’ascenseur">
     <div class="console-heading"><span>Plan de la tour</span>{{searchButtonHtml}}<button class="console-close" type="button" hidden aria-label="Revenir à la cabine">×</button></div>
+    <div class="lift-controls" role="group" aria-label="Commandes rapides de l’ascenseur" hidden>
+     <button class="lift-step" type="button" data-step="1" aria-label="Monter d’un étage"><span aria-hidden="true">↑</span></button>
+     <button class="lift-display" type="button" aria-label="Ouvrir le plan de la tour" aria-expanded="false" aria-controls="lift-panel" title="Ouvrir le plan de la tour">
+      <span class="lift-direction" aria-hidden="true">Plan</span>
+      <strong class="lift-number">R</strong>
+     </button>
+     <button class="lift-step" type="button" data-step="-1" aria-label="Descendre d’un étage"><span aria-hidden="true">↓</span></button>
+    </div>
     <nav class="lift-buttons" aria-label="Choisir un étage">
-     <a href="#contact" data-floor="5" data-level="5" data-room-name="Terrasse"><b>5</b><span>Terrasse · Contact</span></a>
-     <a href="#about" data-floor="4" data-level="4" data-room-name="Studio"><b>4</b><span>Studio · Pratiques</span></a>
-     <a href="#work" data-floor="3" data-level="3" data-room-name="Projets"><b>3</b><span>Projets</span></a>
-     <a href="#atelier" data-floor="2" data-level="2" data-room-name="Atelier"><b>2</b><span>Atelier</span></a>
-     <a href="#competences" data-floor="1" data-level="1" data-room-name="Salle des instruments"><b>1</b><span>Labo · Compétences</span></a>
-     <a href="#home" data-floor="R" data-level="0" data-room-name="Atrium" aria-current="location"><b>R</b><span>Atrium · Profil</span></a>
-     <a href="#parcours" data-floor="−1" data-level="-1" data-room-name="Archives"><b>−1</b><span>Archives · Parcours</span></a>
+     <a href="#contact" data-floor="5" data-level="5" data-short="Contact" data-room-name="Contact"><b>5</b><span>Contact</span></a>
+     <a href="#about" data-floor="4" data-level="4" data-short="Studio" data-room-name="Savoir-faire"><b>4</b><span>Savoir-faire</span></a>
+     <a href="#work" data-floor="3" data-level="3" data-short="Projets" data-room-name="Projets"><b>3</b><span>Projets</span></a>
+     <a href="#atelier" data-floor="2" data-level="2" data-short="Atelier" data-room-name="Atelier"><b>2</b><span>Atelier</span></a>
+     <a href="#competences" data-floor="1" data-level="1" data-short="Labo" data-room-name="Compétences"><b>1</b><span>Compétences</span></a>
+     <a href="#home" data-floor="R" data-level="0" data-short="Accueil" data-room-name="Atrium" aria-current="location"><b>R</b><span>Accueil</span></a>
+     <a href="#parcours" data-floor="−1" data-level="-1" data-short="CV" data-room-name="Parcours"><b>−1</b><span>Parcours</span></a>
     </nav>
+    <nav class="tour-directory" aria-label="Tous les projets par rubrique">{{tourDirectoryHtml}}</nav>
    </aside>
    <div class="lift-opening">
     <div class="lift-header">
      <h1 class="floor-label">Rez-de-chaussée · Atrium</h1>
      <span class="lift-brandplate">{{profile.name}}</span>
-     <a class="lift-projects" href="#work">Voir les projets <span aria-hidden="true">→</span></a>
     </div>
     <div class="lift-stage">
      <div class="lift-room" hidden>
       <div class="room-view" tabindex="0" role="region" aria-label="Fresque de l’étage. Balayez à gauche ou à droite pour explorer, vers le haut ou le bas pour changer d’étage. Les flèches du clavier fonctionnent aussi.">
        <div class="room-scenery"></div>
+      </div>
+      <div class="room-welcome" data-welcome="home">
+       <div>
+        <h2>{{profile.firstName}} <span>{{profile.lastName}}</span></h2>
+        <p>{{cv.role}}</p>
+        <p class="room-summary">{{cv.summary}}</p>
+        <div class="room-actions">
+         <a class="lift-projects" href="#work">Voir les projets <span aria-hidden="true">→</span></a>
+         <button type="button" data-print>Imprimer le CV <span aria-hidden="true">↗</span></button>
+        </div>
+       </div>
+      </div>
+      <div class="room-welcome" data-welcome="contact">
+       <div>
+        <h2>Sur <span>GitHub</span></h2>
+        <p>Retrouve mes projets et leur code source.</p>
+        <div class="room-actions">
+         <a href="{{profile.github}}">Mon profil <span aria-hidden="true">↗</span></a>
+         <a href="{{profile.github}}/egalland.github.io">Code du portfolio <span aria-hidden="true">↗</span></a>
+        </div>
+       </div>
       </div>
       <div class="room-pan" role="group" aria-label="Explorer le panorama" hidden>
        <button class="room-pan-left" type="button" aria-label="Voir à gauche">‹</button>
@@ -113,6 +135,7 @@
      <div class="lift-shaft" aria-hidden="true"><div class="shaft-track"></div></div>
      <div class="lift-doors" aria-hidden="true"><i></i><i></i></div>
     </div>
+    <nav class="room-directory" hidden aria-label="Dans cette pièce"></nav>
     <div class="lift-threshold" aria-hidden="true"></div>
    </div>
   </div>

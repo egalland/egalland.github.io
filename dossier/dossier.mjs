@@ -30,11 +30,16 @@ photo.append(photoImage, photoCaption);
 const display = document.querySelector('.lift-display');
 const consoleClose = document.querySelector('.console-close');
 const consoleBackdrop = document.querySelector('.console-backdrop');
+const consolePanel = document.querySelector('.lift-console');
+const bar = document.querySelector('.portfolio-bar');
+const skip = document.querySelector('.skip');
 const panel = document.querySelector('.lift-buttons');
 const indicator = document.querySelector('.lift-number');
 const direction = document.querySelector('.lift-direction');
 const label = document.querySelector('.floor-label');
 const announcement = document.querySelector('.lift-announcement');
+const directory = cabin.querySelector('.room-directory');
+const plan = document.querySelector('.tour-directory');
 const controls = document.querySelector('.lift-controls');
 const down = controls.querySelector('[data-step="-1"]');
 const up = controls.querySelector('[data-step="1"]');
@@ -54,16 +59,16 @@ const serviced = floors.map(floor => floor.level).reverse();
 const entrance = floors.findIndex(floor => floor.id === 'home');
 const roomStops = {
  // Cible, titre et rectangle de l’objet en pourcentage de la fresque.
- home: [['profile', 'Bureau vitré · Profil', 25, 48, 16, 29], ['profile-role', 'Comptoir · Mon métier', 68, 61, 15, 18], ['print-cv', 'Salon · CV imprimable', 87, 63, 16, 15]],
+ home: [],
  parcours: [['experience-1', 'Escalier bleu · Saint-Gobain', 26, 57, 20, 58], ['experience-2', 'Table de tri · Freelance frontend', 49, 59, 10, 20], ['experience-3', 'Chariot · Développeur React', 38, 60, 6, 18], ['experience-4', 'Classeurs · Freelance backend', 77, 67, 13, 43]],
  competences: [['skill-3', 'Souris géante · Développement web', 22, 63, 17, 30], ['skill-2', 'Étagère · Automatisation', 60, 57, 14, 24], ['formation', 'Terminaux · Formation', 92, 54, 14, 20], ['skill-1', 'Bureau · Tarif et données', 5, 58, 9, 18]],
- work: [['market-plus', 'Table de réunion · Market Plus', 31, 66, 16, 15], ['kikalmo', 'Moniteur · Kikalmo', 57, 58, 7, 16], ['maison', 'Écran de projection · Maison', 44, 44, 9, 19], ['bodyos', 'Vitrine · BodyOS', 72, 53, 14, 15], ['pills', 'Panneau · Pills', 93, 49, 6, 18]],
+ work: [['kikalmo', 'Moniteur · Kikalmo', 57, 58, 7, 16], ['market-plus', 'Table de réunion · Market Plus', 31, 66, 16, 15], ['maison', 'Écran de projection · Maison', 44, 44, 9, 19], ['bodyos', 'Vitrine · BodyOS', 72, 53, 14, 15], ['pills', 'Panneau · Pills', 93, 49, 6, 18]],
  atelier: [['livre', 'Fauteuil en papier · Atelier du livre', 27, 57, 16, 46], ['redim', 'Établi · Redim', 52, 70, 19, 26], ['atlas', 'Poste du fond · Atlas', 87, 58, 12, 19], ['inktober', 'Mur d’images · Inktober', 59, 43, 13, 16]],
  about: [['practice-1', 'Nuage · Animer', 27, 48, 15, 27], ['practice-2', 'Console du studio · Inventer', 68, 55, 8, 24], ['practice-3', 'Caméra · Relier', 53, 63, 9, 39], ['practice-4', 'Rack · Automatiser', 80, 57, 8, 22]],
- contact: [['contact-intro', 'Cabine vitrée · Contact', 20.5, 54, 9.5, 56], ['contact-github', 'Ventilation · GitHub', 89, 62, 11, 29]]
+ contact: []
 };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const doorTime = 420;
+const doorTime = 285;
 cabin.style.setProperty('--door-time', doorTime + 'ms');
 
 let current = entrance;
@@ -84,13 +89,11 @@ const displayLevel = level => floorAt(level)?.number ?? String(level);
 const roomBlocked = () => Boolean(cabin.dataset.travel || shell.dataset.console || objectZoom);
 
 const arrivalObjects = {
- home: 'profile',
  parcours: 'experience-1',
  competences: 'skill-3',
  work: 'kikalmo',
  atelier: 'livre',
- about: 'practice-1',
- contact: 'contact-intro'
+ about: 'practice-1'
 };
 
 function floorPanOffset(floor, target) {
@@ -117,6 +120,36 @@ function renderStops(floor, target) {
   return stop;
  });
  scenery.replaceChildren(...stops);
+ directory.hidden = !stops.length;
+ directory.setAttribute('aria-label', floor.name + ' · Accès direct');
+ directory.replaceChildren(...stops.map((stop, index) => {
+  const id = stop.dataset.target;
+  const entry = document.getElementById(id);
+  const number = String(index + 1).padStart(2, '0');
+  stop.querySelector('.room-hotspot-marker').textContent = number;
+  const link = document.createElement('a');
+  link.href = '#' + id;
+  const badge = document.createElement('b');
+  badge.setAttribute('aria-hidden', 'true');
+  badge.textContent = number;
+  const name = document.createElement('span');
+  const label = {kikalmo: 'Jeux · Kikalmo', maison: 'Maison & 3D', pills: 'Cinéma · Pills', livre: 'Livre'};
+  name.textContent = label[id] || roomStops[floor.id][index][1].split(' · ')[1];
+  link.append(badge, name);
+  const count = entry.querySelectorAll('.related-piece').length;
+  if (count) {
+   const more = document.createElement('small');
+   more.textContent = '+' + count;
+   link.setAttribute('aria-label', name.textContent + ' et ' + count + ' projets associés');
+   link.append(more);
+  }
+  for (const [source, peer] of [[link, stop], [stop, link]]) {
+   source.addEventListener('pointerenter', () => peer.setAttribute('data-pointed', ''));
+   source.addEventListener('pointerleave', () => peer.removeAttribute('data-pointed'));
+  }
+  return link;
+ }));
+
  roomView.scrollLeft = floorPanOffset(floor, target);
  centre = maxPan() ? (roomView.scrollLeft + roomView.clientWidth / 2) / scenery.clientWidth : undefined;
  updatePanHint();
@@ -128,6 +161,18 @@ function updatePanHint() {
  panControls.hidden = range <= 1;
  panLeft.disabled = left <= 1;
  panRight.disabled = left >= range - 1;
+ // Garder les légendes au bord de la fresque quand on se déplace.
+ const right = roomView.clientWidth;
+ const sceneryWidth = scenery.clientWidth;
+ const positions = stops.map(stop => ({
+  stop,
+  x: parseFloat(stop.style.left) * sceneryWidth / 100 - left,
+  half: stop.querySelector('.room-hotspot-label').offsetWidth / 2 + 5
+ }));
+ for (const {stop, x, half} of positions) {
+  stop.toggleAttribute('data-outside', x < 8 || x > right - 8);
+  stop.style.setProperty('--label-adjust', Math.max(half - x, Math.min(0, right - half - x)) + 'px');
+ }
  panControls.style.setProperty('--pan-progress', (range ? 100 * left / range : 0) + '%');
 }
 
@@ -157,19 +202,19 @@ async function openStop(stop) {
    {backgroundSize: '100% 100%', backgroundPosition, filter: 'none'},
    {backgroundSize: '140% 140%', backgroundPosition, filter: 'contrast(1.18) saturate(.72)', offset: .62},
    {backgroundSize: '162% 162%', backgroundPosition, filter: 'contrast(1.28) saturate(.6)'}
-  ], {duration: 900, easing: 'steps(8, end)', fill: 'forwards'});
+  ], {duration: 420, easing: 'cubic-bezier(.27,.01,.15,1)', fill: 'forwards'});
   objectZoom = {animation, stop};
   await animation.finished.catch(() => {});
   if (objectZoom?.animation !== animation) return;
   stopZoom();
  }
- select('#' + stop.dataset.target, {moveFocus: true, reveal: true});
+ select('#' + stop.dataset.target, {moveFocus: true});
 }
 
 function targetFor(hash) {
  let id = hash.slice(1);
  try { id = decodeURIComponent(id); } catch {}
- id = ({chrome: 'home', 'market-interface': 'market-plus', 'kikalmo-personnage': 'kikalmo', 'kikalmo-interface': 'kikalmo', 'maison-reseaux': 'tableau', renovation: 'maison', 'bodyos-tendance': 'bodyos'})[id] || id;
+ id = ({profile: 'home', 'profile-role': 'home', 'print-cv': 'home', 'contact-github': 'contact', 'contact-intro': 'contact', tools: 'skill-1', chrome: 'home', 'market-interface': 'market-plus', 'kikalmo-personnage': 'kikalmo', 'kikalmo-interface': 'kikalmo', 'maison-reseaux': 'tableau', renovation: 'maison', 'bodyos-tendance': 'bodyos'})[id] || id;
  const node = document.getElementById(id);
  const piece = node?.closest('.related-piece');
  const target = piece?.closest('.reel-entry') || node;
@@ -188,10 +233,10 @@ function showObject(floor, target) {
  floor.section.toggleAttribute('data-project-open', project);
  for (const entry of floor.section.querySelectorAll('.reel-entry')) entry.hidden = entry !== target;
  photo.remove();
- if (!stop) return separate;
+ if (!separate) return false;
 
  const [, caption, x, y, width, height] = stop;
- // Reveal the hotspot and a little of its surroundings in the same panorama.
+ // Recadrer l’objet et son environnement pour les rubriques du CV.
  const cropWidth = width + 6;
  const cropHeight = height + 12;
  const left = Math.max(0, Math.min(100 - cropWidth, x - cropWidth / 2));
@@ -201,32 +246,13 @@ function showObject(floor, target) {
  photoImage.style.backgroundSize = (10000 / cropWidth) + '% ' + (10000 / cropHeight) + '%';
  photoImage.style.backgroundPosition = (100 * left / (100 - cropWidth)) + '% ' + (100 * top / (100 - cropHeight)) + '%';
  photoCaption.textContent = caption.split(' · ')[0];
- if (project) {
-  target.querySelector('.project-screen').prepend(photo);
-  return separate;
- }
 
- const copy = target.cloneNode(true);
- copy.removeAttribute('id');
+ // Garder le parcours, la formation ou les pratiques ensemble, avec leurs liens.
+ const copy = floor.section.querySelector('.timeline, .credentials, .practices').cloneNode(true);
+ copy.querySelector('#' + target.id)?.setAttribute('data-highlight', '');
  for (const item of copy.querySelectorAll('[id]')) item.removeAttribute('id');
- copy.querySelectorAll('h1, .cover-actions').forEach(item => item.remove());
- if (target.id === 'formation') copy.querySelector('h3')?.remove();
- if (target.id.startsWith('practice-')) {
-  copy.querySelector('strong')?.remove();
-  copy.querySelector('small')?.remove();
- }
- for (const link of copy.querySelectorAll('a[href^="#"]')) link.replaceWith(...link.childNodes);
- if (target === print) {
-  copy.hidden = false;
-  copy.addEventListener('click', () => window.print());
- }
- objectTitle.textContent = caption.split(' · ')[1];
- if (copy.matches('li')) objectContent.replaceChildren(...copy.childNodes);
- else if (target.id.startsWith('skill-')) {
-  const skills = document.createElement('dl');
-  skills.append(copy);
-  objectContent.replaceChildren(skills);
- } else objectContent.replaceChildren(copy);
+ objectTitle.textContent = floor.section.querySelector('h2').textContent;
+ objectContent.replaceChildren(copy);
  objectVisual.replaceChildren(photo);
  return separate;
 }
@@ -246,17 +272,22 @@ function focusContent(target) {
 
 let opener = display;
 function setConsole(open, source = display) {
+ bar.inert = open;
+ skip.inert = open;
+ cabin.inert = open;
  if (open) {
   opener = source;
   stopZoom();
   shell.dataset.console = 'expanded';
+  consolePanel.setAttribute('role','dialog');
+  consolePanel.setAttribute('aria-modal','true');
+  consolePanel.scrollTop = 0;
   (panel.querySelector('[aria-current]') || display).focus({preventScroll: true});
  } else {
   delete shell.dataset.console;
-  if (panel.contains(document.activeElement) ||
-      consoleClose === document.activeElement || consoleBackdrop === document.activeElement) {
-   opener.focus({preventScroll: true});
-  }
+  consolePanel.removeAttribute('role');
+  consolePanel.removeAttribute('aria-modal');
+  opener.focus({preventScroll: true});
  }
  display.setAttribute('aria-expanded', String(open));
  trigger.setAttribute('aria-expanded', String(open));
@@ -264,10 +295,9 @@ function setConsole(open, source = display) {
  display.title = open ? 'Revenir à la cabine' : 'Ouvrir le plan de la tour';
  consoleClose.hidden = !open;
  consoleBackdrop.hidden = !open;
- cabin.inert = open;
 }
 
-function showFloor({index, target, piece}, {moveFocus, announce, reveal}) {
+function showFloor({index, target, piece}, {moveFocus, announce}) {
  current = index;
  const floor = floors[index];
  passingLevel = floor.level;
@@ -291,7 +321,16 @@ function showFloor({index, target, piece}, {moveFocus, announce, reveal}) {
  direction.textContent = 'Plan';
  label.textContent = (floor.level === 0 ? 'Rez-de-chaussée' : 'Étage ' + floor.number) + ' · ' + floor.roomName;
  if (newRoom) renderStops(floor, target);
- const details = reveal || target !== floor.section;
+ const details = target !== floor.section && Boolean(stops.length);
+ for (const link of directory.children) {
+  if (details && link.hash === '#' + target.id) link.setAttribute('aria-current', 'location');
+  else link.removeAttribute('aria-current');
+  link.removeAttribute('data-pointed');
+ }
+ for (const link of plan.querySelectorAll('a')) {
+  if (link.hash === '#' + (piece || target).id) link.setAttribute('aria-current', 'location');
+  else link.removeAttribute('aria-current');
+ }
  if (details) detailTrigger = stops.find(stop => stop.dataset.target === target.id);
  const separate = details && showObject(floor, target);
  setDetails(details);
@@ -299,7 +338,12 @@ function showFloor({index, target, piece}, {moveFocus, announce, reveal}) {
  if (details && !separate && target !== floor.section && !target.matches('.reel-entry')) {
   viewport.scrollTop = target.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
  }
- if (piece) viewport.scrollTop = piece.getBoundingClientRect().top - viewport.getBoundingClientRect().top - 16;
+ const focusItem = piece || (separate && objectContent.querySelector('[data-highlight]'));
+ if (focusItem) {
+  const box = focusItem.getBoundingClientRect();
+  const view = viewport.getBoundingClientRect();
+  if (piece || box.bottom > view.bottom) viewport.scrollTop = box.top - view.top - 16;
+ }
  updateLinks(piece?.id || (details && target.matches('.reel-entry') ? target.id : floor.id));
  if (moveFocus) {
   if (details) focusContent(separate ? objectDetail : piece || target);
@@ -335,13 +379,13 @@ function prepareShaft(from, targetFloor, target, step) {
  return Promise.race([Promise.all(images), wait(650)]);
 }
 
-async function go(hash, {animate = true, moveFocus = false, announce = true, reveal = false} = {}) {
+async function go(hash, {animate = true, moveFocus = false, announce = true} = {}) {
  stopZoom();
  const target = targetFor(hash);
  destination = target.index;
  const floor = floors[destination];
  const ticket = ++trip;
- const options = {moveFocus, announce, reveal};
+ const options = {moveFocus, announce};
  const from = passingLevel;
  const distance = Math.abs(floor.level - from);
  shaftMotion?.cancel();
@@ -367,7 +411,7 @@ async function go(hash, {animate = true, moveFocus = false, announce = true, rev
  const arrivalOffset = step * distance * 100 + '%';
  const motion = shaftTrack.animate(
   [{transform: 'translateY(0)'}, {transform: 'translateY(' + arrivalOffset + ')'}],
-  {duration: 300 + 240 * distance, easing: 'cubic-bezier(.42,.05,.58,.95)', fill: 'forwards'}
+  {duration: 220 + 160 * distance, easing: 'cubic-bezier(.42,.05,.58,.95)', fill: 'forwards'}
  );
  shaftMotion = motion;
  const updateIndicator = () => {
@@ -406,17 +450,14 @@ async function go(hash, {animate = true, moveFocus = false, announce = true, rev
 }
 
 function select(hash, options = {}) {
- const state = {reveal: Boolean(options.reveal)};
- if (hash !== location.hash || state.reveal !== Boolean(history.state?.reveal)) {
-  history.pushState(state, '', hash);
- }
+ if (hash !== location.hash) history.pushState(null, '', hash);
  void go(hash, options);
 }
 
 addEventListener('findproject', event => {
  event.preventDefault();
  if (shell.dataset.console) setConsole(false);
- select('#' + event.detail, {reveal: true, moveFocus: true});
+ select('#' + event.detail, {moveFocus: true});
 });
 
 function stepFloor(step, moveFocus = false) {
@@ -431,13 +472,11 @@ document.addEventListener('click', event => {
  const link = event.target.closest('a[href^="#"]');
  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
  event.preventDefault();
- if (panel.contains(link) || link.matches('.bar-brand,.lift-projects')) {
-  setConsole(false);
-  select(link.hash);
- } else if (link.classList.contains('skip')) {
+ if (link.classList.contains('skip')) {
   (cabin.hasAttribute('data-details') ? roomBack : roomView).focus();
- } else if (targetFor(link.hash).index === current) {
-  select(link.hash, {moveFocus: true});
+ } else {
+  if (shell.dataset.console) setConsole(false);
+  select(link.hash, {moveFocus: !directory.contains(link) && !panel.contains(link)});
  }
 });
 
@@ -447,10 +486,10 @@ roomView.addEventListener('click', event => {
 });
 
 roomBack.addEventListener('click', () => {
- setDetails(false);
  const floor = floors[current];
- if (location.hash !== floor.link.hash || history.state?.reveal) history.replaceState(null, '', floor.link.hash);
- updateLinks(floor.id);
+ if (location.hash !== floor.link.hash) history.replaceState(null, '', floor.link.hash);
+ showFloor(targetFor(floor.link.hash), {announce: true});
+ if (detailTrigger) roomView.scrollLeft = floorPanOffset(floor, {id: detailTrigger.dataset.target});
  (detailTrigger || roomView).focus({preventScroll: true});
 });
 
@@ -461,21 +500,20 @@ preference.subscribe(paused=>{
  if(objectZoom){
   const stop=objectZoom.stop;
   stopZoom();
-  select('#'+stop.dataset.target,{reveal:true});
- }else if(cabin.dataset.travel)void go(location.hash,{animate:false,reveal:history.state?.reveal});
+  select('#'+stop.dataset.target);
+ }else if(cabin.dataset.travel)void go(location.hash,{animate:false});
 });
 consoleClose.addEventListener('click', () => setConsole(false));
 consoleBackdrop.addEventListener('click', () => setConsole(false));
 
 document.addEventListener('keydown', event => {
- if (event.key !== 'Escape') return;
+ if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
  if (objectZoom) {
   const active = objectZoom.stop;
   stopZoom();
   active.focus({preventScroll: true});
  } else if (shell.dataset.console) {
   setConsole(false);
-  opener.focus({preventScroll: true});
  } else if (cabin.hasAttribute('data-details')) {
   roomBack.click();
  }
@@ -589,10 +627,16 @@ controls.addEventListener('click', event => {
 });
 
 addEventListener('popstate', () => {
- void go(location.hash, {moveFocus: true, reveal: history.state?.reveal});
+ if (shell.dataset.console) setConsole(false);
+ void go(location.hash, {moveFocus: true});
 });
-print.addEventListener('click', () => window.print());
-for (const floor of floors) floor.link.title = floor.name;
+for (const button of [print, room.querySelector('[data-print]')]) {
+ button.addEventListener('click', () => window.print());
+}
+for (const floor of floors) {
+ floor.link.title = floor.name;
+ floor.link.setAttribute('aria-label', floor.number + ' · ' + floor.name);
+}
 // La fiche remplace la vue de l’étage, dont le titre de section est masqué.
 for (const entry of main.querySelectorAll('.reel-entry')) {
  entry.querySelector('h3')?.setAttribute('aria-level', '2');
@@ -601,4 +645,4 @@ print.hidden = false;
 controls.hidden = false;
 room.hidden = false;
 root.dataset.lift = 'ready';
-void go(location.hash, {animate: false, announce: false, reveal: history.state?.reveal});
+void go(location.hash, {animate: false, announce: false});

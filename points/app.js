@@ -1,6 +1,7 @@
+import {connectJourney} from '/portfolio-assets/journey.mjs?v=steps1';
 import {motion} from '/portfolio-assets/motion.mjs?v=nav2';
 import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=games1';
-import {magneticDestination,formationProgress,cursorForce,springStep,projectFor,nextProjectFor,PROJECT_STARTS,LAST_SCENE} from './motion-core.mjs?v=games1';
+import {magneticDestination,formationProgress,cursorForce,springStep,projectFor,LAST_SCENE} from './motion-core.mjs?v=steps1';
 import {resamplePoints,particlePosition} from './point-motion.mjs';
 import catalogue from '../portfolio-assets/selection-data.mjs?v=games1';
 import imageAssets from './assets/images.mjs';
@@ -9,6 +10,7 @@ const updateLinks=themeSwitch();
 const sections = [...document.querySelectorAll('.chapter')];
 sections.forEach(s=>{const h=s.querySelector('h2');if(h){const lines=h.innerHTML.split(/<br>\s*/);h.innerHTML=lines.map((line,k)=>`<span class="title-line" style="--line-index:${k}"><span>${line}</span></span>`).join(' ');}});
 const canvas = $('#particles');
+const journey=connectJourney(n=>goScene(n));
 const labels=sections.map(s=>s.dataset.label);
 const sourcePalettes = [
   ['#eeeae3','#171716','#f23625','#69675f'],
@@ -266,17 +268,9 @@ function setScene(index){
  if(first){const f=forms[index];for(let k=0;k<N;k++){const n=k*3;xStart[n]=f[k].x*.045;xStart[n+1]=f[k].y*.045;xStart[n+2]=f[k].z*.045;cStart.set(f[k].c,n);sStart[k]=f[k].size;}}
  morphValue=0;
  sections.forEach((s,i)=>{s.classList.toggle('current',i===index);s.inert=i!==index;s.setAttribute('aria-hidden',String(i!==index));s.style.setProperty('--entry-direction',i%2===0?-1:1);});
- $('#formationLabel').textContent=labels[index];$('#sceneNumber').textContent=String(index+1).padStart(2,'0');$('#currentFrame').textContent=String(index+1).padStart(2,'0');$('#stepLabel').textContent=frameTitles[index];
+ $('#formationLabel').textContent=labels[index];$('#sceneNumber').textContent=String(index+1).padStart(2,'0');$('#currentFrame').textContent=String(index+1).padStart(2,'0');journey.activate(index);
  $('#previousFrame').disabled=index===0;$('#nextFrame').disabled=index===LAST_SCENE;
- const p=projectFor(index);document.querySelectorAll('.project-dock a[data-project]').forEach((a,k)=>{a.classList.toggle('active',p===k);if(p===k)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');const start=PROJECT_STARTS[k];[...a.querySelectorAll('b')].forEach((bar,n)=>bar.className=index>start+n?'past':index===start+n?'now':'');});
- // Keep the active label in view without moving the vertical scene track.
- const dock=document.querySelector('.project-dock'), active=dock.querySelector('.active');
- if(index===0)dock.scrollLeft=0;
- if(active && dock.scrollWidth>dock.clientWidth){
-  const left=active.offsetLeft, right=left+active.offsetWidth;
-  if(left<dock.scrollLeft)dock.scrollLeft=left;
-  else if(right>dock.scrollLeft+dock.clientWidth)dock.scrollLeft=right-dock.clientWidth;
- }
+ const p=projectFor(index);
  root.dataset.scene=String(index);root.dataset.project=String(p);updateLinks(sections[index].dataset.cursor);document.body.classList.toggle('is-intro',index===0);
  root.dataset.flowingPoints=String(forms[index].filter(p=>p.track).length);
  $('#interactionStatus').textContent=frameTitles[index];
@@ -380,7 +374,7 @@ function openMenu(x=width/2,y=height/2){
 }
 const menuTrigger=$('#projectsButton');
 function focusMenu(){
- const current=document.querySelector('.project-dock [aria-current]')?.hash;
+ const current=journey.group;
  const links=[...menu.querySelectorAll('nav a')];
  (links.find(link=>link.hash===current)||menu.querySelector('.constellation-home')).focus({preventScroll:true});
 }
@@ -403,7 +397,7 @@ menu.addEventListener('toggle',()=>{pointer.down=false;$('#projectsButton').setA
 $('#restartButton').addEventListener('click',()=>{closeMenu();goScene(0)});
 $('#motionButton').addEventListener('click',motion.toggle);
 motion.subscribe(()=>{reduced=motion.reduced;paused=motion.paused;updateMotion()});
-$('#nextFrame').addEventListener('click',()=>goScene(activeScene+1));$('#previousFrame').addEventListener('click',()=>goScene(activeScene-1));$('#nextProject').addEventListener('click',()=>goScene(nextProjectFor(activeScene)));
+$('#nextFrame').addEventListener('click',()=>goScene(activeScene+1));$('#previousFrame').addEventListener('click',()=>goScene(activeScene-1));
 function sceneForHash(hash){
  const id=({parcours:'about',tableau:'maison-reseaux',work:'kikalmo',renovation:'maison'})[hash.slice(1)]||hash.slice(1);
  return sections.findIndex(section=>section.id===id);
@@ -417,14 +411,14 @@ document.addEventListener('contextmenu',e=>{if(e.shiftKey||window.getSelection()
 document.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'){if(Math.abs(e.clientY-dragY)>12)pointer.down=false;return}
  const dist=pointer.active?Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y):0;pointer.speed=range(dist,0,90);pointer.px=pointer.x;pointer.py=pointer.y;pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true;
- const cur=$('#cursor');cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';const overUI=paused||reduced||!!e.target.closest('button,a,input,select,textarea,summary,header,dialog,#projectMenu,.copy,.intro-bottom,.project-dock');if(overUI&&!pointer.down)pointer.active=false;cur.style.display=overUI?'none':'block';$('.cursor-hint').textContent=pointer.down?'LA MATIÈRE VOUS SUIT':'MAINTENIR POUR ATTIRER';
+ const cur=$('#cursor');cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';const overUI=paused||reduced||!!e.target.closest('button,a,input,select,textarea,summary,header,dialog,#projectMenu,.copy,.intro-bottom,.journey');if(overUI&&!pointer.down)pointer.active=false;cur.style.display=overUI?'none':'block';$('.cursor-hint').textContent=pointer.down?'LA MATIÈRE VOUS SUIT':'MAINTENIR POUR ATTIRER';
 }, {passive:true});
-document.addEventListener('pointerdown',e=>{if(e.button!==0||paused||reduced||e.target.closest('header,button,a,dialog,input,textarea,#projectMenu,.copy,.intro-bottom,.project-dock'))return;pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true;pointer.down=true;if(!paused&&!reduced)pointer.power=Math.max(.65,pointer.power);root.dataset.attractionPeak='0';dragY=e.clientY;clickTime=performance.now();$('#cursor').classList.add('pressed');$('.cursor-hint').textContent='LA MATIÈRE VOUS SUIT';const ripple=$('.pointer-ripple');ripple.style.left=e.clientX+'px';ripple.style.top=e.clientY+'px';ripple.classList.remove('fire');void ripple.offsetWidth;if(!paused&&!reduced)ripple.classList.add('fire');dirty=true;wake()});
+document.addEventListener('pointerdown',e=>{if(e.button!==0||paused||reduced||e.target.closest('header,button,a,dialog,input,textarea,#projectMenu,.copy,.intro-bottom,.journey'))return;pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true;pointer.down=true;if(!paused&&!reduced)pointer.power=Math.max(.65,pointer.power);root.dataset.attractionPeak='0';dragY=e.clientY;clickTime=performance.now();$('#cursor').classList.add('pressed');$('.cursor-hint').textContent='LA MATIÈRE VOUS SUIT';const ripple=$('.pointer-ripple');ripple.style.left=e.clientX+'px';ripple.style.top=e.clientY+'px';ripple.classList.remove('fire');void ripple.offsetWidth;if(!paused&&!reduced)ripple.classList.add('fire');dirty=true;wake()});
 const release=e=>{if(e?.pointerType==='touch')pointer.active=false;pointer.down=false;$('#cursor').classList.remove('pressed');$('.cursor-hint').textContent='MAINTENIR POUR ATTIRER';dirty=true;wake()};
 document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release);addEventListener('blur',()=>{pointer.active=false;release()});document.addEventListener('pointerleave',()=>{pointer.active=false;$('#cursor').style.display='none';release()});
 let wheelTotal=0,wheelLast=0,wheelLocked=0;
 addEventListener('wheel',e=>{
- if(isMenuOpen()||e.ctrlKey||e.target.closest('.project-finder,.project-dock')||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!ready)return;
+ if(isMenuOpen()||journey.open||e.ctrlKey||e.target.closest('.project-finder,.journey')||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!ready)return;
  const stamp=performance.now(),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?height:1);
  if(stamp<wheelLocked){e.preventDefault();return}
  if(stamp-wheelLast>190||Math.sign(delta)!==Math.sign(wheelTotal))wheelTotal=0;
@@ -436,7 +430,7 @@ addEventListener('wheel',e=>{
 let previousScroll=scrollY;addEventListener('scroll',()=>{if(isMenuOpen())closeMenu();const delta=scrollY-previousScroll;previousScroll=scrollY;if(delta)snapDirection=Math.sign(delta);dirty=true;wake();if(performance.now()>=scrollUntil){clearTimeout(scrollTimer);scrollTimer=setTimeout(selectNearest,165)}},{passive:true});
 addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frameId);frameId=0;pointer.down=false}else{last=0;dirty=true;wake()}});
 document.addEventListener('keydown',e=>{
- if(e.target.closest('input,textarea,select,[contenteditable=true]'))return;
+ if(journey.open||e.target.closest('input,textarea,select,[contenteditable=true]'))return;
  if(e.key===' '&&e.target.closest('button,a'))return;
  if(e.key==='Escape'&&isMenuOpen()){e.preventDefault();closeMenu();menuTrigger.focus({preventScroll:true});return}
  if(e.key==='ContextMenu'||e.key==='F10'&&e.shiftKey){e.preventDefault();openMenu();focusMenu();return}

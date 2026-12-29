@@ -1,3 +1,5 @@
+import {motion} from '../portfolio-assets/motion.mjs?v=nav2';
+
 const share = document.querySelector('#sharePage');
 const message = document.querySelector('#message');
 let hide;
@@ -24,19 +26,97 @@ const covers=[...grid.querySelectorAll('.cover')];
 const picker=document.querySelector('.mode-picker');
 const filters=[...picker.querySelectorAll('button')];
 const results=document.querySelector('#results');
-let visible=covers;
-picker.hidden=false;
-document.querySelector('.keys').hidden=false;
+const feature=document.querySelector('.feature');
+const backdrop=feature.querySelector('.backdrop');
+const copy=feature.querySelector('.feature-copy');
+const title=feature.querySelector('h2');
+const meta=feature.querySelector('.feature-meta');
+const summary=feature.querySelector('.feature-summary');
+const launch=feature.querySelector('.launch');
+const browse=document.querySelector('.browse');
+const counter=browse.querySelector('.counter');
+const deck=document.querySelector('.deck');
+const canHover=matchMedia('(any-hover:hover) and (any-pointer:fine)');
+let visible=covers, active=null, pointed=null, frame=0, x=0, y=0;
 
-function filterGames(mode){
-  for(const button of filters) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
-  for(const cover of covers){
-    cover.hidden=mode!=='all' && !cover.dataset.modes.split(' ').includes(mode);
+
+function updateCounter(){
+  counter.textContent=String(visible.indexOf(active)+1).padStart(2,'0')+' / '+String(visible.length).padStart(2,'0');
+}
+
+// L’image et les textes viennent du boîtier lui-même. Une seule affiche est active.
+function preview(card,announceChange=false){
+  if(!card||card.hidden)return;
+  if(card===active){updateCounter();return}
+  active?.removeAttribute('aria-current');
+  active=card;
+  card.setAttribute('aria-current','true');
+  feature.className='feature '+card.dataset.color;
+  title.textContent=card.querySelector('h2').textContent;
+  title.dataset.long=title.textContent.length>16?'yes':'no';
+  meta.replaceChildren(card.querySelector('.type').cloneNode(true));
+  summary.textContent=card.querySelector('.caption p').textContent;
+  const action=card.querySelector('.cta');
+  launch.href=card.href;
+  launch.replaceChildren(...[...action.childNodes].map(n=>n.cloneNode(true)));
+  launch.setAttribute('aria-label',action.textContent+' · '+title.textContent);
+  const scene=card.querySelector('.art').cloneNode(true);
+  scene.className='billboard';
+  scene.dataset.game=card.id;
+  scene.querySelectorAll('.poster,.logo').forEach(item=>item.remove());
+  for(const image of scene.querySelectorAll('img'))image.loading='eager';
+  const last=backdrop.lastElementChild;
+  // La galerie reste légère, y compris pendant un balayage rapide à la souris.
+  backdrop.replaceChildren(...(last&&!motion.paused?[last,scene]:[scene]));
+  for(const a of copy.getAnimations())a.cancel();
+  if(!motion.paused){
+    copy.animate([{opacity:.55,transform:'translateX(-6px)'},{opacity:1,transform:'none'}],
+      {duration:255,easing:'cubic-bezier(.15,.6,.23,1)'});
+    const incoming=scene.animate([{opacity:0,transform:'scale(1.05)'},{opacity:1,transform:'none'}],
+      {duration:last?340:500,easing:'cubic-bezier(.2,.72,.21,1)'});
+    incoming.finished.then(()=>{if(scene===backdrop.lastElementChild)last?.remove()}).catch(()=>{});
+    for(const [i,image] of scene.querySelectorAll('img:not(.scene)').entries()){
+      image.animate([{transform:'translateY('+(10+i*5)+'px) scale(.96)'},{transform:'none'}],
+        {duration:400+i*45,easing:'cubic-bezier(.15,.68,.26,1)'});
+    }
   }
+  updateCounter();
+  if(announceChange)results.textContent=title.textContent+' · '+summary.textContent;
+}
+function reveal(card){
+  const box=card.getBoundingClientRect();
+  const top=deck.getBoundingClientRect().bottom+14;
+  const side=getComputedStyle(document.body).getPropertyValue('--side').trim()==='1';
+  const clearance=side?14:top;
+  const distance=box.top<clearance ? box.top-clearance : Math.max(0,box.bottom-innerHeight+18);
+  if(distance)window.scrollBy({top:distance,behavior:'instant'});
+}
+function reset(){
+  cancelAnimationFrame(frame);
+  frame=0;
+  if(pointed){
+    for(const key of ['--x','--y'])pointed.style.removeProperty(key);
+    pointed.removeAttribute('data-pointed');
+    pointed=null;
+  }
+}
+function filterGames(mode){
+  reset();
+  for(const button of filters) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+  for(const cover of covers)cover.hidden=mode!=='all' && !cover.dataset.modes.split(' ').includes(mode);
   visible=covers.filter(item=>!item.hidden);
+  preview(visible.includes(active)?active:visible[0]);
   results.textContent=visible.length+' jeux affichés';
+  reveal(active);
 }
 for(const button of filters)button.addEventListener('click',()=>filterGames(button.dataset.mode));
+function shiftGame(n){
+  const next=visible[(visible.indexOf(active)+n+visible.length)%visible.length];
+  preview(next,true);
+  reveal(next);
+}
+browse.querySelector('.next').addEventListener('click',()=>shiftGame(1));
+browse.querySelector('.previous').addEventListener('click',()=>shiftGame(-1));
 
 document.addEventListener('keydown',event=>{
   if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.defaultPrevented)return;
@@ -52,65 +132,87 @@ document.addEventListener('keydown',event=>{
     next.click();
     return;
   }
-  if(current<0 && tab<0 && document.activeElement!==document.body)return;
+  if(current<0 && tab<0 && document.activeElement!==document.body && document.activeElement!==launch && !browse.contains(document.activeElement))return;
   if(current<0 && event.key==='ArrowUp')return;
-  if(current<0 && tab<0 && event.key==='ArrowDown' && scrollY>0)return;
   event.preventDefault();
   let next;
-  if(current<0)next=event.key==='ArrowLeft'?length-1:0;
-  else if(event.key==='ArrowUp'){
-    if(current<columns){picker.querySelector('[aria-pressed="true"]').focus();return}
+  if(current<0){
+    const from=visible.indexOf(active);
+    next=event.key==='ArrowDown'?from:(from+(event.key==='ArrowRight'?1:-1)+length)%length;
+  }else if(event.key==='ArrowUp'){
+    if(current<columns){picker.querySelector('[aria-pressed="true"]').focus({preventScroll:true});return}
     next=current-columns;
   }else if(event.key==='ArrowDown'){
     next=current+columns;
     if(next>=length)next=Math.floor(current/columns)===Math.floor((length-1)/columns)?current%columns:length-1;
   }else next=(current+(event.key==='ArrowRight'?1:-1)+length)%length;
-  const card=visible[next];
-  card.focus({preventScroll:true});
-  const rect=card.getBoundingClientRect();
-  if(rect.top<20||rect.bottom>innerHeight-20)card.scrollIntoView({block:'center'});
+  visible[next].focus({preventScroll:true});
+  reveal(visible[next]);
 });
 
-// L'ancre reste immobile. Seule la surface de l'affiche suit le pointeur.
-const canHover=matchMedia('(any-hover:hover) and (any-pointer:fine)');
-const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-let selected=null,frame=0,x=0,y=0;
-function reset(){
-  cancelAnimationFrame(frame);
-  frame=0;
-  if(selected){
-    for(const key of ['--x','--y'])selected.style.removeProperty(key);
-    selected.removeAttribute('data-pointed');
-    selected=null;
-  }
-}
+// La surface en relief bouge sans déplacer la zone cliquable.
 function draw(){
   frame=0;
-  if(!selected)return;
-  const box=selected.getBoundingClientRect();
+  if(!pointed)return;
+  const box=pointed.getBoundingClientRect();
   const axis=v=>Math.min(1,Math.max(-1,v*2-1)).toFixed(3);
-  selected.style.setProperty('--x',axis((x-box.left)/box.width));
-  selected.style.setProperty('--y',axis((y-box.top)/box.height));
+  pointed.style.setProperty('--x',axis((x-box.left)/box.width));
+  pointed.style.setProperty('--y',axis((y-box.top)/box.height));
 }
 for(const card of covers){
+  let previewOnTap=false;
+  card.addEventListener('pointerdown',event=>{
+    previewOnTap=event.pointerType==='touch'&&active!==card;
+  });
+  card.addEventListener('pointercancel',()=>{previewOnTap=false});
+  card.addEventListener('click',event=>{
+    if(event.detail&&previewOnTap&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey){
+      event.preventDefault();
+      preview(card,true);
+      reveal(card);
+    }
+    previewOnTap=false;
+  });
+  card.addEventListener('focus',()=>{
+    if(!previewOnTap){preview(card);reveal(card)}
+  });
   card.addEventListener('pointerenter',event=>{
     if(event.pointerType==='touch'||!canHover.matches)return;
     reset();
-    selected=card;
+    pointed=card;
     card.setAttribute('data-pointed','');
+    preview(card);
   });
   card.addEventListener('pointermove',event=>{
-    if(selected!==card||reduced.matches||event.pointerType==='touch')return;
+    if(pointed!==card||motion.paused||event.pointerType==='touch')return;
     x=event.clientX;
     y=event.clientY;
     if(!frame)frame=requestAnimationFrame(draw);
   },{passive:true});
-  for(const event of ['pointerleave','pointercancel'])card.addEventListener(event,()=>{if(card===selected)reset()});
+  for(const event of ['pointerleave','pointercancel'])card.addEventListener(event,()=>{if(card===pointed)reset()});
 }
 addEventListener('blur',reset);
 addEventListener('pagehide',reset);
 canHover.addEventListener('change',reset);
-reduced.addEventListener('change',reset);
+motion.subscribe(paused=>{
+  reset();
+  if(!paused)return;
+  for(const animation of feature.getAnimations({subtree:true}))animation.cancel();
+  if(backdrop.lastElementChild)backdrop.replaceChildren(backdrop.lastElementChild);
+});
+function openLinkedGame(){
+  const target=covers.find(card=>card.id===location.hash.slice(1));
+  if(target?.hidden)filterGames('all');
+  preview(target||visible[0]);
+  if(target)requestAnimationFrame(()=>reveal(target));
+}
+document.body.dataset.arcade='ready';
+feature.hidden=false;
+picker.hidden=false;
+browse.hidden=false;
+document.querySelector('.keys').hidden=false;
+openLinkedGame();
+addEventListener('hashchange',openLinkedGame);
 
 // Pixel art drawn at the scale of the viewport, with no animation loop.
 // Keep the stars and the skyline in place when the page is repainted.

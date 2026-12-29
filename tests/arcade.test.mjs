@@ -64,3 +64,21 @@ for(const slug of slugs)test(slug+' reste jouable à son adresse Pages avec le s
   assert.ok(source.includes('https://'+id+'.emmanuel-galland117.chatgpt.site'));
   assert.ok(source.includes(slug==='greenroom'?'/api/room':'/api/game'));
 });
+
+test('les cartouches conservent leurs textes et alimentent un aperçu illustré sans vidéo',()=>{
+  assert.doesNotMatch(portal,/<(?:video|audio|iframe|source)\b/i);
+  assert.match(portal,/class="feature" aria-labelledby="feature-title"/);
+  assert.match(portal,/aria-label="Jeu précédent"/);
+  assert.match(portal,/aria-label="Jeu suivant"/);
+  const cards=[...portal.matchAll(/<a class="cover [^>]+>([\s\S]+?)<\/a>/g)];
+  for(const [i,game] of arcade.entries()){
+    const item=cards[i][1];
+    assert.ok(item.includes('class="spine"'));
+    assert.ok(item.includes('class="art"'));
+    assert.ok(item.includes('id="'+game.id+'-title">'+game.title+'</h2>'));
+    assert.ok(item.includes('<p>'+game.summary+'</p>'));
+    assert.ok(item.includes(game.genre),game.id);
+    assert.ok(item.includes('id="'+game.id+'-action"'));
+  }
+  assert.match(read('games/arcade.js'),/motion\.paused/);
+});
