@@ -59,7 +59,7 @@ Le dossier `games/greenroom/` contient le client compilé depuis [egalland/green
 ## Organisation
 
 - `index.html` : présentation Curseur et mini-démo Kikalmo.
-- `portfolio-assets/themes/construction.mjs` : curseurs animés, tracé des cadres droits, écriture puis transport avec inertie. Les éléments terminés restent stables.
+- `portfolio-assets/themes/construction.mjs` et `construction-parts.mjs` pilotent le tracé des cadres et du ruban, la frappe et le déplacement des éléments.
 - `portfolio-assets/themes/choreography.mjs` : placement et durée tirés au hasard, inclinaison issue du mouvement, contournements ponctuels et deux incidents au maximum (chute et retournement 3D).
 - `portfolio-assets/portfolio.mjs` : ouverture de Curseur par défaut et passage vers les autres vues au projet en cours.
 - `points/index.html`, `points/app.js`, `points/style.css` : scène fixe et 42 tableaux, dont les 17 tableaux d’origine, avec morphing 3D des points au défilement et au clavier.
@@ -138,7 +138,9 @@ node --test tests/portfolio-*.test.mjs
 
 Le sélecteur conserve le projet consulté. Le paramètre `?theme=points` ouvre Points et `?theme=chrome` ouvre Chrome. Les adresses `/?theme=dossier` et `/dossier/` donnent accès au même CV. Le raccourci `/curseurs/` reste disponible.
 
-**Curseur** affiche d’emblée le nom, les textes et les commandes. Les curseurs construisent les illustrations à mesure qu’elles entrent dans le champ. Ils se déplacent ensuite le long des visuels et s’écartent du pointeur de la souris. Les huit familles de la rubrique « Mes projets » donnent un accès direct aux réalisations.
+**Curseur** compose l’accueil à chaque nouvelle visite. Les pointeurs écrivent le nom, tracent le ruban et assemblent les boutons et le bandeau Games. Ils poursuivent le montage des projets, de l’Atelier, du calendrier, des savoir-faire et du contact à mesure du défilement. Les pointeurs libres longent ensuite les visuels et s’écartent de la souris.
+
+Dans **Parcours**, « Rejouer la construction » ramène à l’accueil et relance les gestes. Les liens et les mini-démos restent utilisables pendant le montage. La pause et le réglage de réduction des animations du système affichent immédiatement le contenu. Un lien direct vers un projet ouvre sa fiche déjà assemblée.
 
 **Points** propose 42 tableaux. La molette, le balayage et les flèches changent de tableau. La constellation permet de rejoindre une rubrique.
 

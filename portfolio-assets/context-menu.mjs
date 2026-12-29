@@ -4,10 +4,10 @@ export function preservesNativeMenu(target,{shiftKey=false,selection=''}={}){
 }
 
 /** A compact pointer context menu, anchored to the click without a modal backdrop. */
-export function createPortfolioMenu({getState,onTheme,onPause}){
+export function createPortfolioMenu({getState,onTheme,onPause,onReplay}){
  const abort=new AbortController(),on=(el,type,fn)=>el.addEventListener(type,fn,{signal:abort.signal});
  const menu=document.createElement('div');menu.id='portfolio-menu';menu.setAttribute('popover','auto');menu.setAttribute('role','region');menu.setAttribute('aria-label','Outils de navigation');
- menu.innerHTML='<div class="pointer-menu-heading"><svg viewBox="0 0 28 32" aria-hidden="true"><path d="M2 2L7 27L13 19L23 18Z"/></svg><span>Parcours</span><button type="button" class="find-open" aria-label="Rechercher" title="Rechercher (Ctrl + K)" aria-haspopup="dialog" aria-controls="finder" aria-keyshortcuts="Control+k Meta+k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0zM16 16l5 5"/></svg><span>Rechercher</span></button><button type="button" class="close-menu" aria-label="Fermer la navigation">×</button></div><nav class="pointer-menu-list" aria-label="Projets et pratiques"><a class="pointer-home" href="#home"><span>Accueil</span><small>↑</small></a></nav><div class="pointer-menu-footer"><button type="button" data-open-points>Points ↗</button><button type="button" data-open-chrome>Chrome ↗</button><button type="button" data-open-dossier>Tour ↗</button><button type="button" class="menu-motion"></button></div>';
+ menu.innerHTML='<div class="pointer-menu-heading"><svg viewBox="0 0 28 32" aria-hidden="true"><path d="M2 2L7 27L13 19L23 18Z"/></svg><span>Parcours</span><button type="button" class="find-open" aria-label="Rechercher" title="Rechercher (Ctrl + K)" aria-haspopup="dialog" aria-controls="finder" aria-keyshortcuts="Control+k Meta+k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0zM16 16l5 5"/></svg><span>Rechercher</span></button><button type="button" class="close-menu" aria-label="Fermer la navigation">×</button></div><nav class="pointer-menu-list" aria-label="Projets et pratiques"><a class="pointer-home" href="#home"><span>Accueil</span><small>↑</small></a></nav><button type="button" class="menu-replay"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.4 7M3 4v7h7"/></svg>Rejouer la construction</button><div class="pointer-menu-footer"><button type="button" data-open-points>Points ↗</button><button type="button" data-open-chrome>Chrome ↗</button><button type="button" data-open-dossier>Tour ↗</button><button type="button" class="menu-motion"></button></div>';
  const map=menu.querySelector('.pointer-menu-list');
  QUICK_DESTINATIONS.forEach((id,i)=>{
   const target=document.getElementById(id);if(!target)return;
@@ -16,11 +16,13 @@ export function createPortfolioMenu({getState,onTheme,onPause}){
   const label=document.createElement('span');label.textContent=id==='kikalmo'?'Jeux · Kikalmo':id==='atelier'?'L’atelier':id==='inktober'?'Inktober':id==='about'?'Pratiques':target.querySelector('h3').textContent;
   link.append(number,label);const arrow=document.createElement('i');arrow.textContent='↵';arrow.setAttribute('aria-hidden','true');link.append(arrow);map.append(link);
  });
+ const replay=menu.querySelector('.menu-replay');
  const motion=menu.querySelector('.menu-motion'),explorer=document.querySelector('#explore-trigger');
  document.body.append(menu);
  function refresh(){
   const state=getState();motion.textContent=state.reduced?'Mouvements réduits':state.paused?'▷ Animer':'Ⅱ Pause';motion.disabled=state.reduced;motion.setAttribute('aria-pressed',String(state.paused));
   menu.dataset.paused=String(state.paused);
+  replay.hidden=state.paused||!onReplay;
   const current=QUICK_DESTINATIONS.filter(id=>document.getElementById(id)?.getBoundingClientRect().top<=innerHeight*.4).at(-1);
   for(const link of map.querySelectorAll('[data-destination]')){if(link.dataset.destination===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
  }
@@ -44,6 +46,7 @@ export function createPortfolioMenu({getState,onTheme,onPause}){
  on(menu.querySelector('[data-open-points]'),'click',()=>{close();onTheme('points');});
  on(menu.querySelector('[data-open-chrome]'),'click',()=>{close();onTheme('chrome');});
  on(menu.querySelector('[data-open-dossier]'),'click',()=>{close();onTheme('dossier');});
+ on(replay,'click',()=>{close();explorer.focus({preventScroll:true});onReplay();});
  on(motion,'click',()=>{onPause();refresh();});
  on(menu,'click',e=>{
   const link=e.target.closest('a');if(!link)return;

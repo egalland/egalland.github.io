@@ -79,8 +79,10 @@ html[data-theme=curseurs] .construction-unit:not([data-construction=done]):not([
 .construction-frame{transform-origin:center center}
 @media(prefers-reduced-motion:reduce){html[data-theme=curseurs] .construction-unit{rotate:none!important}}
 
-/* A blank work area until the builders arrive; content remains in the DOM for access. */
-html[data-build-boot] main :is(.hero-art,.hero-bottom,.hero-metrics,.project-window:not(:has(input,button)),.inktober-board){visibility:hidden}
+/* L’en-tête et la navigation restent disponibles pendant le démarrage. */
+@media(prefers-reduced-motion:no-preference){
+ html[data-build-boot] main{opacity:0}
+}
 .construction-frame[hidden]{display:none}
 html[data-theme=curseurs] .construction-unit[data-construction=waiting]{clip-path:inset(0 100% 100% 0)}
 
@@ -237,4 +239,52 @@ html[data-theme=curseurs] .lab-card p{color:#b2b4c0;font-size:14px;line-height:1
 @media (max-width:349px){
  #portfolio-menu .pointer-menu-footer{padding-inline:0}
  #portfolio-menu .pointer-menu-footer button{padding-inline:3px}
+}
+/* Construction de la vue Curseur. Une zone masquée garde ses dimensions et
+   ses cibles de clic. Un focus ou un appui la révèle immédiatement. */
+html[data-theme=curseurs] main{overflow-x:clip}
+::highlight(cursor-ink){color:transparent;text-shadow:none}
+html[data-theme=curseurs] .construction-unit[data-build-live]:not([data-construction=done]){
+  clip-path:none;pointer-events:auto;
+  mask:linear-gradient(#000 0 0) 0 0/calc(var(--build-width)*100%) calc(var(--build-height)*100%) no-repeat
+}
+html[data-theme=curseurs] .construction-unit[data-construction=done]{
+  will-change:auto
+}
+.construction-unit[data-construction=done] .construction-detail,
+.construction-detail:is(.piece-links,a,button,:has(input,button,a)){translate:none}
+.construction-unit:not([data-construction=done]) .arcade-cast .construction-detail{
+  translate:-50% calc((1 - var(--part-progress))*76%);
+  scale:calc(.87 + .13 * var(--part-progress))
+}
+.construction-unit[data-construction=done] .arcade-cast .construction-detail{translate:-50%!important}
+.arcade-banner .arcade-enter.construction-detail{translate:none}
+.arcade-banner .arcade-enter.construction-detail,.construction-unit:not([data-construction=done]) .arcade-copy .construction-detail{
+  scale:calc(.94 + .06 * var(--part-progress))
+}
+.signature-contours.is-drawing use{
+  stroke-dasharray:100;
+  stroke-dashoffset:clamp(0,calc(100 - (var(--ink) - var(--delay,0)) * 131.579),100)
+}
+.signature-contours use:nth-child(n+4){--delay:.04}
+.signature-contours use:nth-child(n+7){--delay:.08}
+.signature-contours use:nth-child(n+10){--delay:.12}
+.signature-contours use:nth-child(n+13){--delay:.16}
+.signature-contours use:nth-child(n+16){--delay:.20}
+.signature-contours use:nth-child(n+19){--delay:.24}
+.signature-contours.is-drawing ~ .route-packets{visibility:hidden}
+#portfolio-menu .menu-replay:not([hidden]){
+ display:flex;align-items:center;gap:10px;width:100%;border-top:1px solid #8293ae29;
+ padding:10px 12px;color:#bcd3fa;font-size:13px;min-height:42px;text-align:left
+}
+#portfolio-menu .menu-replay:is(:hover,:focus-visible){background:#294366;color:white}
+.construction-worker.compact-label :is(.construction-caption,.construction-name),
+.construction-worker[data-phase="approach"] .construction-name{display:none}
+@media(max-width:700px){
+ .construction-caption{display:none}
+ .construction-pointer svg{width:22px;height:25px}
+ .construction-grip{width:17px;height:17px}
+}
+@media print{
+ .construction-team,.resize-choreography,.editor-pointer-marks,canvas#motion{display:none!important}
 }

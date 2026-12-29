@@ -2,7 +2,7 @@ import {motion} from '/portfolio-assets/motion.mjs?v=nav2';
 import {themeSwitch,themeUrl} from './theme-switch.mjs?v=games1';
 import './portfolio-content.mjs?v=games1';
 import {THEMES,normalizeTheme,createThemeManager} from './theme-manager.mjs?v=crew2';
-import {createPortfolioMenu} from './context-menu.mjs?v=games1';
+import {createPortfolioMenu} from './context-menu.mjs?v=atelier1';
 
 const root=document.documentElement,status=document.querySelector('#theme-status');
 let started=false,selected='curseurs',projectMenu=null;
@@ -23,13 +23,10 @@ function setAppearance(theme){
  root.dataset.motion=motion.paused?'paused':'active';
  if(position){const r=position.el.getBoundingClientRect();scrollTo({top:scrollY+r.top+position.ratio*r.height-100,behavior:'instant'});}
 }
-// Les textes et les commandes restent disponibles pendant la construction.
-const canBuild=el=>!el.matches('a,button,input,summary,h1,h2,h3,p,.project-meta,.actions')&&
- !el.querySelector('a,button,input,textarea,select,summary');
 const manager=createThemeManager({
  apply:setAppearance,
  async load(name,options){
-  if(name==='curseurs')return import('./themes/cursors.mjs?v=nav2');
+  if(name==='curseurs')return import('./themes/cursors.mjs?v=atelier1');
   if(name==='points'){
    const module=await import('./themes/points.mjs?v=kinetic1');const forms=await module.prepare(options.count);
    return {start:settings=>module.start({...settings,forms})};
@@ -44,13 +41,17 @@ const manager=createThemeManager({
   projectMenu?.refresh();
  }
 });
-async function choose(theme,{save=true}={}){
+async function choose(theme,{save=true,replay=false}={}){
  if(['points','chrome','dossier'].includes(theme)){
   const id=(started?readingPosition()?.el.id:null)||location.hash.slice(1)||'home';
   location.assign(themeUrl(theme,id));return;
  }
  selected=normalizeTheme(theme);
- const promise=manager.select(selected,{reduced:motion.paused,accept:canBuild,cursorCount:8,idleWhenEmpty:true,frameInterval:24,resume:started,count:innerWidth<=700?1680:2800});started=true;
+ const promise=manager.select(selected,{
+  reduced:motion.paused,cursorCount:8,idleWhenEmpty:true,frameInterval:24,
+  resume:started&&!replay,replay,count:innerWidth<=700?1680:2800
+ });
+ started=true;
  if(save){try{localStorage.setItem('portfolio-theme',selected);}catch{}const url=new URL(location.href);url.searchParams.set('theme',selected);history.replaceState(null,'',url);}
  await promise;
 }
@@ -108,7 +109,14 @@ syncSwitch();
 projectMenu=createPortfolioMenu({
  getState:()=>({theme:selected,paused:motion.paused,reduced:motion.reduced}),
  onTheme:theme=>choose(theme),
- onPause:motion.toggle
+ onPause:motion.toggle,
+ onReplay(){
+  if(motion.paused)return;
+  const url=new URL(location.href);
+  url.hash='home';history.replaceState(history.state,'',url);
+  scrollTo({top:0,behavior:'instant'});
+  choose('curseurs',{save:false,replay:true});
+ }
 });
 motion.subscribe(()=>choose(selected,{save:false}));
 addEventListener('pagehide',()=>manager.stop());

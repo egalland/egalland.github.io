@@ -1,8 +1,12 @@
 import {createRobotLife,paintRobot} from './robot-life.mjs?v=ideas1';
-import {ScrollConstruction} from './construction.mjs?v=nav2';
+import {ScrollConstruction} from './construction.mjs?v=atelier1';
 import {startEditorPointer} from './editor-pointer.mjs?v=nav2';
-const completed=new WeakSet();
-export function start({reduced=false,resume=false,accept=()=>true,readableOnEntry=()=>false,cursorCount=12,maxWorkers=cursorCount,resizeWindows=true,frameInterval=0,maxDpr=2,clipFrame=null,idleWhenEmpty=false}={}){
+let completed=new WeakSet();
+export function start({reduced=false,resume=false,replay=false,accept=()=>true,readableOnEntry=()=>false,cursorCount=12,maxWorkers=cursorCount,resizeWindows=true,frameInterval=0,maxDpr=2,clipFrame=null,idleWhenEmpty=false}={}){
+// Le chargement du module peut avoir dépassé le délai de démarrage. Si
+// le texte est déjà affiché, le laisser en place comme après une pause.
+if(replay)completed=new WeakSet();
+else if(!clipFrame&&!document.documentElement.hasAttribute('data-build-boot'))resume=true;
 const abort=new AbortController();const on=(target,type,handler,options={})=>target.addEventListener(type,handler,{...options,signal:abort.signal});
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -48,11 +52,15 @@ function frame(ts){
   // The first callback can carry a frame timestamp just before start().
   const elapsed=Math.max(0,Math.min((ts-last)/1000,1)),dt=Math.min(elapsed,.05);last=ts;clock+=elapsed;
   ctx.clearRect(0,0,width,height);ctx.save();if(clipFrame)clipFrame(ctx,width,height);
-  const n=width<700?Math.min(count,4):count;
+  const n=width<700?Math.min(count,6):count;
   construction.update(elapsed,{width,height,count:n,resizing:!!resizeJob,showOutlines,enabled:true});
   if(resizeWindows)updateCursorResize(Math.min(elapsed,.05)*Math.min(1.4,construction.animationRate||1));
-  if(clock>=nextMeasure){visibleCache=visibleItems();nextMeasure=clock+.12}
   const working=!!resizeJob||construction.team.some(worker=>worker.job)||construction.units.some(u=>u.eligible&&u.stage!=='done');
+  // La dernière pose peut rendre visible le premier visuel juste après la
+  // mesure. Vérifier ce nouveau cadre avant de laisser le moteur au repos.
+  if(clock>=nextMeasure||(!working&&!visibleCache.length)){
+    visibleCache=visibleItems();nextMeasure=clock+.12;
+  }
   const free=working||!visibleCache.length?0:Math.min(n,width<700?1:3,visibleCache.length+1);
   // Les légendes restent dans l’illustration d’accueil. Sur les projets, les
   // pointeurs silencieux ne passent ni sur le texte ni sur les liens voisins.
@@ -91,13 +99,13 @@ function frame(ts){
     ctx.restore();
   }
   ctx.restore();
-  if(idleWhenEmpty&&construction.measuredAt>=0&&!visibleCache.length&&!construction.team.some(w=>w.job)&&!construction.units.some(u=>u.eligible)){raf=0;return;}
+  if(idleWhenEmpty&&!working&&construction.measuredAt>=0&&!visibleCache.length){raf=0;return;}
   raf=requestAnimationFrame(frame);
 }
 function start(){if(!raf&&!paused&&!hidden){last=performance.now();raf=requestAnimationFrame(frame)}}
 // Scrolling reveals a window; the builders then resize it on their own timeline.
 // Its size is written ONLY during a held drag, never as a function of scroll progress.
-const cursorWindows=$$('.hero-art, .project-window, .lab-card').filter(accept).map(el=>{
+const cursorWindows=$$('.hero-art, .project-window, .lab-card').filter(el=>accept(el)&&!el.matches('a')&&!el.querySelector('a,button,input,textarea,select,summary')).map(el=>{
   el.classList.add('cursor-window');
   return {el,scale:1,done:reduced,eligible:false};
 });
@@ -137,9 +145,10 @@ function updateCursorResize(dt){
   resizeCooldown=Math.max(0,resizeCooldown-dt);
   const navBottom=width<=720?54:64;
   for(const panel of cursorWindows){
+    if(panel.done||!construction.ready(panel.el)){panel.eligible=false;continue;}
     const r=panel.el.getBoundingClientRect();
     panel.rect=r;
-    panel.eligible=construction.ready(panel.el)&&r.top>navBottom&&r.top<height*.78&&r.bottom>navBottom+60;
+    panel.eligible=r.top>navBottom&&r.top<height*.78&&r.bottom>navBottom+60;
     // Keep completed geometry when scrolling out of and back into view.
   }
   if(!resizeJob&&!resizeCooldown&&!construction.owns(0)&&!construction.owns(1)){
@@ -187,14 +196,21 @@ on(window,'resize',()=>{
   // The running drag keeps its scale; its two targets are measured each frame.
   if(paused)construction.revealAll();
 },{passive:true});
+const layoutObserver=new ResizeObserver(()=>{
+  construction.refreshLayout();nextMeasure=0;start();
+});
 on(window,'scroll',()=>{
   nextMeasure=0;if(!raf)construction.measuredAt=-1;start();
   if(paused){ctx.clearRect(0,0,width,height);resizeOverlay.hidden=true;construction.hideCursors()}
 },{passive:true});
 const construction=new ScrollConstruction({cursors,reduced,completed,accept,maxWorkers,onReveal(el){const panel=cursorWindows.find(panel=>panel.el===el);if(panel){if(resizeJob?.panel===panel)finishCursorResize();setWindowScale(panel,1);panel.done=true;panel.el.dataset.resizeState='done'}}});
-const memoryKey='portfolio-curseur:construction:v1';
+const memoryKey='portfolio-curseur:construction:v2';
 let saved={};
-if(!clipFrame){
+// Une arrivée sur l’accueil rejoue le montage. Un retour par l’historique
+// ou une reprise de lecture conserve les éléments déjà posés.
+const home=['','#home','#main'].includes(location.hash);
+const back=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
+if(!clipFrame&&!replay&&(resume||back||!home)){
   try{saved=JSON.parse(sessionStorage.getItem(memoryKey))||{}}catch{}
   for(const unit of construction.units)if(saved[unit.key]?.built)construction.reveal(unit);
 }
@@ -211,17 +227,23 @@ function remember(){
   try{sessionStorage.setItem(memoryKey,JSON.stringify(state))}catch{}
 }
 on(window,'pagehide',remember);
+const requested=!home&&document.getElementById(location.hash.slice(1));
 for(const unit of construction.units){
-  const rect=resume?unit.el.getBoundingClientRect():null;
-  if(readableOnEntry(unit.el)||(rect&&rect.bottom>0&&rect.top<innerHeight))construction.reveal(unit,true);
+  const rect=resume||back&&!replay?unit.el.getBoundingClientRect():null;
+  const direct=requested&&(requested===unit.el||requested.contains(unit.el)&&requested.matches('article,.lab-card,#contact,#about'));
+  if(direct||readableOnEntry(unit.el)||unit.el.contains(document.activeElement)||(rect&&rect.bottom>0&&rect.top<innerHeight))construction.reveal(unit,true);
 }
-if(paused)construction.revealAll();else start();
+if(paused)construction.revealAll();
+else{
+  layoutObserver.observe(document.querySelector('main'));
+  start();
+}
 
  on(document,'visibilitychange',()=>{hidden=document.hidden;updateRoutes();if(hidden){cancelAnimationFrame(raf);raf=0}else start()});
  if(!clipFrame && document.documentElement.dataset.theme==='curseurs')startEditorPointer({signal:abort.signal,reduced});
  document.documentElement.dataset.cursorEngine='active';
  return {stop(){
-  abort.abort();cancelAnimationFrame(raf);raf=0;routeObserver?.disconnect();if(routes)routes.classList.remove('routes-live');
+  abort.abort();cancelAnimationFrame(raf);raf=0;layoutObserver.disconnect();routeObserver?.disconnect();if(routes)routes.classList.remove('routes-live');
   remember();
   construction.destroy();resizeOverlay.remove();canvas.remove();
   for(const panel of cursorWindows){panel.el.classList.remove('cursor-window','window-resizing');panel.el.style.removeProperty('--window-scale');delete panel.el.dataset.resizeState;}
