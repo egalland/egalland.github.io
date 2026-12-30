@@ -567,14 +567,22 @@
  function header(label){
   return '<div class="panel-head">'+vignette(chosen,clickPoint)+'<div class="panel-name"><div class="eyebrow">'+txt(label)+'</div><h2 id="panelTitle"><span id="available"></span></h2></div>'+closeButton()+'</div>';
  }
- function discoveryPoster(f,year){
-  // Le même détail sur la fresque et dans la collection, même si on clique au bord.
-  const [a,b,c,d]=f.box,[x,y]=f.anchor;
-  const ratio=2/3,width=E.clamp((d-b)*ratio,c-a,(c-a)*1.3);
-  const mag=E.clamp(scene.w/width,3.1,10);
-  const image=crop(scene,100*x/scene.w,100*y/scene.h,mag,ratio);
-  return '<div class="poster">'+image+'<time datetime="'+txt(year)+'">'+txt(year)+'</time></div>';
+ // Les liens d’affiches ne sont fournis qu’avec les réponses validées.
+ function workPoster(f,small=false){
+  const art=answerFor(f).card?.poster;
+  if(!art)return '';
+  const alt=(category==='jeux-video'?'Jaquette de ':'Affiche de ')+titleOf(f);
+  const image='<img class="work-art" referrerpolicy="no-referrer" decoding="async" '+
+   (small?'loading="lazy" ':'')+'src="'+txt(art.image)+'" alt="'+(small?'':txt(alt))+'">';
+  if(small)return image;
+  return '<a class="poster" href="'+txt(art.url)+'" target="_blank" rel="noopener noreferrer" title="'+txt(art.credit||alt)+'">'+
+    image+'<span>'+txt(art.source)+'</span></a>';
  }
+ // Une panne de la source ne doit masquer ni le titre, ni les crédits.
+ document.addEventListener('error',e=>{
+  const image=e.target;
+  if(image?.classList?.contains('work-art'))(image.closest('.poster')||image).remove();
+ },true);
  function discovery(label,card){
   const line=(name,value)=>'<div><dt>'+txt(name)+'</dt> <dd>'+txt(value)+'</dd></div>';
   let credits='';
@@ -584,9 +592,10 @@
    else if(card.studio)credits+=line('Studio',card.studio);
    else if(card.genre)credits+=line('Genre',card.genre);
   }
-  return '<div class="discovery">'+(card?discoveryPoster(chosen,card.year):vignette(chosen))+
+  const year=card?'<time datetime="'+txt(card.year)+'">'+txt(card.year)+'</time>':'';
+  return '<div class="discovery">'+workPoster(chosen)+
    '<div class="panel-name"><div class="eyebrow won">'+icon('check')+txt(label)+'</div>'+
-   '<h2 id="panelTitle">'+txt(titleOf(chosen))+'</h2>'+
+   '<h2 id="panelTitle">'+txt(titleOf(chosen))+' '+year+'</h2>'+
    (credits?'<dl class="credits">'+credits+'</dl>':'')+'</div>'+closeButton()+'</div>';
  }
  function openFilm(f,keyboard=false,point=null){
@@ -718,7 +727,7 @@
   const found=board.done.map(findFilm);
   const list=found.map(f=>{
    const note=[board.assisted.includes(f.id)?'4 choix':'',board.hints.includes(f.id)?'Indice':'',board.misses[f.id]?board.misses[f.id]+' erreur'+(board.misses[f.id]>1?'s':''):''].filter(Boolean).join(' · ');
-   return '<li class="list-item"><button data-act="review" data-id="'+f.id+'">'+vignette(f)+'<span>'+txt(titleOf(f))+'<small>'+txt(note||'Premier essai')+'</small></span><b>'+points(E.value(board,f.id))+'</b></button></li>';
+   return '<li class="list-item"><button data-act="review" data-id="'+f.id+'">'+workPoster(f,true)+'<span>'+txt(titleOf(f))+'<small>'+txt(note||'Premier essai')+'</small></span><b>'+points(E.value(board,f.id))+'</b></button></li>';
   });
   const left=10-list.length;
   openDialog('collection',collectionTitle(),'<div class="headline"><span>'+txt(scene.name)+' · <strong>'+found.length+' / 10</strong></span><strong>'+points(E.score(board))+'</strong></div><ol class="list">'+list.join('')+'</ol>'+
@@ -732,6 +741,12 @@
   line('star','100 points par '+unit(),'−10 par erreur, −20 pour l’indice et −40 pour les quatre choix. Une aide se paie une seule fois. Essais illimités, minimum zéro.')+
   line('check','Déjà '+foundWord(),'Touche une silhouette verte pour relire sa fiche, ou passe par le compteur pour retrouver tes découvertes.')+
   line('trophy',(maxAll*100).toLocaleString('fr-FR')+' points en jeu',offline?'Ton score reste dans ce navigateur.':'Le classement général additionne tes points des quatre catégories. Chacune peut rapporter 20 000 points.')+
+  '<details class="art-sources"><summary>Crédits des affiches et jaquettes</summary>'+
+  '<p>Les images restent hébergées par leurs sources. Ouvre l’affiche d’une fiche pour consulter sa provenance. Les droits appartiennent aux titulaires respectifs.</p>'+
+  '<p>Les liens vers les séries sont sélectionnés et associés aux titres à partir de <a href="https://www.tvmaze.com/api" target="_blank" rel="noreferrer">TVmaze</a>. Cette sélection de données est sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>'+
+  '<p>Jaquettes et visuels promotionnels via LaunchBox et IGDB. Affiches d’époque via Wikimedia Commons. Les liens vers les affiches de films proviennent d’index publics issus de TMDB.</p>'+
+  '<a href="https://www.themoviedb.org/" rel="noreferrer" target="_blank"><img loading="lazy" referrerpolicy="no-referrer" width="90" alt="TMDB" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"></a>'+
+  '<p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></details>'+
   act('modal-close','Jouer','arrow','accent wide'));
  }
  const onlineButton=()=>'<a class="action accent wide" href="'+siteUrl+'#'+category+'/'+scene.id+'" rel="noopener" target="_blank">Jouer en ligne '+icon('arrow')+'</a>';
