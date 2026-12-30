@@ -67,6 +67,27 @@
 .why[open] summary:before{content:'−'}
 .why summary::-webkit-details-marker{display:none}
 .why p{font-size:.92rem;line-height:1.32;margin-top:6px}
+/* Fiche de l’œuvre débloquée */
+.discovery{display:flex;position:relative;align-items:flex-start;gap:14px;overflow-wrap:anywhere}
+.discovery .panel-name{align-self:center}
+#answer .discovery .close{position:absolute;top:0;right:0}
+#answer .discovery .won{display:flex;min-height:1.6rem;padding-right:28px;letter-spacing:0;margin:0 0 3px;color:#11603d}
+.poster{position:relative;isolation:isolate;overflow:hidden;width:clamp(68px,25%,102px);aspect-ratio:2/3;flex:none;border-radius:7px;background:#1a1b22;box-shadow:0 1px 2px #15162136,0 5px 12px #25332e24}
+.poster img{position:absolute;max-width:none;pointer-events:none}
+.poster time{position:absolute;inset:auto 0 0;padding:24% 0 9%;background:linear-gradient(transparent,#0b0c14df 70%);text-align:center;color:#fffaf0;font:1rem/1 Archivo,sans-serif;letter-spacing:.04em}
+.credits{margin:8px 0 0;font-size:.94rem;line-height:1.25;color:#363735;text-wrap:pretty}
+.credits div+div{margin-top:4px}
+.credits dt,.credits dd{margin:0;display:inline}
+.credits dt{font-weight:770;color:#195a43;margin-right:.16em}
+.matched .why{border-top:1px dashed #25332e42;padding-top:10px}
+.matched .why summary{color:#31443a}
+@media(max-width:380px),(max-height:480px) and (orientation:landscape){
+ .discovery{gap:10px}
+ .poster{width:22%}
+ .poster time{font-size:.88rem}
+ .credits{font-size:.9rem}
+ .matched .why{padding-top:7px}
+}
 .done-score{margin-top:13px;gap:.45rem;color:#196445;font-size:.98rem;font-weight:750}
 #toast{position:fixed;z-index:6;left:50%;bottom:max(66px,10dvh);transform:translateX(-50%);background:var(--paper);color:#171618;border-radius:12px;padding:12px 17px;max-width:90vw;width:max-content;text-align:center;box-shadow:0 10px 24px #0004;font-weight:720;pointer-events:none}
 

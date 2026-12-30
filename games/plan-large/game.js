@@ -563,9 +563,31 @@
   if(refocus&&byKeys)layers.get(old.id)?.focus({preventScroll:true});
   byKeys=false;
  }
- function header(label,heading,won=false){
-  const name=won?txt(heading):'<span id="available"></span>';
-  return '<div class="panel-head">'+vignette(chosen,clickPoint)+'<div class="panel-name"><div class="eyebrow'+(won?' won':'')+'">'+(won?icon('check'):'')+txt(label)+'</div><h2 id="panelTitle">'+name+'</h2></div><button class="square close" type="button" aria-label="Fermer" title="Fermer" data-act="close">'+icon('close')+'</button></div>';
+ const closeButton=()=>'<button class="square close" type="button" aria-label="Fermer" title="Fermer" data-act="close">'+icon('close')+'</button>';
+ function header(label){
+  return '<div class="panel-head">'+vignette(chosen,clickPoint)+'<div class="panel-name"><div class="eyebrow">'+txt(label)+'</div><h2 id="panelTitle"><span id="available"></span></h2></div>'+closeButton()+'</div>';
+ }
+ function discoveryPoster(f,year){
+  // Le même détail sur la fresque et dans la collection, même si on clique au bord.
+  const [a,b,c,d]=f.box,[x,y]=f.anchor;
+  const ratio=2/3,width=E.clamp((d-b)*ratio,c-a,(c-a)*1.3);
+  const mag=E.clamp(scene.w/width,3.1,10);
+  const image=crop(scene,100*x/scene.w,100*y/scene.h,mag,ratio);
+  return '<div class="poster">'+image+'<time datetime="'+txt(year)+'">'+txt(year)+'</time></div>';
+ }
+ function discovery(label,card){
+  const line=(name,value)=>'<div><dt>'+txt(name)+'</dt> <dd>'+txt(value)+'</dd></div>';
+  let credits='';
+  if(card){
+   credits=line(card.credit,card.by);
+   if(card.cast?.length)credits+=line(card.voices?'Voix':'Avec',card.cast.join(', '));
+   else if(card.studio)credits+=line('Studio',card.studio);
+   else if(card.genre)credits+=line('Genre',card.genre);
+  }
+  return '<div class="discovery">'+(card?discoveryPoster(chosen,card.year):vignette(chosen))+
+   '<div class="panel-name"><div class="eyebrow won">'+icon('check')+txt(label)+'</div>'+
+   '<h2 id="panelTitle">'+txt(titleOf(chosen))+'</h2>'+
+   (credits?'<dl class="credits">'+credits+'</dl>':'')+'</div>'+closeButton()+'</div>';
  }
  function openFilm(f,keyboard=false,point=null){
   if(!f||!player)return;
@@ -588,7 +610,7 @@
   panel.hidden=false;panel.scrollTop=0;
   panel.classList.remove('matched','shake','lift');
   if(solved(f))return success(false);
-  panel.innerHTML=header((category==='series'?'Quelle ':'Quel ')+unit()+' ?','')+
+  panel.innerHTML=header((category==='series'?'Quelle ':'Quel ')+unit()+' ?')+
     '<form id="guess" novalidate autocomplete="off"><div class="entry">'+
     '<label class="sr" for="title">'+titleLabel()+'</label><input id="title" type="text" inputmode="text" autocapitalize="sentences" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="feedback" placeholder="'+titleLabel()+'…" maxlength="150">'+
     '<button class="submit" id="submit" aria-label="Valider" type="submit" disabled><span>Valider</span>'+icon('arrow')+'</button></div></form>'+
@@ -673,13 +695,13 @@
   let buttons=act('close','Continuer','arrow','dark wide');
   if(done())buttons='<div class="complete-row">'+act('collection',collectionTitle(),album())+(overall?act('ranking','Mon score','trophy','dark'):final?act('other-category',info(nextCategory()).label,info(nextCategory()).symbol,'dark'):act('continue','Fresque suivante','arrow','dark'))+'</div>';
   const badge=done()?'<div class="done-score">'+icon('trophy')+(overall?maxAll+' / '+maxAll+' · '+points(E.total(progress.boards)):final?maximum()+' / '+maximum()+' · '+points(categoryScore().points):'10 / 10 · '+points(E.score(board)))+'</div>':'';
-  panel.innerHTML=header(label,titleOf(chosen),true)+badge+
+  panel.innerHTML=discovery(label,film.card)+badge+
     (film.why?'<details class="why"><summary>Le clin d’œil</summary><p>'+txt(film.why)+'</p></details>':'')+buttons;
   panel.classList.add('matched');panel.scrollTop=0;
   if(fresh)flash(panel,'lift');
   if(byKeys||fresh)panel.querySelector('.dark')?.focus({preventScroll:true});
   shineUI();
-  if(fresh)say(label+'. '+titleOf(chosen));
+  if(fresh)say(label+'. '+titleOf(chosen)+(film.card?' · '+film.card.year:''));
  }
  function openDialog(viewName,title,html){
   if(!modal.open)returnFocus=document.activeElement;
@@ -708,7 +730,7 @@
   openDialog('help','Comment jouer ?',line('spark',howMany(10,category,scene)+' par fresque',usingTouch?'Touche une silhouette. Pince pour zoomer.':'Clique sur un détail lumineux et saisis le titre. Molette pour zoomer, glisser pour se déplacer.')+
   line('pen','Les petites fautes sont permises.','Les sigles, les titres courts et les titres originaux sont souvent acceptés.')+
   line('star','100 points par '+unit(),'−10 par erreur, −20 pour l’indice et −40 pour les quatre choix. Une aide se paie une seule fois. Essais illimités, minimum zéro.')+
-  line('check','Déjà '+foundWord(),'Un fin liseré vert marque les zones résolues. Touche le compteur pour revoir tes titres.')+
+  line('check','Déjà '+foundWord(),'Touche une silhouette verte pour relire sa fiche, ou passe par le compteur pour retrouver tes découvertes.')+
   line('trophy',(maxAll*100).toLocaleString('fr-FR')+' points en jeu',offline?'Ton score reste dans ce navigateur.':'Le classement général additionne tes points des quatre catégories. Chacune peut rapporter 20 000 points.')+
   act('modal-close','Jouer','arrow','accent wide'));
  }

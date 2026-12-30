@@ -197,7 +197,7 @@
    for(const f of scene.films){
     const {id}=f;
     if(b.done.includes(id)){
-      answers[id]={title:f.title,why:f.why};
+      answers[id]={title:f.title,why:f.why,card:f.card};
       continue;
     }
     const a={};
