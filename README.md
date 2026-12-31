@@ -77,7 +77,7 @@ Le dossier `games/greenroom/` contient le client compilé depuis [egalland/green
 | Jour | Application | Accès | Hébergement | Sources |
 |---|---|---|---|---|
 | 01 | One More Thing | [/one-more-thing/](https://egalland.github.io/one-more-thing/) | GitHub Pages | [egalland/one-more-thing](https://github.com/egalland/one-more-thing) |
-| 02 | Le Reliquaire | [https://inktober-2026.emmanuel-galland117.chatgpt.site/reliquaire/](https://inktober-2026.emmanuel-galland117.chatgpt.site/reliquaire/) | Serveur externe | [egalland/le-reliquaire](https://github.com/egalland/le-reliquaire) |
+| 02 | Le Reliquaire | [Fiche publique](https://egalland.github.io/#reliquaire) | Jeu sur place | [egalland/le-reliquaire](https://github.com/egalland/le-reliquaire) |
 | 03 | Micro · Habitudes | [/micro-habitudes/](https://egalland.github.io/micro-habitudes/) | GitHub Pages | [egalland/micro-habitudes](https://github.com/egalland/micro-habitudes) |
 | 04 | Cactocalypse | [/cactocalypse/](https://egalland.github.io/cactocalypse/) | GitHub Pages | [egalland/cactocalypse](https://github.com/egalland/cactocalypse) |
 | 05 | Ghost Slap | [/ghost-slap/](https://egalland.github.io/ghost-slap/) | GitHub Pages | [egalland/ghost-slap](https://github.com/egalland/ghost-slap) |
@@ -86,14 +86,27 @@ Le dossier `games/greenroom/` contient le client compilé depuis [egalland/green
 | 08 | Carnet du compost | [/carnet-du-compost/](https://egalland.github.io/carnet-du-compost/) | GitHub Pages | [egalland/carnet-du-compost](https://github.com/egalland/carnet-du-compost) |
 | 09 | ASTRE BRUT | [/astre-brut/](https://egalland.github.io/astre-brut/) | GitHub Pages | [egalland/astre-brut](https://github.com/egalland/astre-brut) |
 | 10 | Archives du Voile | [/archives-du-voile/](https://egalland.github.io/archives-du-voile/) | GitHub Pages | [egalland/archives-du-voile](https://github.com/egalland/archives-du-voile) |
+| 11 | Le Cabinet des impossibles | [/cabinet-des-impossibles/](https://egalland.github.io/cabinet-des-impossibles/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io/tree/master/cabinet-des-impossibles) |
 | 12 | La fronde de Cthulhu | [/la-fronde-de-cthulhu/](https://egalland.github.io/la-fronde-de-cthulhu/) | GitHub Pages | [egalland/la-fronde-de-cthulhu](https://github.com/egalland/la-fronde-de-cthulhu) |
 | 13 | Priorités fragiles | [/priorites-fragiles/](https://egalland.github.io/priorites-fragiles/) | GitHub Pages | [egalland/priorites-fragiles](https://github.com/egalland/priorites-fragiles) |
 | 14 | Dames de porcelaine | [/dames-de-porcelaine/](https://egalland.github.io/dames-de-porcelaine/) | Serveur externe | [egalland/dames-de-porcelaine](https://github.com/egalland/dames-de-porcelaine) |
 | 15 | Petites victoires | [/petites-victoires/](https://egalland.github.io/petites-victoires/) | GitHub Pages | [egalland/petites-victoires](https://github.com/egalland/petites-victoires) |
 | 16 | Pas maladroits | [/pas-maladroits/](https://egalland.github.io/pas-maladroits/) | GitHub Pages | [egalland/pas-maladroits](https://github.com/egalland/pas-maladroits) |
+| 17 | ENGIN — Dispano Tycoon | [/engin-dispano/](https://egalland.github.io/engin-dispano/) | GitHub Pages | [egalland/engin-dispano](https://github.com/egalland/engin-dispano) |
+| 18 | Le Cabinet des impossibles | [/cabinet-des-impossibles/](https://egalland.github.io/cabinet-des-impossibles/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io/tree/master/cabinet-des-impossibles) |
 | 19 | Labyrinthe mouvant | [/labyrinthe-mouvant/](https://egalland.github.io/labyrinthe-mouvant/) | GitHub Pages | [egalland/labyrinthe-mouvant](https://github.com/egalland/labyrinthe-mouvant) |
+| 20 | Le Cabinet des impossibles | [/cabinet-des-impossibles/](https://egalland.github.io/cabinet-des-impossibles/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io/tree/master/cabinet-des-impossibles) |
 | 21 | Atelier Héros | [/atelier-heros/](https://egalland.github.io/atelier-heros/) | GitHub Pages | [egalland/atelier-heros](https://github.com/egalland/atelier-heros) |
-| 22 | Innsmouth — Le port oublié | [/phare/](https://egalland.github.io/phare/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io) |
+| 22 | Innsmouth — Le port oublié | [/phare/](https://egalland.github.io/phare/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io/tree/master/phare) |
+| 23 | Élégant — Sculptures de données | [/elegant/](https://egalland.github.io/elegant/) | GitHub Pages | [egalland/elegant](https://github.com/egalland/elegant) |
+| 24 | Four en route | [/four-en-route/](https://egalland.github.io/four-en-route/) | GitHub Pages | [egalland/four-en-route](https://github.com/egalland/four-en-route) |
+| 25 | Fracture — L’atelier des petits éclats | [/fracture/](https://egalland.github.io/fracture/) | GitHub Pages | [egalland/fracture](https://github.com/egalland/fracture) |
+| 26 | Le Cabinet des impossibles | [/cabinet-des-impossibles/](https://egalland.github.io/cabinet-des-impossibles/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io/tree/master/cabinet-des-impossibles) |
+| 27 | Le Cabinet des impossibles | [/cabinet-des-impossibles/](https://egalland.github.io/cabinet-des-impossibles/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io/tree/master/cabinet-des-impossibles) |
+| 28 | Le Cabinet des impossibles | [/cabinet-des-impossibles/](https://egalland.github.io/cabinet-des-impossibles/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io/tree/master/cabinet-des-impossibles) |
+| 29 | Le Cabinet des impossibles | [/cabinet-des-impossibles/](https://egalland.github.io/cabinet-des-impossibles/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io/tree/master/cabinet-des-impossibles) |
+| 30 | Biscuit du jour | [/biscuit-du-jour/](https://egalland.github.io/biscuit-du-jour/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io/tree/master/biscuit-du-jour) |
+| 31 | Le Cabinet des impossibles | [/cabinet-des-impossibles/](https://egalland.github.io/cabinet-des-impossibles/) | GitHub Pages | [egalland/egalland.github.io](https://github.com/egalland/egalland.github.io/tree/master/cabinet-des-impossibles) |
 
 ## Sauvegardes et hébergement
 

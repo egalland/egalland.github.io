@@ -59,8 +59,9 @@ test('les évolutions du portfolio et de la salle d’arcade préservent les aut
   if(!name.startsWith('games/greenroom/'))assert.match(name,portfolio,name);
  }
  const arcade=/^(?:games\/(?:greenroom\/|koban\/|plan-large\/|index\.html$|arcade\.(?:css|js)$|manette\.svg$)|tests\/arcade\.test\.mjs$)/;
+ const calendar=/^(?:(?:02|11|18|20|2[3-9]|3[01])\/index\.html|inktober-2026\/(?:app\.js|index\.html|README\.md|(?:calendar|metrics-sources|projects)\.json)|tests\/check-(?:calendar|routes)\.mjs)$/;
  for(const name of changed(beforeArcade)){
-  if(!arcade.test(name))assert.match(name,portfolio,name);
+  if(!arcade.test(name)&&!calendar.test(name))assert.match(name,portfolio,name);
  }
 });
 

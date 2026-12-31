@@ -26,7 +26,7 @@
       "done": true,
       "appTitle": "Le Reliquaire",
       "note": "Une enquête en équipe à La Défense : six reliques, parcours libre, énigmes géolocalisées et interface maître de jeu. Version serveur hébergée : équipes, GPS et synchronisation nécessitent le service en ligne.",
-      "appUrl": "https://inktober-2026.emmanuel-galland117.chatgpt.site/reliquaire/",
+      "appUrl": "https://egalland.github.io/#reliquaire",
       "repoUrl": "https://github.com/egalland/le-reliquaire",
       "vibeMinutes": 59,
       "vibeBasis": "session_elapsed",

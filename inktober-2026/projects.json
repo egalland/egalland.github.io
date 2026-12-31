@@ -15,8 +15,8 @@
       "title": "Le Reliquaire",
       "repository": "egalland/le-reliquaire",
       "hosting": "server",
-      "hostedUrl": "https://inktober-2026.emmanuel-galland117.chatgpt.site/reliquaire/",
-      "hostingReason": "Équipes, autorisations, GPS et données partagées du jeu."
+      "hostingReason": "Équipes, autorisations, GPS et données partagées du jeu.",
+      "publicInfoUrl": "https://egalland.github.io/#reliquaire"
     },
     {
       "day": 3,
@@ -152,7 +152,8 @@
       "title": "ENGIN — Dispano Tycoon",
       "description": "Simulation isométrique de négoce bois : stocks, racks, commandes, équipes, expansion et incidents Atlas fictifs ; circulation animée des engins et des personnes.",
       "hosting": "github-pages",
-      "hostedUrl": "https://egalland.github.io/engin-dispano/"
+      "hostedUrl": "https://egalland.github.io/engin-dispano/",
+      "pagesRepository": true
     },
     {
       "day": 18,
@@ -222,7 +223,19 @@
       "title": "Four en route",
       "description": "Minuteurs de cuisson indépendants, sauvegarde locale, cuisine animée et proportions.",
       "hosting": "github-pages",
-      "hostedUrl": "https://egalland.github.io/four-en-route/"
+      "hostedUrl": "https://egalland.github.io/four-en-route/",
+      "pagesRepository": true
+    },
+    {
+      "day": 25,
+      "path": "fracture",
+      "repository": "egalland/fracture",
+      "sourceCommit": "8c1c92fe26012c8a483776d46a7f5add4e84396b",
+      "title": "Fracture — L’atelier des petits éclats",
+      "description": "Transformer une image en éclats de laine, en rubans ou en relief. Huit effets, manipulation 2D et 3D, export PNG ou JPEG.",
+      "hosting": "github-pages",
+      "hostedUrl": "https://egalland.github.io/fracture/",
+      "pagesRepository": true
     },
     {
       "day": 26,

@@ -52,7 +52,10 @@ assert.equal(all.dev.value,published.days.reduce((sum,row)=>sum+row.devMinutes,0
 assert.equal(all.vibeCost.value,published.days.reduce((sum,row)=>sum+Math.round(row.vibeMinutes*3500/60),0));
 assert.equal(all.devCost.value,published.days.reduce((sum,row)=>sum+Math.round(row.devMinutes*4000/60),0));
 for(const day of [2,8])remote.days.push(published.days.find(row=>row.day===day));await a.get('retry-load').click();
-await a.registry.get('open_inktober_day').execute({day:2});assert(a.get('project-hosting').textContent.includes('serveur externe'));assert.equal(a.get('project-vibe-time').textContent,'59 min');assert.equal(a.get('project-dev-time').textContent,'120 h');assert(a.get('project-vibe-basis').textContent.includes('Sessions retrouvées'));assert(!a.get('project-vibe-basis').textContent.includes('Fourchette'));assert(a.get('project-dev-range').textContent.includes('80 h à 160 h'));
+await a.registry.get('open_inktober_day').execute({day:2});assert(a.get('project-hosting').textContent.includes('serveur externe'));
+assert.equal(a.get('project-launch').href,'https://egalland.github.io/#reliquaire');
+assert.equal(a.get('project-launch').textContent,'Voir la fiche');
+assert.equal(a.get('project-vibe-time').textContent,'59 min');assert.equal(a.get('project-dev-time').textContent,'120 h');assert(a.get('project-vibe-basis').textContent.includes('Sessions retrouvées'));assert(!a.get('project-vibe-basis').textContent.includes('Fourchette'));assert(a.get('project-dev-range').textContent.includes('80 h à 160 h'));
 await a.registry.get('open_inktober_day').execute({day:8});assert.equal(a.get('project-vibe-time').textContent,'31 min');assert.equal(a.get('project-dev-time').textContent,'12 h');assert(a.get('kpi-vibe-detail').textContent.includes('2 durées de sessions'));
 for(const tr of a.get('stats-rows').children){const cells=[...tr.innerHTML.matchAll(/<td>(.*?)<\/td>/g)].map(m=>m[1]);assert(!cells[0].includes(' à '));assert(cells[1].includes(' à '));}
 for(const name of ['save_inktober_note','save_inktober_progress','save_inktober_rates'])assert(!a.registry.has(name));
@@ -64,6 +67,14 @@ for(const [date,n] of [['2026-09-30T21:59:59Z',0],['2026-09-30T22:00:00Z',1],['2
  now=date;tick();assert.equal(availability().availableDays,n,date);assert.equal(a.get('calendar').children.filter(e=>e.children[0].className.includes('opened')).length,n,date);
  if(n<31)assert(door(n+1).disabled,date);if(n)assert(!door(n).disabled,date);
 }
+remote.days.push(published.days.find(row=>row.day===25));
+await a.get('retry-load').click();
+await a.registry.get('open_inktober_day').execute({day:25});
+assert.equal(a.get('project-launch').href,'https://egalland.github.io/fracture/');
+assert.equal(a.get('project-launch').textContent,'Ouvrir l’app');
+assert.equal(a.get('project-code').href,'https://github.com/egalland/fracture');
+assert.equal(a.get('project-dev-time').textContent,'32 h');
+assert(a.get('project-hosting').textContent.includes('GitHub Pages'));
 now='2026-10-08T12:00:00Z';tick();
 remote.days[0].appTitle='Updated <title>';await a.get('retry-load').click();assert(door(1).innerHTML.includes('Updated &lt;title&gt;'));assert(!door(1).innerHTML.includes('Updated <title>'));
 a.get('tab-stats').click();assert.equal(a.get('view-stats').hidden,false);assert(a.get('stats-rates-note').textContent.includes('35,00'));assert(a.get('stats-rates-note').textContent.includes('40,00'));a.get('tab-stats').listeners.keydown({key:'ArrowRight',preventDefault(){}});assert.equal(a.get('view-calendar').hidden,false);

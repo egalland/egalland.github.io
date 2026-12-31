@@ -1,6 +1,6 @@
 # Inktober 2026 · Le calendrier des ombres
 
-Calendrier : https://egalland.github.io/ — copie accessible sur `/inktober-2026/`.
+[Le calendrier des ombres](https://egalland.github.io/inktober-2026/) réunit les 31 jours.
 
 ## Ouverture et mises à jour
 
@@ -20,6 +20,8 @@ Les trois plans totalisent environ 1,2 Mo en WebP ; aucun service externe ni son
 
 ```sh
 node tests/check-calendar.mjs
+node tests/check-routes.mjs
+node tests/check-routes.mjs --live
 ```
 
 Les tests vérifient l’ouverture automatique aux limites de date parisiennes, le passage de minuit sans rechargement, l’absence de connexion et d’écritures, les liens et statistiques, le rechargement des projets et les mouvements du fond.
@@ -105,3 +107,7 @@ Les jours **11, 18, 20, 26, 27, 28, 29 et 31** sont réalisés et reliés à [la
 La version référencée est le commit `f619527c831a8baee48dfd9842d871b8367617c1` : sept sculptures originales détaillées, géométrie CC0 Sheen Chair adaptée pour la chaise, matières distinctes et observation isolée à 360°. Compilation et seize tests réussis ; silhouettes contrôlées hors GPU. Le rendu WebGL n’a pas pu être inspecté dans le navigateur de contrôle.
 
 Les durées restent inconnues pour ce projet partagé. Les huit cases n’ajoutent donc aucun temps ni coût aux totaux : une absence de mesure n’est pas zéro heure, et le même travail ne doit pas être compté huit fois.
+
+## Les 31 jours et leurs raccourcis
+
+[Fracture](https://egalland.github.io/fracture/) occupe le jour 25. Son registre reprend les estimations de la fiche et le commit de la troisième version publiée. Les jours 17, 24 et 25 sont servis par les dépôts GitHub Pages de chaque application. Le contrôle `--live` vérifie les pages déployées, y compris les raccourcis numérotés. La case du Reliquaire mène uniquement à la fiche publique du jeu sur place.
