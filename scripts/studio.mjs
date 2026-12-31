@@ -5,7 +5,7 @@ import { catalogue } from './selection.mjs';
 const text = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const base = '/portfolio-assets/studio/';
 const assets = `<link rel="stylesheet" href="${base}studio.css?v=1">
-<script type="module" src="${base}studio.mjs?v=1"></script>`;
+<script type="module" src="${base}studio.mjs?v=2"></script>`;
 const list = [
   ['rewind','Vidéoclub 3D', 'Choisis un film et retourne le boîtier pour découvrir le verso.',
     'Visiter le club', 'https://rewind-videoclub.emmanuel-galland117.chatgpt.site/?demo=1'],

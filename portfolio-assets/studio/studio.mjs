@@ -15,7 +15,8 @@ function style(name) {
   if (!styles.has(name)) styles.set(name,new Promise((resolve,reject) => {
     const link=document.createElement('link');
     link.rel='stylesheet';
-    link.href=new URL(name+'.css?v=1',import.meta.url);
+    const version=name==='rewind'?2:1;
+    link.href=new URL(name+'.css?v='+version,import.meta.url);
     link.onload=resolve;
     link.onerror=()=>reject(Error('Feuille de style indisponible'));
     document.head.append(link);
