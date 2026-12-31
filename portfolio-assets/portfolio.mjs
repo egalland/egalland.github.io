@@ -7,7 +7,7 @@ import {createPortfolioMenu} from './context-menu.mjs?v=atelier1';
 const root=document.documentElement,status=document.querySelector('#theme-status');
 let started=false,selected='curseurs',projectMenu=null;
 function readingPosition(){
- const elements=[...document.querySelectorAll('#home,.project,.lab-card,.related-piece,#inktober,#about,#contact')];
+ const elements=[...document.querySelectorAll('#home,#demos,.project,.lab-card,.related-piece,#inktober,#about,#contact')];
  const visible=elements.filter(el=>{
   const r=(el.querySelector('.inktober-layout')||el).getBoundingClientRect();
   // Garder la cible tant qu’elle reste visible quand le clavier mobile se replie.
@@ -15,7 +15,8 @@ function readingPosition(){
   return r.bottom>innerHeight*.3&&r.top<innerHeight*.7;
  });
  const el=visible.find(node=>node.id===location.hash.slice(1))||visible.sort((a,b)=>Math.abs(a.getBoundingClientRect().top-100)-Math.abs(b.getBoundingClientRect().top-100))[0];
- if(!el)return null;const r=el.getBoundingClientRect();return {el,ratio:(100-r.top)/Math.max(1,r.height)};
+ if(!el)return null;const r=el.getBoundingClientRect();const chapter=el.id==='demos'?el.querySelector('.st-view').dataset.projectAnchor:el.id;
+ return {el,chapter,ratio:(100-r.top)/Math.max(1,r.height)};
 }
 function setAppearance(theme){
  const position=started?readingPosition():null;
@@ -26,7 +27,7 @@ function setAppearance(theme){
 const manager=createThemeManager({
  apply:setAppearance,
  async load(name,options){
-  if(name==='curseurs')return import('./themes/cursors.mjs?v=atelier1');
+  if(name==='curseurs')return import('./themes/cursors.mjs?v=expo1');
   if(name==='points'){
    const module=await import('./themes/points.mjs?v=kinetic1');const forms=await module.prepare(options.count);
    return {start:settings=>module.start({...settings,forms})};
@@ -43,7 +44,7 @@ const manager=createThemeManager({
 });
 async function choose(theme,{save=true,replay=false}={}){
  if(['points','chrome','dossier'].includes(theme)){
-  const id=(started?readingPosition()?.el.id:null)||location.hash.slice(1)||'home';
+  const id=(started?readingPosition()?.chapter:null)||location.hash.slice(1)||'home';
   location.assign(themeUrl(theme,id));return;
  }
  selected=normalizeTheme(theme);
@@ -60,7 +61,7 @@ let readingWidth=innerWidth,lastReading=null;
 function syncSwitch() {
  if(innerWidth!==readingWidth)return;
  lastReading=readingPosition();
- updateLinks(lastReading?.el.id || location.hash.slice(1) || 'home');
+ updateLinks(lastReading?.chapter || location.hash.slice(1) || 'home');
 }
 // Conserver le projet à l'écran quand la grille change de nombre de colonnes.
 // L'ouverture du clavier virtuel ne modifie que la hauteur.
@@ -100,6 +101,7 @@ addEventListener('findproject',event=>{
  requestAnimationFrame(syncSwitch);
 });
 addEventListener('hashchange',syncSwitch);
+addEventListener('studiochange',syncSwitch);
 // Laisser le navigateur atteindre le fragment d’entrée sans défiler depuis le haut.
 addEventListener('pageshow',()=>requestAnimationFrame(()=>{
  root.dataset.scrollReady='';

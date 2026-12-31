@@ -1,6 +1,6 @@
 'use strict';
 import {scatteredPose,placementPose} from './choreography.mjs?v=scroll-physics1';
-import {buildingBlocks,blueprint,controls,Ink,ribbonGuide} from './construction-parts.mjs?v=atelier1';
+import {buildingBlocks,blueprint,controls,Ink,ribbonGuide} from './construction-parts.mjs?v=expo1';
 
 // Draw, write, then carry the built unit into place with momentum and occasional mishaps.
 // Original text nodes are restored after typing, so controls keep their own data.

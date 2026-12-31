@@ -3,7 +3,7 @@
 const targets = [
   '.editable', '.hero-art', '.hero-copy .eyebrow', '.hero-copy h1',
   '.hero-copy .actions > a', '.arcade-banner', '.section-heading h2',
-  '.work-subjects > a', '.project-links', '.project-copy > .source-action',
+  '.work-subjects > a', '.st-nav', '.st-board', '.project-links', '.project-copy > .source-action',
   '.related-works > h3', '.related-piece', '.open-arcade',
   '.inktober-copy > .source-action', '.section-marker', '.hero-bottom'
 ].join(',');
@@ -35,6 +35,12 @@ export function blueprint(el){
   }else if(el.matches('.arcade-banner')){
     category='GAMES';
     parts=el.querySelectorAll('.arcade-copy > *, .arcade-cast img, .arcade-enter');
+  }else if(el.matches('.st-nav')){
+    category='SÉLECTION';
+    parts=el.querySelectorAll('.st-label,.st-tabs a');
+  }else if(el.matches('.st-board')){
+    category='DÉMO';
+    parts=el.children;
   }else if(el.matches('.related-piece,.open-arcade')){
     category='PROJET';
     parts=el.querySelectorAll('.piece-art,.piece-text > *');

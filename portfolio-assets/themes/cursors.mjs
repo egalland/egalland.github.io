@@ -1,5 +1,5 @@
 import {createRobotLife,paintRobot} from './robot-life.mjs?v=ideas1';
-import {ScrollConstruction} from './construction.mjs?v=atelier1';
+import {ScrollConstruction} from './construction.mjs?v=expo1';
 import {startEditorPointer} from './editor-pointer.mjs?v=nav2';
 let completed=new WeakSet();
 export function start({reduced=false,resume=false,replay=false,accept=()=>true,readableOnEntry=()=>false,cursorCount=12,maxWorkers=cursorCount,resizeWindows=true,frameInterval=0,maxDpr=2,clipFrame=null,idleWhenEmpty=false}={}){

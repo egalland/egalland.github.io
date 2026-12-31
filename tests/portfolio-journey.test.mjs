@@ -19,7 +19,7 @@ for(const view of ['points','chrome']){
   const groups=[...menu.matchAll(/<a href="#([^"]+)"[^>]*? data-start="(\d+)">([^<]+)<\/a>/g)];
   assert.deepEqual(frames.map(m=>m[1]),pages);
   assert.equal(new Set(pages).size,pages.length);
-  assert.equal(pages.length,view==='points'?LAST_SCENE+1:38);
+  assert.equal(pages.length,view==='points'?LAST_SCENE+1:44);
   assert.deepEqual(groups.map(m=>m[1]),[pages[0],...PROJECT_GROUPS.map(g=>g.id),'contact']);
   for(const [i,[,id,number,part,title,label]] of frames.entries()){
    assert.equal(Number(number),i);

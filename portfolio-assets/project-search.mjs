@@ -1,11 +1,12 @@
-import catalogue from './selection-data.mjs?v=games1';
+import catalogue from './selection-data.mjs?v=expo1';
 
 const clean=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const index=catalogue.map(item=>{
  const titles=[item.title,item.short,item.id].map(clean);
  if(item.id==='kikalmo')titles.push('kickalmo');
  if(item.section==='jeux')titles.push('games');
- // La saisie « strate3d » doit aussi trouver « Strate 3D ».
+ // Le projet STI3D conserve son ancienne ancre et ses deux graphies.
+ if(item.id==='strate-3d')titles.push('sti 3d');
  titles.push(...titles.map(title=>title.replaceAll(' ','')));
  return {item,titles,all:clean([...titles,item.family,item.summary,...item.tags].join(' '))};
 });

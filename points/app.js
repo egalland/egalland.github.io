@@ -1,9 +1,9 @@
 import {connectJourney} from '/portfolio-assets/journey.mjs?v=steps1';
 import {motion} from '/portfolio-assets/motion.mjs?v=nav2';
 import {themeSwitch} from '/portfolio-assets/theme-switch.mjs?v=games1';
-import {magneticDestination,formationProgress,cursorForce,springStep,projectFor,LAST_SCENE} from './motion-core.mjs?v=steps1';
+import {magneticDestination,formationProgress,cursorForce,springStep,projectFor,LAST_SCENE} from './motion-core.mjs?v=expo1';
 import {resamplePoints,particlePosition} from './point-motion.mjs';
-import catalogue from '../portfolio-assets/selection-data.mjs?v=games1';
+import catalogue from '../portfolio-assets/selection-data.mjs?v=expo1';
 import imageAssets from './assets/images.mjs';
 const $ = (s) => document.querySelector(s);
 const updateLinks=themeSwitch();

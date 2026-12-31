@@ -77,6 +77,7 @@ output:empty{display:none}
 .billboard .bulle{height:97%;translate:-50%}
 .billboard[data-game=koban]{background:#4b251e}
 .billboard[data-game=koban] .scene{object-position:68% 47%;width:92%}
+.billboard[data-game=solvane] .scene{object-position:49% 46%}
 .billboard[data-game=plan-large] .scene{object-position:50% 48%}
 .billboard[data-game=kikalmo]{background:repeating-radial-gradient(circle at 72% 55%,transparent 0 9%,#ffe4f214 9.2% 9.6%,transparent 9.8% 15%),radial-gradient(ellipse at 72% 60%,#ffbca4,#853c73 42%,#1d1037 85%)}
 .billboard .puppet{left:72%;top:6%;height:101%;width:auto;translate:-50%;rotate:5deg}
@@ -192,6 +193,9 @@ h1 svg{color:#ffd86b;width:.89em;filter:drop-shadow(0 2px #d6664e) drop-shadow(0
 #koban .art::before{background:linear-gradient(0deg,#ffdfa5 0%,#ffebc4e6 12%,#ffebc4ab 22%,transparent 40%)}
 #koban .logo,#green-room .logo,#kikalmo .logo{bottom:6%;left:4%;width:92%}
 #koban .logo{filter:drop-shadow(0 2px 0 #ffedc9) drop-shadow(0 0 8px #fff4d8)}
+#solvane .scene{object-position:50% 45%}
+#solvane .poster{font-size:16cqw;color:#ffefb6;letter-spacing:-.05em;-webkit-text-stroke:.074em #332522}
+#solvane .art::before{background:linear-gradient(transparent 62%,#12251ee0)}
 #plan-large .scene{object-position:50% 45%}
 #plan-large .poster{font-size:20cqw;line-height:.83;color:#fff8ce}
 #plan-large .poster span{font-size:1.08em;color:#ffdd65}
@@ -450,3 +454,7 @@ kbd:last-of-type{margin-right:10px}
 @media(pointer:coarse){.keys{display:none}}
 html[data-motion=paused] *,html[data-motion=paused] *::before,html[data-motion=paused] *::after{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.brand img{transform:none!important}}
+/* Les 17 cartouches tiennent sur deux rangées sur grand écran. */
+@media (min-width:1301px) and (min-height:501px){
+ .games:has(#reliquaire:not([hidden])){grid-template-columns:repeat(9,minmax(0,1fr));column-gap:clamp(12px,1.35vw,25px)}
+}

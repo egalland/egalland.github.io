@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-build-boot lang="fr" data-theme="curseurs"><head><meta charset="utf-8"><script src="/portfolio-assets/theme-route.js?v=games1" data-view="curseurs"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09090b"><title>Emmanuel Galland — Portfolio</title><meta name="description" content="{{metaDescription}}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='12' fill='%2309090b'/%3E%3Ctext x='25' y='32' text-anchor='middle' font-size='21' font-family='Arial' font-weight='bold' fill='%2389b4fa'%3EEG%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="/portfolio-assets/style.css?v=nav2"><link rel="stylesheet" href="/portfolio-assets/portfolio.css?v=nav2"><link rel="stylesheet" href="/portfolio-assets/themes.css?v=atelier1"><link rel="modulepreload" href="/portfolio-assets/themes/cursors.mjs?v=atelier1">
+<html data-build-boot lang="fr" data-theme="curseurs"><head><meta charset="utf-8"><script src="/portfolio-assets/theme-route.js?v=games1" data-view="curseurs"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09090b"><title>Emmanuel Galland — Portfolio</title><meta name="description" content="{{metaDescription}}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='12' fill='%2309090b'/%3E%3Ctext x='25' y='32' text-anchor='middle' font-size='21' font-family='Arial' font-weight='bold' fill='%2389b4fa'%3EEG%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="/portfolio-assets/style.css?v=nav2"><link rel="stylesheet" href="/portfolio-assets/portfolio.css?v=nav2"><link rel="stylesheet" href="/portfolio-assets/themes.css?v=atelier1"><link rel="modulepreload" href="/portfolio-assets/themes/cursors.mjs?v=expo1">
 <script>
   // Le contenu reste visible si le réseau tarde, si les scripts sont désactivés ou en pause.
   setTimeout(()=>delete document.documentElement.dataset.buildBoot,2200);
@@ -8,10 +8,11 @@
   }catch{}
 </script>
 <script type="module">
-  if(!document.documentElement.dataset.routing)import("/portfolio-assets/portfolio.mjs?v=atelier1")
+  if(!document.documentElement.dataset.routing)import("/portfolio-assets/portfolio.mjs?v=expo1")
     .catch(error=>{delete document.documentElement.dataset.buildBoot;console.error(error);});
 </script>
-<noscript><style>html[data-build-boot] main{opacity:1}</style></noscript><link rel="stylesheet" href="/portfolio-assets/theme-switch.css?v=games1"><link rel="stylesheet" href="/portfolio-assets/selection.css?v=games1">
+<noscript><style>html[data-build-boot] main{opacity:1}</style></noscript><link rel="stylesheet" href="/portfolio-assets/theme-switch.css?v=games1"><link rel="stylesheet" href="/portfolio-assets/selection.css?v=expo1">
+{{studioAssetsHtml}}
 </head>
 <body><a class="skip" href="#main">Aller au contenu</a><div class="progress" aria-hidden="true"></div>
 <header class="portfolio-bar nav">{{brandHtml}}{{themeSwitchHtml}}{{barActionsHtml}}</header>
@@ -83,6 +84,7 @@
 </a></section>
 <section class="section work" id="work"><div class="section-heading"><h2>{{projectsHeading.titleHtml}}</h2></div>
 {{subjectsHtml}}
+{{studioHtml}}
 <article class="project" id="kikalmo"><div class="project-copy"><div class="project-meta editable"><span>{{projects.0.category}}</span><span class="live">{{projects.0.status}}</span></div><h3 class="editable">{{projects.0.title}}</h3><p class="editable">{{projects.0.description}}</p><div class="tags editable"><span>{{projects.0.tags.0}}</span><span>{{projects.0.tags.1}}</span><span>{{projects.0.tags.2}}</span></div><div class="project-links"><a class="button primary play-kikalmo" href="{{projects.0.links.0.href}}" target="_blank" rel="noopener noreferrer">{{projects.0.links.0.label}}</a><a class="source-action" href="{{highlights.kikalmo.source}}" target="_blank" rel="noopener noreferrer">Code source</a></div></div>
 <div class="project-window kikalmo-window editable"><div class="window-chrome"><span><i></i><i></i><i></i></span><span>KIKALMO / MINI-DÉMO</span><span>↗</span></div><div class="word-demo"><span class="tiny-label">RETROUVE LE MOT</span><div class="word-letters" id="word-letters" aria-label="Consonnes à compléter">C N M</div><p id="word-clue">Indice : sur grand écran.</p><form id="word-form"><label class="sr-only" for="word-answer">Quel mot se cache derrière ces consonnes ?</label><input id="word-answer" placeholder="Ta réponse…" autocomplete="off" spellcheck="false" maxlength="40"><button type="submit" aria-label="Vérifier la réponse">↵</button></form><p class="word-feedback" id="word-feedback" role="status" aria-live="polite"></p><button class="demo-next" id="word-next" hidden>Mot suivant →</button></div></div></article>
 {{relatedHtml.kikalmo}}

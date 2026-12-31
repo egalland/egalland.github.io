@@ -104,6 +104,19 @@ html[data-theme=curseurs] .open-arcade .piece-text strong{font-family:Redline,Ar
  html:not([data-motion=paused]) .piece-art img{transition:transform .36s cubic-bezier(.16,.71,.3,1)}
  html:not([data-motion=paused]) :is(.related-piece:has(a),.open-arcade):is(:hover,:focus-within) .piece-art img{transform:scale(1.055)}
 }
+/* Les premières cartes des familles impaires ouvrent la grille. */
+@container(min-width:821px){
+ .piece-grid.cols-5{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .piece-grid.cols-5>*{grid-column:span 2}
+ .piece-grid.cols-5>:nth-child(-n+2){grid-column:span 3}
+ .piece-grid.cols-7{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .piece-grid.cols-7>*{grid-column:span 3}
+ .piece-grid.cols-7>:nth-child(-n+3){grid-column:span 4}
+}
+@container(min-width:546px) and (max-width:820px){
+ .piece-grid:is(.cols-5,.cols-7){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .piece-grid:is(.cols-5,.cols-7)>:first-child{grid-column:1/-1}
+}
 @container(max-width:990px){.piece-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:820px){.piece-grid.cols-6{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:690px){.piece-grid.cols-3{grid-template-columns:1fr}}
@@ -112,6 +125,7 @@ html[data-theme=curseurs] .open-arcade .piece-text strong{font-family:Redline,Ar
 @media(max-height:500px){
  @container(min-width:420px){
   .piece-grid[class]{grid-template-columns:1fr;gap:26px}
+  .piece-grid[class]>*:nth-child(n){grid-column:auto}
   .related-piece,.open-arcade{--art-width:clamp(150px,33cqw,252px);display:grid;grid-template-columns:var(--art-width) 1fr;align-items:center;gap:18px}
   .piece-art{width:100%;margin:0}
   .piece-text h4,.open-arcade .piece-text strong{font-size:21px;margin-bottom:6px}

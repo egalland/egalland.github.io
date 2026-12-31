@@ -1,0 +1,17 @@
+[data-scene-name=fracture] .st-stage{container-type:size;background:#efd6ba;color:#462c21}
+.fr-paper{position:absolute;inset:0;background:radial-gradient(ellipse at 47% 20%,#fff5de 12%,#f0d7b8 72%,#daa77b);overflow:hidden}
+.fr-paper:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,#74351812 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,#fff8eb4d 0 2px,transparent 2px 6px)}
+.fr-paper:after{content:'';position:absolute;inset:2.3cqw;border:2px dashed #b470495e;border-radius:12px}
+.fr-image{position:absolute;left:2%;top:1.9%;width:96%;height:calc(94% - clamp(56px,10.5cqw,82px));filter:saturate(1.05)}
+.fr-tools{position:absolute;bottom:5%;left:5%;right:5%;display:flex;justify-content:center;align-items:center;gap:2.3cqw;padding:8px 14px;padding-left:4cqw;background:#fff7e6;border-radius:15px;box-shadow:0 3px 4px #62240014,0 8px 20px #62240017}
+.fr-tools label{min-width:0;flex:1;display:grid;grid-template-rows:auto 1fr;align-items:center;height:clamp(44px,7cqw,60px)}
+.fr-tools label span{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.4cqw,19px);font-weight:750;line-height:1.03}
+.fr-tools output{font-variant-numeric:tabular-nums;color:#9e4a22}
+.fr-tools input[type=range]{width:100%;margin:0;display:block;padding:0;min-width:0;appearance:none;background:linear-gradient(to right,#cf632e var(--pos),#e2cbaf var(--pos)) center/100% 5px no-repeat;height:100%;cursor:ew-resize;accent-color:#ba5527;touch-action:pan-y}
+.fr-tools input::-webkit-slider-thumb{appearance:none;display:block;background:#ffb376;border:3px solid #883712;border-radius:100%;width:19px;height:19px}
+.fr-tools input::-moz-range-thumb{background:#ffb376;border:3px solid #883712;border-radius:100%;width:16px;height:16px}
+.fr-tools .fr-fit{background:#85391d;color:#fff4db;font-weight:700;width:5.7em;padding-inline:.3em;border-radius:11px}
+.fr-tools .fr-mix{color:#8f3916;background:#f6e2ca}
+.fr-tools .fr-fit:hover{background:#6a2b17}
+.fr-tools .fr-mix:hover{background:#f6ceb0}
+@container(max-width:420px){.fr-tools{left:4%;right:4%;gap:8px;padding:8px 10px 8px 15px}.fr-tools .fr-fit{width:5.1em}.fr-tools label span{font-size:13px}.fr-paper:after{border-width:1px}}

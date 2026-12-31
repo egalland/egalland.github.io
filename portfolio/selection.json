@@ -78,6 +78,19 @@
         "cover": "/portfolio-assets/selection/spectra.webp",
         "href": "https://spectra.emmanuel-galland117.chatgpt.site/",
         "action": "Jouer"
+      },
+      {
+        "id": "solvane",
+        "title": "Solvane",
+        "summary": "Choisir un héros et combattre au tour par tour sur une grille isométrique, seul face aux créatures ou à deux sur le même écran.",
+        "tags": [
+          "Dev"
+        ],
+        "icon": "swords",
+        "cover": "/portfolio-assets/selection/solvane.webp",
+        "href": "/games/solvane/",
+        "action": "Jouer",
+        "source": "https://github.com/egalland/solvane"
       }
     ]
   },
@@ -201,14 +214,16 @@
     "projects": [
       {
         "id": "strate-3d",
-        "title": "Strate 3D",
-        "summary": "Préparer les modèles, suivre les bobines et tenir le journal des impressions grâce à un relais sur PC.",
+        "title": "STI3D",
+        "summary": "Préparer une impression 3D, choisir un filament et suivre ce qu’il reste sur chaque bobine au fil des fabrications.",
         "tags": [
           "Dev",
           "3D"
         ],
         "cover": "/portfolio-assets/selection/strate-3d.webp",
-        "source": "https://github.com/egalland/strate-3d"
+        "source": "https://github.com/egalland/sti3d",
+        "href": "/projets/sti3d/",
+        "action": "Simuler une impression"
       },
       {
         "id": "renovation",
@@ -249,6 +264,20 @@
         "action": "Configurer",
         "source": "https://github.com/egalland/elec",
         "cover": "/portfolio-assets/selection/tableau.webp"
+      },
+      {
+        "id": "mue",
+        "title": "MUE",
+        "summary": "Une même tête de robot sur cinq bases. Faire pivoter la maquette, changer de châssis et séparer les modules en vue éclatée.",
+        "tags": [
+          "Dev",
+          "3D"
+        ],
+        "icon": "robot",
+        "cover": "/portfolio-assets/selection/mue.webp",
+        "href": "/projets/mue/",
+        "action": "Manipuler en 3D",
+        "source": "https://github.com/egalland/mue-robot"
       }
     ]
   },
@@ -301,6 +330,19 @@
         "icon": "code",
         "restricted": true,
         "cover": "/portfolio-assets/selection/bilans.webp"
+      },
+      {
+        "id": "vigie",
+        "title": "Vigie",
+        "summary": "Suivre une offre d’emploi depuis sa publication, retrouver ce qui a changé et garder les annonces qui comptent.",
+        "tags": [
+          "Dev"
+        ],
+        "icon": "radar",
+        "cover": "/portfolio-assets/selection/vigie.webp",
+        "href": "/projets/vigie/",
+        "action": "Essayer le suivi",
+        "source": "https://github.com/egalland/vigie-emplois"
       }
     ]
   },
@@ -332,6 +374,20 @@
         "cover": "/portfolio-assets/selection/double-programme.webp",
         "href": "https://double-programme.emmanuel-galland117.chatgpt.site",
         "action": "Comparer"
+      },
+      {
+        "id": "rewind",
+        "title": "REWIND",
+        "summary": "Transformer une collection Letterboxd en vidéoclub 3D. Parcourir les rayons, sortir un Blu-ray et retourner son boîtier.",
+        "tags": [
+          "Dev",
+          "3D"
+        ],
+        "icon": "rewind",
+        "cover": "/portfolio-assets/selection/rewind.webp",
+        "href": "/projets/rewind/",
+        "action": "Explorer le rayon",
+        "source": "https://github.com/egalland/rewind-videoclub"
       }
     ]
   },
@@ -430,6 +486,33 @@
         "icon": "window",
         "source": "https://github.com/egalland/egalland.github.io",
         "cover": "/portfolio-assets/selection/portfolio.webp"
+      },
+      {
+        "id": "fracture",
+        "title": "Fracture",
+        "summary": "Découper une image en éclats, les détacher en relief et recomposer la scène. Un atelier pour jouer avec ses propres photos.",
+        "tags": [
+          "Dev",
+          "3D"
+        ],
+        "icon": "shards",
+        "cover": "/portfolio-assets/selection/fracture.webp",
+        "href": "/projets/fracture/",
+        "action": "Essayer la découpe",
+        "source": "https://github.com/egalland/fracture"
+      },
+      {
+        "id": "folio",
+        "title": "Folio",
+        "summary": "Comparer les projets d’un inventaire, choisir ceux à montrer et préparer une sélection pour son portfolio.",
+        "tags": [
+          "Dev"
+        ],
+        "icon": "folio",
+        "cover": "/portfolio-assets/selection/folio.webp",
+        "href": "/projets/folio/",
+        "action": "Faire une sélection",
+        "source": "https://github.com/egalland/folio-inventaire"
       }
     ]
   }

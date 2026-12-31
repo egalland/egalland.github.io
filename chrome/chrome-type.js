@@ -1,5 +1,5 @@
-import {advances} from './lettering/metrics.js?v=games1';
-import {cast,drawCast} from './sculpture.js?v=games1';
+import {advances} from './lettering/metrics.js?v=expo1';
+import {cast,drawCast} from './sculpture.js?v=expo1';
 const forms=new Map(),models=new WeakMap(),pointers=new WeakMap(),reveals=new WeakMap();
 function wordModel(url){
  if(!forms.has(url)){
@@ -51,7 +51,7 @@ export function setChromeType(heading,id,title,period=true){
  (title+'.').split(/\s+/).forEach((word,i)=>{
   if(i)heading.append(' ');
   const el=document.createElement('span');el.className='metal-word';el.style.width=advances[id][i]+'em';el.setAttribute('aria-hidden','true');
-  const url='/chrome/lettering/'+id+'-'+i+'.webp';el.dataset.face=url;
+  const url='/chrome/lettering/'+id+'-'+i+'.webp'+(id==='strate-3d'?'?v=sti3d':'');el.dataset.face=url;
   const img=new Image();img.alt='';img.src=url;const c=document.createElement('canvas');
   const fallback=document.createElement('span');fallback.className='word-fallback';fallback.textContent=word;img.onload=()=>fallback.hidden=true;
   el.append(fallback,img,c);heading.append(el);observer.observe(el);

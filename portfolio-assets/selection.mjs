@@ -1,4 +1,4 @@
-import {searchProjects} from './project-search.mjs?v=games1';
+import {searchProjects} from './project-search.mjs?v=expo1';
 
 // La recherche reste dans Parcours. Les résultats suivent le thème actif.
 const finder=document.querySelector('#finder');

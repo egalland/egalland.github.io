@@ -3,15 +3,15 @@ export const mix=(a,b,t)=>a+(b-a)*t;
 export const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 // Each group owns consecutive tableaux between the opening and closing scenes.
 export const PROJECT_GROUPS = [
- {id:'kikalmo',label:'Jeux',count:8},
+ {id:'kikalmo',label:'Jeux',count:9},
  {id:'market-plus',label:'Tarifs',count:6},
  {id:'fusion',label:'Automatisation',count:4},
- {id:'maison',label:'Maison & 3D',count:4},
- {id:'bodyos',label:'Données',count:5},
- {id:'pills',label:'Cinéma',count:3},
+ {id:'maison',label:'Maison & 3D',count:5},
+ {id:'bodyos',label:'Données',count:6},
+ {id:'pills',label:'Cinéma',count:4},
  {id:'livre',label:'Atelier',count:2},
  {id:'atlas',label:'Cartes',count:3},
- {id:'inktober',label:'Création',count:4},
+ {id:'inktober',label:'Création',count:6},
  {id:'about',label:'Savoir-faire',count:1}
 ];
 export const PROJECT_STARTS = [];

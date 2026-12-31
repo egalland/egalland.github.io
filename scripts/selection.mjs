@@ -3,6 +3,12 @@ import fs from 'node:fs';
 const families=JSON.parse(fs.readFileSync(new URL('../portfolio/selection.json',import.meta.url),'utf8'));
 const esc=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const paths={
+ swords:'M4 3l3 1 12 12-3 3L4 7zM14 20l6-6m-2 4 3 3M14 8l4-4 3-1-1 4-4 4M9 14l-4 4m-2 3 3-3m-2-4 6 6',
+ robot:'M6 4h12l3 5v6l-4 4H7l-4-4V9ZM3 10h18M8 14h1m6 0h1M9 22h6M9 7h6',
+ radar:'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 9-9m-8 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+ rewind:'M2 12l9-7v14zM12 12l9-7v14z',
+ shards:'M3 4l9-2-4 10zM15 3l6 4-9 5zM4 9l5 8-6 4zM21 11l-10 5 5 6z',
+ folio:'M4 7h16v13H4zM7 4h10M4 11h16m-8 0v9',
  gem:'M8 3h8l6 7-10 11L2 10zM2 10h20M12 21 8 10l4-7 4 7-4 11',
  bomb:'M14 6 18 2l4 4-4 4M16 8a8 8 0 1 1-4-2M6 14a4 4 0 0 1 4-4M2 3l2 2M8 2v1M2 9h1',
  coin:"M12 2a10 10 0 1 1-10 10A10 10 0 0 1 12 2zM12 6l5 6-5 6-5-6z",
@@ -72,7 +78,7 @@ export const selectionHtml=`<dialog class="project-finder" id="finder" aria-labe
  <p role="status" class="find-status"></p>
  <div class="find-results"></div>
 </dialog>
-<script type="module" src="/portfolio-assets/selection.mjs?v=games1"></script>`;
+<script type="module" src="/portfolio-assets/selection.mjs?v=expo1"></script>`;
 
 export const searchButton=`<button type="button" class="find-open" aria-label="Rechercher" title="Rechercher (Ctrl + K)" aria-haspopup="dialog" aria-controls="finder" aria-keyshortcuts="Control+k Meta+k">${icon('search')}<span>Rechercher</span></button>`;
 

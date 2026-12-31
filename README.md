@@ -2,41 +2,65 @@
 
 Le [portfolio d’Emmanuel](https://egalland.github.io/) s’ouvre sur Curseur. Le sélecteur donne aussi accès à Points, [Chrome](https://egalland.github.io/?theme=chrome) et [Tour](https://egalland.github.io/?theme=dossier), le CV interactif présenté dans sept décors d’étage. Les sept boutons d’étage restent visibles, y compris pendant la lecture d’une fiche. Le rez-de-chaussée réunit le profil, l’accès aux projets et l’impression du CV. Les quatre vues partagent la sélection de projets et les liens. Le [calendrier Inktober 2026](https://egalland.github.io/inktober-2026/) donne accès aux applications, statistiques et dépôts sources.
 
-## Les 32 projets dans les quatre parcours
+## Les 38 projets dans les quatre parcours
 
 [Voir les réalisations](https://egalland.github.io/#work). Curseur réunit les projets voisins dans la page. Points les fait défiler sous forme de tableaux. Chrome leur donne à chacun un maillon. Dans Tour, les projets associés apparaissent à la suite de la réalisation principale, au même étage.
 
 Les quatre vues ont la même barre de navigation. **eg.** ramène à l’accueil, **Parcours** ouvre le sommaire de la vue et **[Games](https://egalland.github.io/games/)** donne accès à la salle d’arcade. La pause reste active en changeant de vue et au prochain chargement. Le réglage de réduction des animations du système reste prioritaire.
 
-Ouvre **Parcours → Rechercher** ou utilise **Ctrl + K**, **⌘ + K** ou **/**. Saisis un nom ou un sujet, avec ou sans accents. La recherche reconnaît « strate3d », « 3D », « Games » et « Kickalmo ». Les résultats apparaissent dès la saisie. Les flèches haut et bas déplacent le focus, Entrée ouvre le projet et Échap ferme la recherche. Les liens directs, comme [Strate 3D](https://egalland.github.io/#strate-3d), permettent de changer de thème en gardant le projet courant. Les anciennes adresses par famille restent utilisables.
+Ouvre **Parcours → Rechercher** ou utilise **Ctrl + K**, **⌘ + K** ou **/**. Saisis un nom ou un sujet, avec ou sans accents. La recherche reconnaît « STI3D », « strate3d », « 3D », « Games » et « Kickalmo ». Les résultats apparaissent dès la saisie. Les flèches haut et bas déplacent le focus, Entrée ouvre le projet et Échap ferme la recherche. Les liens directs, comme [STI3D](https://egalland.github.io/#strate-3d), permettent de changer de thème en gardant le projet courant. Les anciennes adresses par famille restent utilisables.
 
 Les huit familles réunissent les [jeux](https://egalland.github.io/#kikalmo), les [outils tarifaires](https://egalland.github.io/#market-plus), les [automatisations](https://egalland.github.io/#fusion), la [maison et l’impression 3D](https://egalland.github.io/#strate-3d), les [données et simulations](https://egalland.github.io/#bodyos), le [cinéma et la vidéo](https://egalland.github.io/#la-commune), les [cartes et l’exploration](https://egalland.github.io/#atlas) et la [création](https://egalland.github.io/#inktober).
 
-`portfolio/selection.json` rassemble les textes, les liens publics et les illustrations des 32 projets. Les outils internes sont présentés par leur usage, avec des illustrations originales sans données métier. Les démos et les dépôts accessibles sont indiqués séparément.
+`portfolio/selection.json` rassemble les textes, les liens publics et les illustrations des 38 projets. Les outils internes sont présentés par leur usage, avec des illustrations originales sans données métier. Les démos et les dépôts accessibles sont indiqués séparément.
+
+## À l’affiche
+
+[Manipuler les démonstrations](https://egalland.github.io/#demos) directement dans Curseur, ou ouvrir une présentation depuis la fiche du projet dans l’un des quatre parcours. Sur l’accueil, les six onglets réagissent aussi aux flèches du clavier.
+
+| Présentation | Interaction | Projet public |
+| --- | --- | --- |
+| [REWIND](https://egalland.github.io/projets/rewind/) | Faire défiler les boîtiers et retourner un film. Le lien du club ouvre la collection de démonstration. | [Vidéoclub](https://github.com/egalland/rewind-videoclub/tree/66e5e26db69aae2f1abad921a7fcd71a39713dd5) |
+| [MUE](https://egalland.github.io/projets/mue/) | Tourner la maquette, essayer cinq châssis et séparer les modules. Les rendus des structures prennent le relais sans WebGL. | [Géométrie de MUE](https://github.com/egalland/mue-robot/tree/12f05d4b07d6ed88746ff2b4f1d6bba43323c343) |
+| [Fracture](https://egalland.github.io/projets/fracture/) | Espacer puis réunir les trente fragments du bouquet. [Le jour 25](https://egalland.github.io/25/) ouvre directement l’atelier complet. | [Atelier](https://github.com/egalland/fracture) |
+| [Folio](https://egalland.github.io/projets/folio/) | Choisir les projets à montrer. Les signets se retrouvent dans la [démo à huit projets fictifs](https://egalland.github.io/projets/folio/collection/) sur le même navigateur. | [Inventaire de démonstration](https://github.com/egalland/folio-inventaire/tree/9898f2f44ec0c0b8fd9799409b878b91d7b7b31a) |
+| [Vigie](https://egalland.github.io/projets/vigie/) | Suivre les changements de trois offres fictives et gérer des favoris le temps de la visite. | [Vigie](https://github.com/egalland/vigie-emplois) |
+| [STI3D](https://egalland.github.io/projets/sti3d/) | Simuler l’impression d’un vase, changer de filament et voir évoluer un stock fictif. L’ancre historique `#strate-3d` reste disponible. | [STI3D](https://github.com/egalland/sti3d) |
+
+Les fiches utilisent les illustrations et les modèles des versions publiques. Les interactions s’exécutent dans le navigateur. Les démos de Vigie et de STI3D sont des illustrations du fonctionnement de ces outils. Elles ne contactent ni site d’emploi ni imprimante. La maquette de MUE illustre un concept de robot.
+
+`scripts/studio.mjs` produit les six pages et les contenus de l’accueil à partir de la sélection. Les scènes et leurs ressources se trouvent dans `portfolio-assets/studio/`. La version de Three.js embarquée avec MUE est accompagnée de sa licence MIT. La démo autonome de Folio comprend les licences de DM Sans et de Lucide.
 
 ## Games
 
-[Choisis ton jeu](https://egalland.github.io/games/) parmi les 15 jeux en ligne. Utilise les filtres **Solo** ou **À plusieurs**. Le survol d’une cartouche ou la navigation avec les flèches actualise l’illustration, le nombre de joueurs et le résumé. Un clic ou la touche Entrée lance le jeu. Sur écran tactile, touche une cartouche pour la sélectionner, puis **Jouer** ou la même cartouche pour l’ouvrir. Le bouton **Partager** permet de copier ou d’envoyer l’adresse de la salle.
+[Choisis ton jeu](https://egalland.github.io/games/) parmi les 16 jeux jouables dans le navigateur. Utilise les filtres **Solo** ou **À plusieurs**. Le survol d’une cartouche ou la navigation avec les flèches actualise l’illustration, le nombre de joueurs et le résumé. Un clic ou la touche Entrée lance le jeu. Sur écran tactile, touche une cartouche pour la sélectionner, puis **Jouer** ou la même cartouche pour l’ouvrir. Le bouton **Partager** permet de copier ou d’envoyer l’adresse de la salle.
 
 La [fiche Kikalmo](https://egalland.github.io/#kikalmo) propose une mini-démo. Son bouton et l’affiche de Games ouvrent directement [kikalmo.fr](https://kikalmo.fr/). [CinéBoom](https://egalland.github.io/#cineboom), [Spectra](https://egalland.github.io/#spectra) et [Dames de porcelaine](https://egalland.github.io/games/#dames-de-porcelaine) renvoient eux aussi vers leurs sites respectifs.
 
-La salle inclut également les jeux du [calendrier Inktober](https://egalland.github.io/inktober-2026/), dont [Labyrinthe mouvant](https://egalland.github.io/labyrinthe-mouvant/) et [Engin · Dispano Tycoon](https://egalland.github.io/engin-dispano/), ce dernier publié depuis son propre dépôt. Une seizième affiche présente [Le Reliquaire](https://egalland.github.io/#reliquaire), une enquête sur place réservée aux équipes invitées.
+La salle inclut également les jeux du [calendrier Inktober](https://egalland.github.io/inktober-2026/), dont [Labyrinthe mouvant](https://egalland.github.io/labyrinthe-mouvant/) et [Engin · Dispano Tycoon](https://egalland.github.io/engin-dispano/), ce dernier publié depuis son propre dépôt. Une dix-septième affiche présente [Le Reliquaire](https://egalland.github.io/#reliquaire), une enquête sur place réservée aux équipes invitées.
 
 ### Mise à jour du catalogue
 
 Les modes de jeu, les descriptions des affiches et les jeux supplémentaires sont dans `portfolio/games.json`. Pour les jeux communs aux deux pages, `scripts/arcade.mjs` reprend le titre et l’adresse du portfolio. Les visuels se trouvent dans `portfolio-assets/selection/` et les dossiers des jeux.
 
-Après une modification, exécuter `node scripts/build-portfolio.mjs` pour reconstruire les quatre parcours et Games. Si les titres de Chrome ont changé, relancer `python scripts/render-chrome-titles.py`. Vérifier ensuite les pages avec `node --test tests/*.test.mjs`.
+Après une modification, exécuter `node scripts/build-portfolio.mjs` pour reconstruire les quatre parcours, les six démos et Games. Si les titres de Chrome ont changé, relancer `python scripts/render-chrome-titles.py`. Vérifier ensuite les pages avec `node --test tests/*.test.mjs`.
 
 ### Jeux hébergés dans le dossier games
 
 | Jeu | Joueurs | Source et historique |
 | --- | --- | --- |
 | [Green Room](https://egalland.github.io/games/greenroom/) | 1 à 8 | [egalland/green-room](https://github.com/egalland/green-room) |
+| [Solvane](https://egalland.github.io/games/solvane/) | 1 ou 2 sur le même écran | [egalland/solvane](https://github.com/egalland/solvane) |
 | [Kōban](https://egalland.github.io/games/koban/) | 1 à 6 | [egalland/koban](https://github.com/egalland/koban) |
 | [Plan Large](https://egalland.github.io/games/plan-large/) | Solo | [egalland/plan-large](https://github.com/egalland/plan-large) |
 
-GitHub Pages héberge les interfaces statiques et les illustrations de ces trois jeux. Chacun utilise sa propre API ChatGPT Sites et sa base existante. Les dossiers publiés ne contiennent ni données de joueurs ni secrets. Conserve les trois répertoires lors d’une mise à jour, la page de sélection réutilise leurs images et polices.
+GitHub Pages héberge les interfaces statiques et les illustrations des quatre jeux. Green Room, Kōban et Plan Large utilisent chacun leur API ChatGPT Sites et leur base existante. Les dossiers publiés ne contiennent ni données de joueurs ni secrets. Conserver les répertoires lors d’une mise à jour, la page de sélection réutilise leurs images et polices.
+
+### Solvane
+
+[Entre dans la Clairière d’Ambre](https://egalland.github.io/games/solvane/). Choisis un héros, puis touche une créature pour jouer en solo ou sélectionne **Duel local** pour jouer à deux sur le même écran. Les préférences et la progression restent dans le navigateur. Le jeu n’ouvre ni salon ni connexion à un serveur de partie.
+
+Pour reconstruire cette édition, utiliser un clone du dépôt public [egalland/solvane](https://github.com/egalland/solvane/tree/7e03f9a1caf08ef12b07bb077b1f58065d3dcaa6) contenant la révision `7e03f9a`. Préparer dans un dossier de travail séparé les versions `esbuild@0.28.0`, `react@19.2.6`, `react-dom@19.2.6`, `scheduler@0.27.0` et `lucide-react@1.31.0`. Lancer depuis ce dépôt `node scripts/build-solvane.mjs <clone-de-solvane> <dossier-node_modules>`. Le script lit les fichiers de cette révision, associe `portfolio/solvane.tsx` aux composants de jeu et copie les graphismes et licences dans `games/solvane/`. Le clone source reste intact.
 
 ### Kōban
 
@@ -62,7 +86,7 @@ Le dossier `games/greenroom/` contient le client compilé depuis [egalland/green
 - `portfolio-assets/themes/construction.mjs` et `construction-parts.mjs` pilotent le tracé des cadres et du ruban, la frappe et le déplacement des éléments.
 - `portfolio-assets/themes/choreography.mjs` : placement et durée tirés au hasard, inclinaison issue du mouvement, contournements ponctuels et deux incidents au maximum (chute et retournement 3D).
 - `portfolio-assets/portfolio.mjs` : ouverture de Curseur par défaut et passage vers les autres vues au projet en cours.
-- `points/index.html`, `points/app.js`, `points/style.css` : scène fixe et 42 tableaux, dont les 17 tableaux d’origine, avec morphing 3D des points au défilement et au clavier.
+- `points/index.html`, `points/app.js`, `points/style.css` : scène fixe et 48 tableaux, dont les 17 tableaux d’origine, avec morphing 3D des points au défilement et au clavier.
 - `points/assets/` : ressources et polices originales conservées sans altération.
 - `portfolio/content.json` : source commune des projets et liens. `portfolio/cv.json` contient le parcours, les compétences et la formation affichés dans Tour. `scripts/build-portfolio.mjs` génère les quatre vues depuis leurs gabarits.
 - `inktober-2026/` : calendrier, registre des projets, statistiques et leurs sources ; `/inktober/` reste aussi une adresse d’accès.
@@ -155,13 +179,13 @@ Le sélecteur conserve le projet consulté. Le paramètre `?theme=points` ouvre 
 
 Dans **Parcours**, « Rejouer la construction » ramène à l’accueil et relance les gestes. Les liens et les mini-démos restent utilisables pendant le montage. La pause et le réglage de réduction des animations du système affichent immédiatement le contenu. Un lien direct vers un projet ouvre sa fiche déjà assemblée.
 
-**Points** propose 42 tableaux. La molette, le balayage et les flèches changent de tableau. La constellation permet de rejoindre une rubrique.
+**Points** propose 48 tableaux. La molette, le balayage et les flèches changent de tableau. La constellation permet de rejoindre une rubrique.
 
-**Chrome** présente 38 chapitres. On peut les parcourir au clavier, faire défiler la chaîne, déplacer le curseur de la réglette ou choisir un maillon du sommaire.
+**Chrome** présente 44 chapitres. On peut les parcourir au clavier, faire défiler la chaîne, déplacer le curseur de la réglette ou choisir un maillon du sommaire.
 
 Dans **Points** et **Chrome**, la barre du bas affiche chaque étape, sa rubrique et sa position. La molette fait défiler les miniatures. Le bouton **Sommaire** ouvre la liste complète. Les flèches du clavier permettent de s’y déplacer.
 
-**Tour** garde les étages à droite sur ordinateur et en bas sur mobile. Les chevrons, les flèches horizontales et le glissement explorent le panorama. Les objets numérotés et les raccourcis sous le décor ouvrent les mêmes fiches. Le plan de la tour rassemble les 32 projets de la sélection, ainsi que Pills, Atelier du livre et Redim.
+**Tour** garde les étages à droite sur ordinateur et en bas sur mobile. Les chevrons, les flèches horizontales et le glissement explorent le panorama. Les objets numérotés et les raccourcis sous le décor ouvrent les mêmes fiches. Le plan de la tour rassemble les 38 projets de la sélection, ainsi que Pills, Atelier du livre et Redim.
 
 La touche Échap ferme les menus. Le clic droit sur le fond ouvre le menu de la vue dans Curseur, Points et Chrome.
 
@@ -175,4 +199,4 @@ Les contrôles couvrent le contenu partagé, les routes, les trajectoires des cu
 
 L’accueil présente quatre domaines de pratique. La rubrique Savoir-faire relie chaque geste à un projet. Pills, plateforme de critique culturelle, figure dans les quatre vues avec [son dépôt public](https://github.com/egalland/Pills).
 
-L’Atelier présente Atelier du livre, Redim et Atlas, puis les projets de cartographie associés. Four en route et Biscuit du jour sont retirés de la sélection, sans suppression de leurs sous-sites. Inktober dispose d’une section dédiée et de sa propre entrée dans les navigations Curseurs et Points. Les constantes de navigation Points correspondent aux 42 tableaux générés.
+L’Atelier présente Atelier du livre, Redim et Atlas, puis les projets de cartographie associés. Four en route et Biscuit du jour sont retirés de la sélection, sans suppression de leurs sous-sites. Inktober dispose d’une section dédiée et de sa propre entrée dans les navigations Curseurs et Points. Les constantes de navigation Points correspondent aux 48 tableaux générés.

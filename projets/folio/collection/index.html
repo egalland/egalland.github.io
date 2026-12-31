@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#6547e8">
+<title>Folio · Mes projets</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg"><link rel="preload" as="font" href="dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="icons.js" defer></script><script src="inventory.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap head">
+<a class="brand" href="../" aria-label="Retour à la présentation de Folio">‹ <img width="39" height="39" src="mark.svg" alt="">Folio</a>
+<nav id="nav" aria-label="Rubriques"></nav>
+<div class="account" id="account"></div>
+</div></header>
+<main class="wrap" id="page">
+<noscript>Active JavaScript pour parcourir tes projets dans Folio.</noscript>
+<section class="heading" id="heading"></section>
+<div id="workspace">
+<div id="scopes" class="scopes"></div>
+<div class="bar" id="bar"></div>
+<div id="applied" class="applied"></div>
+<div id="results"></div>
+<div id="more"></div>
+</div>
+<section id="stats" hidden></section>
+</main>
+<footer class="wrap" id="footer"></footer>
+<div id="menu" class="popover" hidden></div>
+<dialog id="dialog" aria-labelledby="modalName"></dialog>
+<div id="toast" role="status" aria-live="polite"></div><span class="sr" id="counter" role="status"></span>
+</body></html>

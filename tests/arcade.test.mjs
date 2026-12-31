@@ -14,11 +14,11 @@ test('La salle publie les jeux du portfolio, les jeux indépendants et une seule
   const base='https://egalland.github.io/games/';
   const links=[...portal.matchAll(/class="cover [^"]+" href="([^"]+)" id="([^"]+)"/g)].map(([,href,id])=>[id,new URL(href,base).href]);
   const byId=new Map(links);
-  assert.equal(links.length,16);
+  assert.equal(links.length,17);
   assert.equal(byId.size,links.length);
   assert.equal(new Set(byId.values()).size,links.length);
   assert.ok(portal.replaceAll('\r\n','\n').includes(arcadeCardsHtml));
-  assert.equal(onlineCount,15);
+  assert.equal(onlineCount,16);
   assert.equal((portal.match(/<\/svg>Jouer<\/span>/g)||[]).length,onlineCount);
   assert.ok(read('index.html').includes(onlineCount+' jeux en solo'));
   for(const p of catalogue.filter(p=>p.section==='jeux')){
@@ -28,8 +28,8 @@ test('La salle publie les jeux du portfolio, les jeux indépendants et une seule
   assert.equal(byId.get('reliquaire'),'https://egalland.github.io/#reliquaire');
   assert.match(portal,/id="reliquaire-action"[^>]*>.*Voir la fiche/);
   assert.deepEqual(arcade.filter(g=>g.modes.includes('multi')).map(g=>g.id),
-    ['green-room','koban','kikalmo','cineboom','spectra','dames-de-porcelaine']);
-  assert.equal(arcade.filter(g=>g.modes.includes('solo')).length,14);
+    ['green-room','solvane','koban','kikalmo','cineboom','spectra','dames-de-porcelaine']);
+  assert.equal(arcade.filter(g=>g.modes.includes('solo')).length,15);
   for(const mode of ['all','solo','multi'])assert.ok(portal.includes('data-mode="'+mode+'"'));
   for(const {id,field,modes} of arcade){
     assert.ok(modes.length&&modes.every(mode=>['solo','multi','terrain'].includes(mode)),id);

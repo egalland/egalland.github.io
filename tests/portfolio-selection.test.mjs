@@ -12,7 +12,7 @@ const records=groups.flatMap(g=>g.projects);
 test('Les huit familles présentent les projets une seule fois',()=>{
  assert.equal(groups.length,8);
  assert.equal(new Set(groups.map(g=>g.id)).size,groups.length);
- assert.equal(records.length,32);
+ assert.equal(records.length,38);
  assert.equal(new Set(records.map(p=>p.id)).size,records.length);
  for(const p of records){
   assert.ok(p.summary && p.title && p.tags.length);
@@ -25,7 +25,7 @@ test('Les huit familles présentent les projets une seule fois',()=>{
   if(p.href)assert.match(p.href,/^(?:https:\/\/|\/(?=[a-z]))/);
  }
  assert.deepEqual(groups.find(g=>g.id==='jeux').projects.map(p=>p.id),
-   ['kikalmo','green-room','koban','plan-large','cineboom','spectra']);
+   ['kikalmo','green-room','koban','plan-large','cineboom','spectra','solvane']);
  assert.ok(!records.some(p=>['maille-city','cubora'].includes(p.id)));
  assert.deepEqual(records.find(p=>p.id==='strate-3d').tags,['Dev','3D']);
  assert.equal(records.find(p=>p.id==='tableau').href,'/elec/');
@@ -58,10 +58,10 @@ test('Green Room se joue sous son adresse Pages et utilise le serveur commun',()
 });
 test('La recherche partage le catalogue publié et les noms de ses ancres',()=>{
  assert.deepEqual(data,catalogue);
- assert.equal(new Set(data.map(p=>p.anchor)).size,32);
+ assert.equal(new Set(data.map(p=>p.anchor)).size,records.length);
 });
 for (const file of ['index.html','points/index.html','chrome/index.html','dossier/index.html']){
- test(file+' intègre les 32 réalisations dans le parcours du thème',()=>{
+ test(file+' intègre les 38 réalisations dans le parcours du thème',()=>{
   const html=read(file).replace(/\r\n/g,'\n');
   assert.ok(html.includes(selectionHtml));
   assert.equal((html.match(/data-theme-choice=/g)||[]).length,4);
@@ -69,8 +69,8 @@ for (const file of ['index.html','points/index.html','chrome/index.html','dossie
   assert.match(html,/href="\/portfolio-assets\/selection.css\?v=/);
   assert.doesNotMatch(html,/work-index|work-launch|\{\{|\&lt;article class=/);
   if(file==='chrome/index.html'){
-   assert.equal(chapters.length,38);
-   assert.equal(chapters.filter(c=>c.inline).length,32);
+   assert.equal(chapters.length,44);
+   assert.equal(chapters.filter(c=>c.inline).length,records.length);
    for(const p of catalogue){
     const c=chapters[chapterFromHash('#'+p.anchor)];
     assert.equal(c.id,p.anchor);
@@ -85,9 +85,9 @@ for (const file of ['index.html','points/index.html','chrome/index.html','dossie
    assert.equal(html.split(' id="'+id+'"').length,2,p.title);
    for(const {href} of p.links)assert.ok(html.includes('href="'+href+'"'),p.title+' · '+href);
   }
-  if(file==='points/index.html')assert.equal((html.match(/class="chapter piece-chapter"/g)||[]).length,25);
+  if(file==='points/index.html')assert.equal((html.match(/class="chapter piece-chapter"/g)||[]).length,31);
   else{
-   assert.equal((html.match(/data-piece="/g)||[]).length,26);
+   assert.equal((html.match(/data-piece="/g)||[]).length,32);
    assert.equal((html.match(/class="related-works"/g)||[]).length,8);
   }
  });

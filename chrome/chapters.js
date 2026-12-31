@@ -1,6 +1,6 @@
-import {setChromeType} from './chrome-type.js?v=games1';
+import {setChromeType} from './chrome-type.js?v=expo1';
 import data from '../portfolio-assets/content.mjs?v=games1';
-import catalogue from '../portfolio-assets/selection-data.mjs?v=games1';
+import catalogue from '../portfolio-assets/selection-data.mjs?v=expo1';
 
 const originals=[
  {id:'chrome',group:'Accueil',title:data.profile.name,short:'Chrome',type:'Portfolio · Chrome',copy:'Jeux web · Expériences interactives · Outils métier',features:data.hero.metrics.map(item=>item.label.toLowerCase()+' — '+item.value),action:data.hero.actions[0].label},

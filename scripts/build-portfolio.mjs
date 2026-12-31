@@ -5,6 +5,7 @@ import {journeyHtml,extraCovers} from './journey.mjs';
 import {PROJECT_GROUPS} from '../points/motion-core.mjs';
 import {gamepad, searchButton, selectionHtml, catalogue, related, cluster, relatedHtml, subjectsHtml} from './selection.mjs';
 
+import {studioHtml,studioAssetsHtml,publishStudios} from './studio.mjs';
 import {arcadeCardsHtml,onlineCount} from './arcade.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -20,6 +21,7 @@ const link=({label,href,external},className='project-link')=>`<a class="${classN
 const tags=items=>`<div class="skills">${items.map(t=>`<span>${escape(t)}</span>`).join('')}</div>`;
 const [kikalmo,market,maison,bodyos,pills]=data.projects;
 const [livre,redim,atlas]=data.atelier.projects;
+publishStudios(save);
 save('games/index.html',render(fs.readFileSync(path.join(root,'portfolio/games.template.html'),'utf8'),{arcadeCardsHtml}));
 save('portfolio-assets/selection-data.mjs','export default '+JSON.stringify(catalogue).replaceAll('<','\\u003c')+';\n');
 const highlights=Object.fromEntries(catalogue.map(p=>[p.anchor,p]));
@@ -110,7 +112,7 @@ function headerFields(theme) {
 }
 save('chrome/index.html',render(fs.readFileSync(path.join(root,'portfolio/chrome.template.html'),'utf8'),{...headerFields('chrome'),dockHtml:journeyHtml(chromeChapters,true)}));
 save('points/index.html',render(fs.readFileSync(path.join(root,'portfolio/points.template.html'),'utf8'),{...headerFields('points'),chaptersHtml:chapters.join('\n'),dockHtml,menuHtml,metaDescription:data.metaDescription}));
-save('index.html',render(fs.readFileSync(path.join(root,'portfolio/page.template.html'),'utf8'),{...data,...headerFields('curseurs')}));
+save('index.html',render(fs.readFileSync(path.join(root,'portfolio/page.template.html'),'utf8'),{...data,...headerFields('curseurs'),studioHtml,studioAssetsHtml}));
 save('portfolio-assets/content.js','window.PORTFOLIO_CONTENT='+JSON.stringify(data).replaceAll('<','\\u003c')+';\n');
 const cv = JSON.parse(fs.readFileSync(path.join(root, 'portfolio/cv.json'), 'utf8'));
 const experienceHtml = cv.experience.map((item, index) => `<li id="experience-${index + 1}"><span class="period">${escape(item.period)}</span><div><h3>${escape(item.role)}</h3>${item.organization ? `<p class="organization">${escape(item.organization)}</p>` : ''}<p>${escape(item.description)}</p></div></li>`).join('\n');

@@ -25,6 +25,7 @@ function art(game,index){
  switch(game.id){
   case 'green-room':return ['cosmo','mochi','bulle'].map(name=>img('greenroom/cast/'+name+'.webp','alien '+name)).join('')+img('greenroom/studio/logo.webp','logo');
   case 'koban':return img('koban/genzo.webp','scene')+'<div class="paper"></div>'+img('koban/koban.webp','logo');
+  case 'solvane':return pic('solvane','scene')+poster('Solvane');
   case 'plan-large':return pic('plan-large')+poster('Plan','Large');
   case 'kikalmo':return pic('kikalmo-avatar','puppet')+pic('kikalmo','logo');
   case 'cineboom':return pic('clap','clap')+pic('popcorn','popcorn')+pic('cineboom','logo');

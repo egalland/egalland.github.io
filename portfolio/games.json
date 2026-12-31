@@ -11,6 +11,17 @@
     ]
   },
   {
+    "id": "solvane",
+    "color": "lime",
+    "players": "1 ou 2 joueurs",
+    "genre": "Tactique",
+    "summary": "Explore la clairière et défie ses créatures au tour par tour. À deux, partagez le même écran.",
+    "modes": [
+      "solo",
+      "multi"
+    ]
+  },
+  {
     "id": "koban",
     "color": "gold",
     "players": "1 à 6 joueurs",

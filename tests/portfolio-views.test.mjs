@@ -58,15 +58,16 @@ test('les évolutions du portfolio et de la salle d’arcade préservent les aut
  for(const name of changed('fdd4a291d8b92ab58c2008c6cef7feafc55cfd69',beforeArcade)){
   if(!name.startsWith('games/greenroom/'))assert.match(name,portfolio,name);
  }
- const arcade=/^(?:games\/(?:greenroom\/|koban\/|plan-large\/|index\.html$|arcade\.(?:css|js)$|manette\.svg$)|tests\/arcade\.test\.mjs$)/;
+ const arcade=/^(?:games\/(?:solvane\/|greenroom\/|koban\/|plan-large\/|index\.html$|arcade\.(?:css|js)$|manette\.svg$)|tests\/arcade\.test\.mjs$)/;
+ const studio=/^projets\/(?:(?:sti3d|rewind|folio|mue|vigie|fracture)\/index\.html$|folio\/collection\/)/;
  const calendar=/^(?:(?:02|11|18|20|2[3-9]|3[01])\/index\.html|inktober-2026\/(?:app\.js|index\.html|README\.md|(?:calendar|metrics-sources|projects)\.json)|tests\/check-(?:calendar|routes)\.mjs)$/;
  for(const name of changed(beforeArcade)){
-  if(!arcade.test(name)&&!calendar.test(name))assert.match(name,portfolio,name);
+  if(!arcade.test(name)&&!calendar.test(name)&&!studio.test(name))assert.match(name,portfolio,name);
  }
 });
 
 test('Points retrouve ses tableaux indépendants avec les mêmes contenus et liens',()=>{
- const points=read('points/index.html');assert.ok(points.includes('id="particles"'));assert.equal([...points.matchAll(/data-scene=/g)].length,42);
+ const points=read('points/index.html');assert.ok(points.includes('id="particles"'));assert.equal([...points.matchAll(/data-scene=/g)].length,48);
  assert.deepEqual([...points.matchAll(/data-formation="(\d+)"/g)].map(m=>Number(m[1])).sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i));
  for(const p of [...data.projects,...data.atelier.projects,data.inktober]){assert.ok(text(points).includes(p.description),p.id);assert.ok(points.includes('id="'+p.id+'"'));}
  assert.ok(!points.includes('portfolio.mjs'));assert.match(points,/<script type="module" src="\/points\/app\.js(?:\?[^"]*)?"/);
